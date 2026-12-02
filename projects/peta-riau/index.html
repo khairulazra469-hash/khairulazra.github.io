@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Pemantauan Spasial Se-Riau | Khairul Azra</title>
 
-  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
@@ -23,7 +22,6 @@
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg-dark); color: var(--text-main); display: flex; flex-direction: column; height: 100vh; }
 
-    /* Header Bar */
     header {
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
@@ -49,7 +47,6 @@
     .back-btn:hover { border-color: var(--accent); }
     .brand h1 { font-size: 1.05rem; font-weight: 600; }
 
-    /* Toolbar Kontrol */
     .controls { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
 
     select, button {
@@ -73,11 +70,9 @@
     .btn-pdf:hover { background: #7dd3fc; }
     .btn-pdf:disabled { opacity: 0.6; cursor: wait; }
 
-    /* Area Peta */
     #map-wrapper { position: relative; flex: 1; width: 100%; }
     #map { height: 100%; width: 100%; background: #0b1120; }
 
-    /* Panel Statistik Ringkas (Kiri Atas Peta) */
     .stats-bar {
       position: absolute;
       top: 14px;
@@ -100,11 +95,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
-    .stat-indicator {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
+    .stat-indicator { width: 10px; height: 10px; border-radius: 50%; }
     .stat-fire .stat-indicator { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
     .stat-flood .stat-indicator { background: var(--flood); box-shadow: 0 0 8px var(--flood); }
 
@@ -114,7 +105,6 @@
     .stat-fire .stat-value { color: #fca5a5; }
     .stat-flood .stat-value { color: #93c5fd; }
 
-    /* Legenda Mengambang */
     .legend {
       position: absolute;
       bottom: 24px;
@@ -173,7 +163,6 @@
   </header>
 
   <div id="map-wrapper">
-    <!-- Panel Statistik Real-Time -->
     <div class="stats-bar">
       <div class="stat-card stat-fire">
         <span class="stat-indicator"></span>
@@ -207,13 +196,15 @@
     </div>
   </div>
 
-  <!-- Library: Leaflet, Turf.js, html2canvas & jsPDF -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
+    // ID Google Sheets Laporan Banjir (Tarik Real-Time Langsung dari Form)
+    const BANJIR_SHEET_ID = "1wmiLX196KVsCT-ggGZYHeyWTW94Pg8Zyr_TgOqKG64s";
+
     const koordinatRiau = {
       "all": { center: [0.5071, 101.6500], zoom: 8 },
       "Kota Pekanbaru": { center: [0.5071, 101.4478], zoom: 12 },
@@ -250,113 +241,52 @@
       { "Zona Kebakaran / Hotspot": layerKebakaran, "Zona Genangan Banjir": layerBanjir }
     ).addTo(map);
 
-    let semuaDataGeoJSON = null;
+    let semuaFitur = [];
 
-    function muatDataSpasial() {
-      fetch('data_bencana.geojson?t=' + new Date().getTime())
-        .then(res => res.json())
-        .then(data => {
-          semuaDataGeoJSON = data;
-          renderPeta(document.getElementById('filterWilayah').value);
-          const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          document.getElementById('lastUpdate').innerText = `● Live Sync aktif (${now} WIB)`;
-        })
-        .catch(err => {
-          document.getElementById('lastUpdate').innerText = "Gagal memuat data GeoJSON.";
-          console.error(err);
-        });
-    }
-
-    function renderPeta(wilayahTerpilih) {
-      layerKebakaran.clearLayers();
-      layerBanjir.clearLayers();
-      if (!semuaDataGeoJSON) return;
-
-      let jumlahHotspot = 0;
-      let jumlahBanjir = 0;
-
-      semuaDataGeoJSON.features.forEach(fitur => {
-        const props = fitur.properties;
-        if (wilayahTerpilih !== "all" && props.wilayah !== wilayahTerpilih) return;
-
-        const isApi = props.jenis === "kebakaran";
-        if (isApi) jumlahHotspot++;
-        else jumlahBanjir++;
-
-        const warna = isApi ? "#ef4444" : "#3b82f6";
-        const targetLayer = isApi ? layerKebakaran : layerBanjir;
-        const radius = props.radius_km || 1.0;
-
-        const zonaBuffer = turf.buffer(fitur, radius, { units: 'kilometers' });
-
-        const popupKonten = `
-          <div style="color:#0f172a; min-width:190px;">
-            <strong style="color:${warna}; font-size:0.95rem;">${props.judul}</strong><br/>
-            <span style="font-size:0.8rem; color:#475569;">Wilayah: <b>${props.wilayah}</b></span>
-            <p style="margin:6px 0; font-size:0.83rem;">${props.keterangan}</p>
-            <small style="color:#64748b;">Update: ${props.waktu}</small>
-          </div>
-        `;
-
-        L.geoJSON(zonaBuffer, {
-          style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.28 }
-        }).bindPopup(popupKonten).addTo(targetLayer);
-
-        const [lng, lat] = fitur.geometry.coordinates;
-        L.circleMarker([lat, lng], {
-          radius: 6, color: "#ffffff", weight: 1.5, fillColor: warna, fillOpacity: 1
-        }).bindPopup(popupKonten).addTo(targetLayer);
-      });
-
-      // Perbarui angka pada kartu statistik
-      document.getElementById('countHotspot').innerText = `${jumlahHotspot} Titik`;
-      document.getElementById('countBanjir').innerText = `${jumlahBanjir} Titik`;
-    }
-
-    function pilihWilayah(wilayah) {
-      const target = koordinatRiau[wilayah] || koordinatRiau["all"];
-      map.flyTo(target.center, target.zoom, { duration: 1.2 });
-      renderPeta(wilayah);
-    }
-
-    async function eksporPDF() {
-      const btn = document.getElementById('btnExport');
-      const wilayah = document.getElementById('filterWilayah').options[document.getElementById('filterWilayah').selectedIndex].text;
-      btn.innerText = "Memproses PDF...";
-      btn.disabled = true;
-
-      try {
-        const mapElement = document.getElementById('map-wrapper');
-        const canvas = await html2canvas(mapElement, { useCORS: true, allowTaint: false });
-        const imgData = canvas.toDataURL('image/png');
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
-        pdf.setFillColor(15, 23, 42);
-        pdf.rect(0, 0, 297, 22, 'F');
-        pdf.setTextColor(255, 255, 255);
-        pdf.setFontSize(13);
-        pdf.text("PETA PEMANTAUAN SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 10);
-        pdf.setFontSize(9);
-        pdf.setTextColor(148, 163, 184);
-        pdf.text(`Cakupan: ${wilayah}  |  Dicetak: ${new Date().toLocaleString('id-ID')} WIB  |  Sistem Portofolio Khairul Azra (USTI)`, 12, 16);
-
-        pdf.addImage(imgData, 'PNG', 10, 26, 277, 174);
-
-        const namaFile = `Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
-        pdf.save(namaFile);
-      } catch (e) {
-        alert("Gagal mengekspor PDF. Pastikan koneksi internet stabil untuk memuat layer peta.");
-        console.error(e);
-      } finally {
-        btn.innerText = "Ekspor Peta PDF";
-        btn.disabled = false;
+    // Pembersih koordinat otomatis (kebal format ribuan lokal Indonesia)
+    function bersihkanKoordinat(teks) {
+      if (!teks) return NaN;
+      let t = teks.toString().trim().replace(/,/g, ".");
+      if ((t.match(/\./g) || []).length > 1) {
+        t = t.replace(/\./g, "");
+        t = t.slice(0, 3) + "." + t.slice(3);
       }
+      let val = parseFloat(t);
+      if (val > 3.0 && val < 10.0) val = val / 10.0;
+      return val;
     }
 
-    muatDataSpasial();
-    setInterval(muatDataSpasial, 300000);
-  </script>
-</body>
-</html>
+    // Parser CSV sederhana untuk Google Sheets
+    function parseCSV(str) {
+      const rows = [];
+      let row = [], val = "", inQuotes = false;
+      for (let i = 0; i < str.length; i++) {
+        const c = str[i], next = str[i + 1];
+        if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(val); val = ""; }
+        else if ((c === '\r' || c === '\n') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
+          row.push(val); rows.push(row); row = []; val = "";
+        } else { val += c; }
+      }
+      if (val || row.length) { row.push(val); rows.push(row); }
+      return rows;
+    }
+
+    async function muatDataSpasial() {
+      try {
+        // 1. Ambil data Hotspot Satelit dari GeoJSON GitHub
+        const resGeo = await fetch('data_bencana.geojson?t=' + Date.now());
+        const dataGeo = await resGeo.json();
+        const fiturHotspot = (dataGeo.features || []).filter(f => f.properties.jenis === "kebakaran");
+
+        // 2. Ambil data Banjir REAL-TIME langsung dari Google Sheets
+        const urlSheet = `https://docs.google.com/spreadsheets/d/${BANJIR_SHEET_ID}/export?format=csv&t=${Date.now()}`;
+        const resSheet = await fetch(urlSheet);
+        const csvText = await resSheet.text();
+        const baris = parseCSV(csvText).slice(1); // Lewati baris header
+
+        const fiturBanjir = [];
+        baris.forEach(r => {
+          if
