@@ -49,13 +49,18 @@
     .event-item span { color:var(--text-muted); font-size:0.72rem; }
     .btn-del-card { background:rgba(239,68,68,0.18); border:1px solid var(--danger); color:#fca5a5; font-size:0.7rem; padding:0.2rem 0.45rem; border-radius:4px; flex-shrink:0; }
     .btn-del-card:hover { background:var(--danger); color:#fff; }
-    .legend { position:absolute; bottom:22px; left:14px; z-index:999; background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.75rem 0.9rem; border-radius:8px; font-size:0.78rem; max-width:255px; }
+    .legend { position:absolute; bottom:22px; left:14px; z-index:999; background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.75rem 0.9rem; border-radius:8px; font-size:0.78rem; max-width:265px; }
     .legend h4 { margin-bottom:0.4rem; color:var(--accent); font-size:0.82rem; }
     .legend-item { display:flex; align-items:center; gap:0.45rem; margin-bottom:0.3rem; color:var(--text-muted); }
     .circle-leg { width:11px; height:11px; border-radius:50%; display:inline-block; flex-shrink:0; }
     .leg-fire { background:rgba(239,68,68,0.35); border:2px solid var(--danger); }
     .leg-flood { background:rgba(59,130,246,0.35); border:2px solid var(--flood); }
+    .leg-border { width:11px; height:11px; border-radius:2px; display:inline-block; flex-shrink:0; background:rgba(56,189,248,0.12); border:1.5px dashed var(--accent); }
     .status-live { margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid var(--border); font-size:0.72rem; color:var(--success); }
+
+    /* Tooltip Batas Wilayah */
+    .wilayah-tooltip { background:rgba(15,23,42,0.92); border:1px solid var(--accent); color:#f8fafc; font-size:0.75rem; font-weight:600; padding:3px 8px; border-radius:5px; box-shadow:0 2px 8px rgba(0,0,0,0.35); }
+    .wilayah-tooltip::before { display:none; }
 
     /* Banner Mode Pilih Titik di Peta */
     .pick-banner { display:none; position:absolute; top:68px; left:50%; transform:translateX(-50%); z-index:1500; background:rgba(15,23,42,0.95); border:1px solid var(--accent); color:var(--text-main); padding:0.5rem 1rem; border-radius:8px; font-size:0.82rem; align-items:center; gap:0.75rem; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
@@ -148,6 +153,7 @@
       <h4>Legenda Zona Otomatis</h4>
       <div class="legend-item"><span class="circle-leg leg-fire"></span><span>Zona Curiga Kebakaran / Hotspot</span></div>
       <div class="legend-item"><span class="circle-leg leg-flood"></span><span>Zona Genangan / Titik Banjir</span></div>
+      <div class="legend-item"><span class="leg-border"></span><span>Batas Wilayah Kab/Kota Riau</span></div>
       <div class="status-live" id="lastUpdate">Menghubungkan ke database...</div>
     </div>
   </div>
@@ -365,7 +371,111 @@
       "Kab. Kepulauan Meranti": { center: [0.9500, 102.7167], zoom: 10, bounds: [0.65, 1.35, 102.35, 103.20] }
     };
 
+    const KAMUS_WILAYAH = {
+      "pekanbaru": "Kota Pekanbaru", "kota pekanbaru": "Kota Pekanbaru",
+      "dumai": "Kota Dumai", "kota dumai": "Kota Dumai",
+      "kampar": "Kab. Kampar", "kabupaten kampar": "Kab. Kampar", "kab. kampar": "Kab. Kampar",
+      "pelalawan": "Kab. Pelalawan", "kabupaten pelalawan": "Kab. Pelalawan", "kab. pelalawan": "Kab. Pelalawan",
+      "siak": "Kab. Siak", "kabupaten siak": "Kab. Siak", "kab. siak": "Kab. Siak",
+      "bengkalis": "Kab. Bengkalis", "kabupaten bengkalis": "Kab. Bengkalis", "kab. bengkalis": "Kab. Bengkalis",
+      "rokan hilir": "Kab. Rokan Hilir", "kabupaten rokan hilir": "Kab. Rokan Hilir", "kab. rokan hilir": "Kab. Rokan Hilir",
+      "rokan hulu": "Kab. Rokan Hulu", "kabupaten rokan hulu": "Kab. Rokan Hulu", "kab. rokan hulu": "Kab. Rokan Hulu",
+      "kuantan singingi": "Kab. Kuantan Singingi", "kabupaten kuantan singingi": "Kab. Kuantan Singingi", "kab. kuantan singingi": "Kab. Kuantan Singingi",
+      "indragiri hulu": "Kab. Indragiri Hulu", "kabupaten indragiri hulu": "Kab. Indragiri Hulu", "kab. indragiri hulu": "Kab. Indragiri Hulu",
+      "indragiri hilir": "Kab. Indragiri Hilir", "kabupaten indragiri hilir": "Kab. Indragiri Hilir", "kab. indragiri hilir": "Kab. Indragiri Hilir",
+      "kepulauan meranti": "Kab. Kepulauan Meranti", "kabupaten kepulauan meranti": "Kab. Kepulauan Meranti", "kab. kepulauan meranti": "Kab. Kepulauan Meranti"
+    };
+
+    function normalisasiNamaWilayah(props = {}) {
+      const kandidat = props.wilayah || props.shapeName || props.WADMKK || props.NAME_2 || props.KAB_KOTA || props.name || "";
+      const kunci = String(kandidat).trim().toLowerCase();
+      return KAMUS_WILAYAH[kunci] || String(kandidat).trim() || "Wilayah Riau";
+    }
+
+    const map = L.map('map', { preferCanvas: true }).setView([0.5071, 101.6500], 8);
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', crossOrigin: true }).addTo(map);
+    const satelitLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', crossOrigin: true });
+    const layerBatasRiau = L.layerGroup().addTo(map);
+    const layerKebakaran = L.layerGroup().addTo(map);
+    const layerBanjir = L.layerGroup().addTo(map);
+    const layerGPS = L.layerGroup().addTo(map);
+    const layerPinSementara = L.layerGroup().addTo(map);
+
+    L.control.layers(
+      { "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer },
+      { "Batas Kab/Kota Riau": layerBatasRiau, "Zona Kebakaran": layerKebakaran, "Zona Banjir": layerBanjir }
+    ).addTo(map);
+
+    let fiturHotspot = [];
+    let fiturBanjir = [];
+    let fiturBatasRiau = [];
+    let layerPolygonMap = {};
+    let gpsTerakhir = null;
+    let modePilihPeta = false;
+
+    function gayaPoligonWilayah(namaWilayah, terpilih) {
+      const aktif = terpilih !== "all" && namaWilayah === terpilih;
+      return {
+        color: aktif ? "#f59e0b" : "#38bdf8",
+        weight: aktif ? 2.6 : 1.4,
+        dashArray: aktif ? null : "4, 4",
+        fillColor: aktif ? "#f59e0b" : "#38bdf8",
+        fillOpacity: aktif ? 0.13 : 0.04
+      };
+    }
+
+    function perbaruiGayaPoligon(wilayahTerpilih) {
+      Object.entries(layerPolygonMap).forEach(([nama, lyr]) => {
+        lyr.setStyle(gayaPoligonWilayah(nama, wilayahTerpilih));
+        if (nama === wilayahTerpilih) lyr.bringToFront();
+      });
+    }
+
+    async function muatBatasWilayah() {
+      try {
+        const res = await fetch('riau.geojson?t=' + Date.now());
+        if (!res.ok) return;
+        const geo = await res.json();
+        fiturBatasRiau = (geo.features || []).map(f => ({
+          ...f,
+          properties: { ...f.properties, wilayah: normalisasiNamaWilayah(f.properties) }
+        }));
+
+        layerBatasRiau.clearLayers();
+        layerPolygonMap = {};
+
+        L.geoJSON({ type: "FeatureCollection", features: fiturBatasRiau }, {
+          style: feat => gayaPoligonWilayah(feat.properties.wilayah, document.getElementById('filterWilayah').value),
+          onEachFeature: (feat, lyr) => {
+            const nama = feat.properties.wilayah;
+            layerPolygonMap[nama] = lyr;
+            lyr.bindTooltip(nama, { sticky: true, direction: "top", className: "wilayah-tooltip" });
+            lyr.on('mouseover', () => {
+              lyr.setStyle({ fillOpacity: 0.18, weight: 2.5 });
+            });
+            lyr.on('mouseout', () => {
+              const aktif = document.getElementById('filterWilayah').value;
+              lyr.setStyle(gayaPoligonWilayah(nama, aktif));
+            });
+          }
+        }).addTo(layerBatasRiau);
+      } catch (e) {
+        console.warn("riau.geojson belum tersedia, menggunakan batas koordinat cadangan:", e);
+      }
+    }
+
     function cekDalamWilayah(lat, lon, namaWilayah) {
+      // 1. Cek presisi menggunakan poligon riau.geojson jika tersedia
+      if (fiturBatasRiau.length > 0) {
+        const fiturWilayah = fiturBatasRiau.find(f => f.properties.wilayah === namaWilayah);
+        if (fiturWilayah) {
+          try {
+            return turf.booleanPointInPolygon(turf.point([lon, lat]), fiturWilayah);
+          } catch { /* lanjut ke cadangan */ }
+        }
+      }
+
+      // 2. Cadangan bounding box jika riau.geojson belum dimuat
       const info = koordinatRiau[namaWilayah];
       if (!info || !info.bounds) return false;
       const [minLat, maxLat, minLon, maxLon] = info.bounds;
@@ -377,6 +487,19 @@
     }
 
     function tebakWilayahDariKoordinat(lat, lon) {
+      // 1. Deteksi presisi Point-in-Polygon dari riau.geojson
+      if (fiturBatasRiau.length > 0) {
+        const titik = turf.point([lon, lat]);
+        for (const feat of fiturBatasRiau) {
+          try {
+            if (turf.booleanPointInPolygon(titik, feat)) {
+              return feat.properties.wilayah;
+            }
+          } catch { /* abaikan geometri invalid */ }
+        }
+      }
+
+      // 2. Cadangan jika titik di tepi perairan / riau.geojson belum diunggah
       const urutanCek = [
         "Kota Pekanbaru", "Kota Dumai", "Kab. Kampar", "Kab. Pelalawan",
         "Kab. Siak", "Kab. Bengkalis", "Kab. Rokan Hilir", "Kab. Rokan Hulu",
@@ -404,24 +527,6 @@
       document.getElementById('inpWilayah').value = wilayahTerdeteksi;
       document.getElementById('autoWilayahInfo').innerText = `(Terdeteksi: ${wilayahTerdeteksi})`;
     }
-
-    const map = L.map('map', { preferCanvas: true }).setView([0.5071, 101.6500], 8);
-    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', crossOrigin: true }).addTo(map);
-    const satelitLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', crossOrigin: true });
-    const layerKebakaran = L.layerGroup().addTo(map);
-    const layerBanjir = L.layerGroup().addTo(map);
-    const layerGPS = L.layerGroup().addTo(map);
-    const layerPinSementara = L.layerGroup().addTo(map);
-
-    L.control.layers(
-      { "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer },
-      { "Zona Kebakaran": layerKebakaran, "Zona Banjir": layerBanjir }
-    ).addTo(map);
-
-    let fiturHotspot = [];
-    let fiturBanjir = [];
-    let gpsTerakhir = null;
-    let modePilihPeta = false;
 
     function getTanggalLokalStr(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -762,8 +867,13 @@
     }
 
     function pilihWilayah(w) {
-      const t = koordinatRiau[w] || koordinatRiau["all"];
-      map.flyTo(t.center, t.zoom, { duration: 1.1 });
+      perbaruiGayaPoligon(w);
+      if (w !== "all" && layerPolygonMap[w]) {
+        map.fitBounds(layerPolygonMap[w].getBounds(), { padding: [24, 24], duration: 1.1 });
+      } else {
+        const t = koordinatRiau[w] || koordinatRiau["all"];
+        map.flyTo(t.center, t.zoom, { duration: 1.1 });
+      }
       renderPeta(w);
       muatCurahHujan(w, true);
     }
@@ -790,7 +900,7 @@
     }
 
     perbaruiStatusAdminUI();
-    muatDataSpasial();
+    muatBatasWilayah().then(() => muatDataSpasial());
     setInterval(muatDataSpasial, 15000);
   </script>
 </body>
