@@ -24,7 +24,8 @@ body {
   color: var(--text-main);
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -430,171 +431,434 @@ button:hover {
 }
 
 /* Hindari kontrol layer Leaflet menumpuk dengan panel kanan */
+@media (min-width: 769px) {
+  #map .leaflet-top.leaflet-right {
+    top: 14px;
+    right: 308px;
+  }
+}
+
+/* Legenda Zona Otomatis */
+.legend {
+  position: absolute;
+  bottom: 24px;
+  left: 16px;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  max-width: 285px;
+  backdrop-filter: blur(6px);
+}
+
+.legend h4 {
+  margin-bottom: 0.55rem;
+  color: var(--accent);
+  font-size: 0.84rem;
+}
+
+.legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.42rem;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.legend .legend-item span:last-child {
+  display: inline-block;
+  color: #cbd5e1;
+}
+
+.legend .dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.legend .dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+
+.legend .dot-fire::before {
+  background: rgba(239, 68, 68, 0.45);
+  border: 2px solid #ef4444;
+}
+
+.legend .dot-flood::before {
+  background: rgba(59, 130, 246, 0.45);
+  border: 2px solid #3b82f6;
+}
+
+.legend .dot-sat::before {
+  background: rgba(6, 182, 212, 0.45);
+  border: 2px dashed #06b6d4;
+}
+
+.legend .line-boundary {
+  position: relative;
+  width: 16px;
+  height: 14px;
+  min-width: 16px;
+  min-height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.legend .line-boundary::before {
+  content: "";
+  width: 16px;
+  height: 0;
+  border-top: 2.5px dashed #38bdf8;
+  display: block;
+}
+
+.status-live {
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: #34d399;
+}
+
+/* Tooltip Batas Wilayah */
+.wilayah-tooltip {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--accent);
+  color: #f8fafc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.wilayah-tooltip::before {
+  display: none;
+}
+
+/* Modal */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+  padding: 0.85rem;
+  overflow-y: auto;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: auto;
+}
+
+.modal-card form,
+.modal-card .form-group,
+.modal-card .form-row,
+.modal-card .form-row .form-group {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.modal-header h3 {
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0 0.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.modal-card input,
+.modal-card select,
+.modal-card textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+.coord-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.btn-mini {
+  font-size: 0.72rem;
+  padding: 0.28rem 0.55rem;
+  background: var(--bg-dark);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-submit {
+  background: var(--success);
+  color: #052e16;
+  font-weight: 700;
+  border: none;
+  padding: 0.6rem;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  left: 16px;
+  max-width: 380px;
+  margin-left: auto;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid var(--accent);
+  color: var(--text-main);
+  padding: 0.55rem 0.85rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* Penyesuaian Khusus Layar Android / Mobile */
 @media (max-width: 768px) {
   body {
-    display: flex !important;
-    flex-direction: column !important;
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   header {
-    order: 1 !important;
-    position: relative !important;
-    width: 100% !important;
-    z-index: 1000 !important;
-    padding: 0.55rem 0.7rem !important;
-    gap: 0.4rem !important;
+    order: 1;
+    position: relative;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    gap: 0.4rem;
   }
 
   .brand h1 {
-    font-size: 0.86rem !important;
-    line-height: 1.25 !important;
+    font-size: 0.86rem;
+    line-height: 1.25;
   }
 
   .controls {
-    width: 100% !important;
-    gap: 0.35rem !important;
+    width: 100%;
+    gap: 0.35rem;
   }
 
   .controls select,
   .controls input[type="date"] {
-    flex: 1 1 135px !important;
-    font-size: 0.75rem !important;
-    padding: 0.34rem 0.48rem !important;
+    flex: 1 1 135px;
+    font-size: 0.75rem;
+    padding: 0.34rem 0.48rem;
   }
 
   .controls button {
-    font-size: 0.72rem !important;
-    padding: 0.34rem 0.5rem !important;
+    font-size: 0.72rem;
+    padding: 0.34rem 0.5rem;
   }
 
   #map-wrapper {
-    order: 2 !important;
-    position: relative !important;
-    width: 100% !important;
-    height: 62dvh !important;
-    min-height: 380px !important;
-    flex: none !important;
-    z-index: 10 !important;
-    overflow: hidden !important;
+    order: 2;
+    position: relative;
+    width: 100%;
+    height: 62dvh;
+    min-height: 380px;
+    flex: none;
+    overflow: hidden;
   }
 
   #map .leaflet-top.leaflet-left .leaflet-control-zoom {
-    margin-top: 56px !important;
-    margin-left: 8px !important;
+    margin-top: 56px;
+    margin-left: 8px;
   }
 
   .stats-bar {
-    position: absolute !important;
-    top: 8px !important;
-    left: 8px !important;
-    right: 52px !important;
-    bottom: auto !important;
-    max-width: none !important;
-    flex-wrap: nowrap !important;
-    gap: 0.3rem !important;
-    z-index: 999 !important;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 52px;
+    bottom: auto;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
   }
 
   .stat-card {
-    padding: 0.3rem 0.42rem !important;
-    gap: 0.3rem !important;
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
+    padding: 0.3rem 0.42rem;
+    gap: 0.3rem;
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .stat-indicator {
-    width: 7px !important;
-    height: 7px !important;
+    width: 7px;
+    height: 7px;
   }
 
   .stat-label {
-    font-size: 0.54rem !important;
-    letter-spacing: 0.2px !important;
+    font-size: 0.54rem;
+    letter-spacing: 0.2px;
   }
 
   .stat-value {
-    font-size: 0.72rem !important;
+    font-size: 0.72rem;
   }
 
   .stat-sub {
-    font-size: 0.54rem !important;
+    font-size: 0.54rem;
   }
 
   #map .leaflet-top.leaflet-right {
-    top: 8px !important;
-    right: 8px !important;
+    top: 8px;
+    right: 8px;
   }
 
   #map .leaflet-popup-content-wrapper {
-    max-width: 240px !important;
+    max-width: 240px;
   }
 
   #map .leaflet-popup-content {
-    margin: 8px 10px !important;
-    font-size: 0.76rem !important;
-    line-height: 1.35 !important;
+    margin: 8px 10px;
+    font-size: 0.76rem;
+    line-height: 1.35;
   }
 
   .legend {
-    bottom: 10px !important;
-    left: 10px !important;
-    max-width: 215px !important;
-    padding: 0.55rem 0.7rem !important;
-    font-size: 0.72rem !important;
+    bottom: 10px;
+    left: 10px;
+    max-width: 215px;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.72rem;
   }
 
   .legend h4 {
-    font-size: 0.76rem !important;
-    margin-bottom: 0.38rem !important;
+    font-size: 0.76rem;
+    margin-bottom: 0.38rem;
   }
 
   .legend .legend-item {
-    font-size: 0.69rem !important;
-    gap: 0.45rem !important;
-    margin-bottom: 0.28rem !important;
+    font-size: 0.69rem;
+    gap: 0.45rem;
+    margin-bottom: 0.28rem;
   }
 
   .status-live {
-    margin-top: 0.38rem !important;
-    padding-top: 0.32rem !important;
-    font-size: 0.66rem !important;
+    margin-top: 0.38rem;
+    padding-top: 0.32rem;
+    font-size: 0.66rem;
   }
 
   .event-panel {
-    order: 3 !important;
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    max-height: 280px !important;
-    border-radius: 0 !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    padding: 0.65rem 0.75rem !important;
-    background: var(--bg-panel) !important;
-    backdrop-filter: none !important;
-    z-index: 5 !important;
-    overflow-y: auto !important;
+    order: 3;
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 0.65rem 0.75rem;
+    background: var(--bg-panel);
+    backdrop-filter: none;
+    overflow-y: auto;
   }
 
   .event-panel-header {
-    width: 100% !important;
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
+    width: 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .modal-card .form-row {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
 }
