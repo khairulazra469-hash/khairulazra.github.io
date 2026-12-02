@@ -54,6 +54,24 @@
           0.5625
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "jenis": "banjir",
+        "judul": "kampus unri banjir woi",
+        "wilayah": "Kota Pekanbaru",
+        "keterangan": "Unri TENGGELAM",
+        "radius_km": 2.0,
+        "waktu": "02/12/2026 17:40:41"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.3811,
+          0.4762
+        ]
+      }
     }
   ]
 }
