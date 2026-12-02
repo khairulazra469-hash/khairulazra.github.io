@@ -36,6 +36,24 @@
           0.4998
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "jenis": "banjir",
+        "judul": "Jl. yos Sudarso rumbai",
+        "wilayah": "Kota Pekanbaru",
+        "keterangan": "simulasi genangan air setinggi 60 cm di sekitar rumbai pesisir / jl. yos sudarso",
+        "radius_km": 1.0,
+        "waktu": "02/12/2026 17:18:38"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.4385,
+          0.5625
+        ]
+      }
     }
   ]
 }
