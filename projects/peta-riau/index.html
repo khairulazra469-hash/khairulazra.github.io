@@ -80,7 +80,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
-    const BANJIR_SHEET_ID = "1wmiLX196KVsCT-ggGZYHeyWTW94Pg8Zyr_TgOqKG64s";
+    const URL_APPS_SCRIPT = "TEMPEL_URL_APPS_SCRIPT_DISINI";
+
     const koordinatRiau = {
       "all":{center:[0.5071,101.6500],zoom:8}, "Kota Pekanbaru":{center:[0.5071,101.4478],zoom:12},
       "Kota Dumai":{center:[1.6667,101.4500],zoom:11}, "Kab. Kampar":{center:[0.3344,101.0250],zoom:10},
@@ -101,48 +102,11 @@
     let fiturBanjir = [];
 
     function bersihkanKoordinat(teks) {
-      if (!teks) return NaN;
+      if (teks === null || teks === undefined || teks === "") return NaN;
       let t = teks.toString().trim().replace(/,/g, ".");
       if ((t.match(/\./g) || []).length > 1) { t = t.replace(/\./g, ""); t = t.slice(0, 3) + "." + t.slice(3); }
       let val = parseFloat(t);
       return (val > 3.0 && val < 10.0) ? val / 10.0 : val;
-    }
-
-    // Callback otomatis dari Google Visualization API (Anti-Blokir Browser / Brave Shields)
-    window.terimaDataSheets = function(response) {
-      if (!response || !response.table || !response.table.rows) return;
-      const hasil = [];
-      response.table.rows.forEach(row => {
-        const c = row.c || [];
-        const getVal = (idx) => (c[idx] && c[idx].v !== null) ? (c[idx].f || c[idx].v.toString()) : "";
-        const lat = bersihkanKoordinat(getVal(3));
-        const lon = bersihkanKoordinat(getVal(4));
-        if (isNaN(lat) || isNaN(lon)) return;
-        hasil.push({
-          type: "Feature",
-          properties: {
-            jenis: "banjir",
-            judul: getVal(1) || "Titik Banjir",
-            wilayah: getVal(2) || "Kota Pekanbaru",
-            keterangan: getVal(6) || "Laporan langsung lapangan.",
-            radius_km: parseFloat(getVal(5).replace(",", ".")) || 0.8,
-            waktu: getVal(0) || "Baru saja"
-          },
-          geometry: { type: "Point", coordinates: [lon, lat] }
-        });
-      });
-      fiturBanjir = hasil;
-      renderPeta(document.getElementById('filterWilayah').value);
-      document.getElementById('lastUpdate').innerText = `● Real-Time Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
-    };
-
-    function tarikSheetsJSONP() {
-      const lama = document.getElementById('jsonp-sheets');
-      if (lama) lama.remove();
-      const s = document.createElement('script');
-      s.id = 'jsonp-sheets';
-      s.src = `https://docs.google.com/spreadsheets/d/${BANJIR_SHEET_ID}/gviz/tq?tqx=responseHandler:terimaDataSheets&t=${Date.now()}`;
-      document.body.appendChild(s);
     }
 
     async function muatDataSpasial() {
@@ -150,9 +114,37 @@
         const resGeo = await fetch('data_bencana.geojson?t=' + Date.now());
         const dataGeo = await resGeo.json();
         fiturHotspot = (dataGeo.features || []).filter(f => f.properties.jenis === "kebakaran");
-        renderPeta(document.getElementById('filterWilayah').value);
-      } catch (err) { console.error(err); }
-      tarikSheetsJSONP();
+      } catch (e) { console.error(e); }
+
+      if (URL_APPS_SCRIPT.startsWith("http")) {
+        try {
+          const resSheet = await fetch(URL_APPS_SCRIPT);
+          const rows = await resSheet.json();
+          const hasil = [];
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            const lat = bersihkanKoordinat(r[3]);
+            const lon = bersihkanKoordinat(r[4]);
+            if (isNaN(lat) || isNaN(lon)) continue;
+            hasil.push({
+              type: "Feature",
+              properties: {
+                jenis: "banjir",
+                judul: r[1] || "Titik Banjir",
+                wilayah: r[2] || "Kota Pekanbaru",
+                keterangan: r[6] || "Laporan langsung lapangan.",
+                radius_km: parseFloat((r[5] || "0.8").toString().replace(",", ".")) || 0.8,
+                waktu: r[0] ? new Date(r[0]).toLocaleString('id-ID') : "Baru saja"
+              },
+              geometry: { type: "Point", coordinates: [lon, lat] }
+            });
+          }
+          fiturBanjir = hasil;
+        } catch (err) { console.error("Error Apps Script:", err); }
+      }
+
+      renderPeta(document.getElementById('filterWilayah').value);
+      document.getElementById('lastUpdate').innerText = `● Real-Time Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
     }
 
     function renderPeta(wilayahTerpilih) {
