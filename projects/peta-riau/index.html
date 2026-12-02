@@ -113,7 +113,9 @@
       try {
         const resGeo = await fetch('data_bencana.geojson?t=' + Date.now());
         const dataGeo = await resGeo.json();
-        fiturHotspot = (dataGeo.features || []).filter(f => f.properties.jenis === "kebakaran");
+        const semua = dataGeo.features || [];
+        fiturHotspot = semua.filter(f => f.properties.jenis === "kebakaran");
+        fiturBanjir = semua.filter(f => f.properties.jenis === "banjir");
       } catch (e) { console.error(e); }
 
       if (URL_APPS_SCRIPT.startsWith("http")) {
@@ -139,9 +141,13 @@
               geometry: { type: "Point", coordinates: [lon, lat] }
             });
           }
-          fiturBanjir = hasil;
+          if (hasil.length > 0) fiturBanjir = hasil;
         } catch (err) { console.error("Error Apps Script:", err); }
       }
+
+      renderPeta(document.getElementById('filterWilayah').value);
+      document.getElementById('lastUpdate').innerText = `● Real-Time Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
+    }
 
       renderPeta(document.getElementById('filterWilayah').value);
       document.getElementById('lastUpdate').innerText = `● Real-Time Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
