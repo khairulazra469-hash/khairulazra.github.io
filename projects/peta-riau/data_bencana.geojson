@@ -5,35 +5,17 @@
       "type": "Feature",
       "properties": {
         "jenis": "banjir",
-        "judul": "Genangan Banjir - Kel. Tangkerang Labuai",
+        "judul": "Tes banjir di kampus usti",
         "wilayah": "Kota Pekanbaru",
-        "keterangan": "Tinggi muka air \u00b1 45 cm akibat luapan anak Sungai Sail. Radius terdampak 0.8 km.",
-        "radius_km": 0.8,
-        "waktu": "2026-12-02 13:30 WIB"
+        "keterangan": "uji coba ajaaa",
+        "radius_km": 1.0,
+        "waktu": "02/12/2026 15:50:37"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          101.4642,
-          0.4935
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "jenis": "banjir",
-        "judul": "Luapan Sungai Kampar - Tambang",
-        "wilayah": "Kab. Kampar",
-        "keterangan": "Genangan area pemukiman dekat bantaran sungai (\u00b1 60 cm).",
-        "radius_km": 1.2,
-        "waktu": "2026-12-02 11:45 WIB"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          101.312,
-          0.365
+          101.3905,
+          0.46319999999999995
         ]
       }
     }
