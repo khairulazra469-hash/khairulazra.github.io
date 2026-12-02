@@ -58,16 +58,13 @@
     .leg-border { width:11px; height:11px; border-radius:2px; display:inline-block; flex-shrink:0; background:rgba(56,189,248,0.12); border:1.5px dashed var(--accent); }
     .status-live { margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid var(--border); font-size:0.72rem; color:var(--success); }
 
-    /* Tooltip Batas Wilayah */
     .wilayah-tooltip { background:rgba(15,23,42,0.92); border:1px solid var(--accent); color:#f8fafc; font-size:0.75rem; font-weight:600; padding:3px 8px; border-radius:5px; box-shadow:0 2px 8px rgba(0,0,0,0.35); }
     .wilayah-tooltip::before { display:none; }
 
-    /* Banner Mode Pilih Titik di Peta */
     .pick-banner { display:none; position:absolute; top:68px; left:50%; transform:translateX(-50%); z-index:1500; background:rgba(15,23,42,0.95); border:1px solid var(--accent); color:var(--text-main); padding:0.5rem 1rem; border-radius:8px; font-size:0.82rem; align-items:center; gap:0.75rem; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
     .pick-banner.active { display:flex; }
     .pick-banner button { background:var(--danger); border:none; color:#fff; font-size:0.75rem; padding:0.2rem 0.55rem; }
 
-    /* Modal Umum */
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.78); z-index:2000; justify-content:center; align-items:center; padding:1rem; }
     .modal-backdrop.active { display:flex; }
     .modal-box { background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; width:100%; max-width:440px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; }
@@ -465,7 +462,6 @@
     }
 
     function cekDalamWilayah(lat, lon, namaWilayah) {
-      // 1. Cek presisi menggunakan poligon riau.geojson jika tersedia
       if (fiturBatasRiau.length > 0) {
         const fiturWilayah = fiturBatasRiau.find(f => f.properties.wilayah === namaWilayah);
         if (fiturWilayah) {
@@ -475,7 +471,6 @@
         }
       }
 
-      // 2. Cadangan bounding box jika riau.geojson belum dimuat
       const info = koordinatRiau[namaWilayah];
       if (!info || !info.bounds) return false;
       const [minLat, maxLat, minLon, maxLon] = info.bounds;
@@ -487,7 +482,6 @@
     }
 
     function tebakWilayahDariKoordinat(lat, lon) {
-      // 1. Deteksi presisi Point-in-Polygon dari riau.geojson
       if (fiturBatasRiau.length > 0) {
         const titik = turf.point([lon, lat]);
         for (const feat of fiturBatasRiau) {
@@ -499,7 +493,6 @@
         }
       }
 
-      // 2. Cadangan jika titik di tepi perairan / riau.geojson belum diunggah
       const urutanCek = [
         "Kota Pekanbaru", "Kota Dumai", "Kab. Kampar", "Kab. Pelalawan",
         "Kab. Siak", "Kab. Bengkalis", "Kab. Rokan Hilir", "Kab. Rokan Hulu",
