@@ -6,46 +6,65 @@
   <title>Sistem Pemantauan Spasial Se-Riau | Khairul Azra</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root { --bg-dark:#0f172a; --bg-panel:#1e293b; --text-main:#f8fafc; --text-muted:#94a3b8; --accent:#38bdf8; --border:#334155; --danger:#ef4444; --flood:#3b82f6; }
+    :root { --bg-dark:#0f172a; --bg-panel:#1e293b; --text-main:#f8fafc; --text-muted:#94a3b8; --accent:#38bdf8; --border:#334155; --danger:#ef4444; --flood:#3b82f6; --success:#10b981; }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
-    body { background:var(--bg-dark); color:var(--text-main); display:flex; flex-direction:column; height:100vh; }
+    body { background:var(--bg-dark); color:var(--text-main); display:flex; flex-direction:column; height:100vh; overflow:hidden; }
     header { background:var(--bg-panel); border-bottom:1px solid var(--border); padding:0.75rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; z-index:1000; }
     .brand { display:flex; align-items:center; gap:0.65rem; }
-    .back-btn { color:var(--accent); text-decoration:none; font-size:0.85rem; font-weight:600; padding:0.35rem 0.7rem; border:1px solid var(--border); border-radius:6px; }
+    .back-btn { color:var(--accent); text-decoration:none; font-size:0.85rem; font-weight:600; padding:0.3rem 0.7rem; border:1px solid var(--border); border-radius:6px; }
     .brand h1 { font-size:1rem; font-weight:600; }
     .controls { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
-    select, button, .btn-lapor { padding:0.42rem 0.75rem; border-radius:6px; font-size:0.84rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.3rem; }
+    select, button, input, textarea { padding:0.42rem 0.75rem; border-radius:6px; font-size:0.85rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); }
+    button { cursor:pointer; transition:opacity 0.2s; }
+    button:hover { opacity:0.9; }
+    .btn-gps { background:#1e293b; border-color:var(--accent); color:var(--accent); font-weight:600; }
     .btn-lapor { background:var(--flood); color:#fff; font-weight:600; border:none; }
-    .btn-pdf { background:var(--accent); color:#0f172a; font-weight:600; border:none; }
-    #map-wrapper { position:relative; flex:1; width:100%; overflow:hidden; }
+    .btn-pdf { background:var(--accent); color:#0f172a; font-weight:700; border:none; }
+    #map-wrapper { position:relative; flex:1; width:100%; }
     #map { height:100%; width:100%; background:#0b1120; }
     .stats-bar { position:absolute; top:12px; left:52px; z-index:999; display:flex; gap:0.55rem; flex-wrap:wrap; }
-    .stat-card { background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.45rem 0.8rem; border-radius:8px; display:flex; align-items:center; gap:0.55rem; backdrop-filter:blur(4px); }
-    .stat-indicator { width:9px; height:9px; border-radius:50%; }
-    .stat-fire .stat-indicator { background:var(--danger); }
-    .stat-flood .stat-indicator { background:var(--flood); }
-    .stat-rain .stat-indicator { background:#10b981; }
-    .stat-label { font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; display:block; }
+    .stat-card { background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.48rem 0.8rem; border-radius:8px; display:flex; align-items:center; gap:0.55rem; }
+    .dot-sm { width:9px; height:9px; border-radius:50%; }
+    .fire-dot { background:var(--danger); }
+    .flood-dot { background:var(--flood); }
+    .rain-dot { background:var(--accent); }
+    .stat-info { display:flex; flex-direction:column; }
+    .stat-label { font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; }
     .stat-value { font-size:0.98rem; font-weight:700; }
-    .stat-fire .stat-value { color:#fca5a5; }
-    .stat-flood .stat-value { color:#93c5fd; }
-    .stat-rain .stat-value { color:#6ee7b7; }
-    .event-panel { position:absolute; top:68px; right:12px; z-index:999; width:260px; max-height:48vh; background:rgba(15,23,42,0.92); border:1px solid var(--border); border-radius:8px; display:flex; flex-direction:column; backdrop-filter:blur(4px); }
-    .event-header { padding:0.55rem 0.8rem; border-bottom:1px solid var(--border); font-size:0.8rem; font-weight:600; color:var(--accent); display:flex; justify-content:space-between; }
+    .event-panel { position:absolute; top:12px; right:12px; z-index:999; width:275px; max-height:320px; background:rgba(15,23,42,0.93); border:1px solid var(--border); border-radius:8px; display:flex; flex-direction:column; overflow:hidden; }
+    .event-header { padding:0.6rem 0.85rem; border-bottom:1px solid var(--border); font-size:0.82rem; font-weight:700; color:var(--accent); }
     .event-list { overflow-y:auto; padding:0.4rem; display:flex; flex-direction:column; gap:0.35rem; }
-    .event-item { padding:0.45rem 0.6rem; border-radius:6px; background:rgba(30,41,59,0.85); border-left:3px solid var(--flood); cursor:pointer; font-size:0.78rem; transition:0.15s; }
-    .event-item:hover { background:#334155; }
+    .event-item { padding:0.45rem 0.6rem; border-radius:6px; background:rgba(30,41,59,0.7); border-left:3px solid var(--flood); cursor:pointer; font-size:0.78rem; }
     .event-item.fire { border-left-color:var(--danger); }
-    .event-item strong { display:block; color:#f8fafc; margin-bottom:2px; }
+    .event-item strong { display:block; color:var(--text-main); margin-bottom:2px; }
     .event-item span { color:var(--text-muted); font-size:0.72rem; }
-    .legend { position:absolute; bottom:20px; left:12px; z-index:999; background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; font-size:0.78rem; max-width:250px; }
+    .legend { position:absolute; bottom:22px; left:14px; z-index:999; background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.75rem 0.9rem; border-radius:8px; font-size:0.78rem; max-width:255px; }
     .legend h4 { margin-bottom:0.4rem; color:var(--accent); font-size:0.82rem; }
     .legend-item { display:flex; align-items:center; gap:0.45rem; margin-bottom:0.3rem; color:var(--text-muted); }
-    .dot { width:11px; height:11px; border-radius:50%; display:inline-block; flex-shrink:0; }
-    .dot-fire { background:rgba(239,68,68,0.4); border:2px solid var(--danger); }
-    .dot-flood { background:rgba(59,130,246,0.4); border:2px solid var(--flood); }
-    .status-live { margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid var(--border); font-size:0.72rem; color:#10b981; }
-    @media(max-width:640px){ .event-panel { width:210px; max-height:32vh; top:auto; bottom:20px; right:10px; } .legend { display:none; } }
+    .circle-leg { width:11px; height:11px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .leg-fire { background:rgba(239,68,68,0.35); border:2px solid var(--danger); }
+    .leg-flood { background:rgba(59,130,246,0.35); border:2px solid var(--flood); }
+    .status-live { margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid var(--border); font-size:0.72rem; color:var(--success); }
+
+    /* Modal Form Laporan Banjir */
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.78); z-index:2000; justify-content:center; align-items:center; padding:1rem; }
+    .modal-backdrop.active { display:flex; }
+    .modal-box { background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; width:100%; max-width:440px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.5rem; }
+    .modal-head h3 { font-size:1rem; color:var(--accent); }
+    .close-btn { background:none; border:none; color:var(--text-muted); font-size:1.2rem; padding:0 0.25rem; }
+    .form-group { display:flex; flex-direction:column; gap:0.25rem; }
+    .form-group label { font-size:0.78rem; color:var(--text-muted); }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+    .btn-isi-gps { font-size:0.74rem; padding:0.25rem 0.5rem; background:#0f172a; color:var(--accent); border-color:var(--accent); align-self:flex-start; margin-top:0.2rem; }
+    .btn-submit { background:var(--success); color:#052e16; font-weight:700; border:none; padding:0.6rem; }
+
+    @media (max-width:768px) {
+      .event-panel { display:none; }
+      .stats-bar { top:10px; left:48px; }
+      .stat-card { padding:0.35rem 0.6rem; }
+      .stat-value { font-size:0.85rem; }
+    }
   </style>
 </head>
 <body>
@@ -70,34 +89,95 @@
         <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
         <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
       </select>
-      <button onclick="cariLokasiSaya()" title="Cek Koordinat GPS Saya">📍 GPS Saya</button>
-      <a href="https://forms.gle/PYmXUPZRqezjpN8R9" target="_blank" rel="noopener noreferrer" class="btn-lapor">+ Lapor Banjir</a>
+      <button class="btn-gps" onclick="cariLokasiSaya()">&#128205; GPS Saya</button>
+      <button class="btn-lapor" onclick="bukaModalLapor()">+ Lapor Banjir</button>
       <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor PDF</button>
     </div>
   </header>
+
   <div id="map-wrapper">
     <div class="stats-bar">
-      <div class="stat-card stat-fire"><span class="stat-indicator"></span><div><span class="stat-label">Hotspot</span><span class="stat-value" id="countHotspot">0 Titik</span></div></div>
-      <div class="stat-card stat-flood"><span class="stat-indicator"></span><div><span class="stat-label">Banjir</span><span class="stat-value" id="countBanjir">0 Titik</span></div></div>
-      <div class="stat-card stat-rain"><span class="stat-indicator"></span><div><span class="stat-label">Curah Hujan</span><span class="stat-value" id="infoHujan">-- mm</span></div></div>
+      <div class="stat-card"><span class="dot-sm fire-dot"></span><div class="stat-info"><span class="stat-label">Hotspot</span><span class="stat-value" id="countHotspot">0 Titik</span></div></div>
+      <div class="stat-card"><span class="dot-sm flood-dot"></span><div class="stat-info"><span class="stat-label">Banjir</span><span class="stat-value" id="countBanjir">0 Titik</span></div></div>
+      <div class="stat-card"><span class="dot-sm rain-dot"></span><div class="stat-info"><span class="stat-label">Curah Hujan</span><span class="stat-value" id="rainValue">- mm/jam</span></div></div>
     </div>
-    <div id="map"></div>
+
     <div class="event-panel">
-      <div class="event-header"><span>Daftar Kejadian Aktif</span><span id="totalKejadian">0</span></div>
-      <div class="event-list" id="eventList"><div style="color:#94a3b8;font-size:0.75rem;padding:0.4rem;">Memuat daftar...</div></div>
+      <div class="event-header">Daftar Kejadian Aktif (Supabase Live)</div>
+      <div class="event-list" id="eventList"><div style="padding:0.5rem;color:#94a3b8;font-size:0.78rem;">Memuat kejadian...</div></div>
     </div>
+
+    <div id="map"></div>
+
     <div class="legend">
       <h4>Legenda Zona Otomatis</h4>
-      <div class="legend-item"><span class="dot dot-fire"></span><span>Zona Curiga Kebakaran / Hotspot</span></div>
-      <div class="legend-item"><span class="dot dot-flood"></span><span>Zona Genangan / Titik Banjir</span></div>
-      <div class="status-live" id="lastUpdate">Memuat data spasial...</div>
+      <div class="legend-item"><span class="circle-leg leg-fire"></span><span>Zona Curiga Kebakaran / Hotspot</span></div>
+      <div class="legend-item"><span class="circle-leg leg-flood"></span><span>Zona Genangan / Titik Banjir</span></div>
+      <div class="status-live" id="lastUpdate">Menghubungkan ke database...</div>
     </div>
   </div>
+
+  <!-- Modal Formulir Lapor Banjir Langsung ke Supabase -->
+  <div class="modal-backdrop" id="modalLapor">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Lapor Titik Banjir (Database Live)</h3>
+        <button class="close-btn" onclick="tutupModalLapor()">&times;</button>
+      </div>
+      <form id="formBanjir" onsubmit="kirimLaporanBanjir(event)">
+        <div class="form-group">
+          <label>Judul / Lokasi Kejadian *</label>
+          <input type="text" id="inpJudul" required placeholder="Contoh: Banjir Jl. Purwodadi / Panam" />
+        </div>
+        <div class="form-group">
+          <label>Kabupaten / Kota *</label>
+          <select id="inpWilayah" required>
+            <option value="Kota Pekanbaru">Kota Pekanbaru</option>
+            <option value="Kota Dumai">Kota Dumai</option>
+            <option value="Kab. Kampar">Kab. Kampar</option>
+            <option value="Kab. Pelalawan">Kab. Pelalawan</option>
+            <option value="Kab. Siak">Kab. Siak</option>
+            <option value="Kab. Bengkalis">Kab. Bengkalis</option>
+            <option value="Kab. Rokan Hilir">Kab. Rokan Hilir</option>
+            <option value="Kab. Rokan Hulu">Kab. Rokan Hulu</option>
+            <option value="Kab. Kuantan Singingi">Kab. Kuantan Singingi</option>
+            <option value="Kab. Indragiri Hulu">Kab. Indragiri Hulu</option>
+            <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
+            <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Latitude *</label>
+            <input type="text" id="inpLat" required placeholder="0.4499" />
+          </div>
+          <div class="form-group">
+            <label>Longitude *</label>
+            <input type="text" id="inpLon" required placeholder="101.3982" />
+          </div>
+        </div>
+        <button type="button" class="btn-isi-gps" onclick="isiKoordinatOtomatis()">&#128205; Ambil Koordinat GPS Saya Saat Ini</button>
+        <div class="form-group" style="margin-top:0.35rem;">
+          <label>Radius Terdampak (km)</label>
+          <input type="number" step="0.1" min="0.1" max="10" id="inpRadius" value="0.8" />
+        </div>
+        <div class="form-group" style="margin-top:0.35rem;">
+          <label>Keterangan &amp; Tinggi Air</label>
+          <textarea id="inpKet" rows="2" placeholder="Contoh: Tinggi air ±40 cm, kendaraan roda dua mulai terendam"></textarea>
+        </div>
+        <button type="submit" class="btn-submit" id="btnSubmitBanjir" style="margin-top:0.5rem;">Kirim Laporan ke Database</button>
+      </form>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
+    const SUPABASE_URL = "https://vwuofdphlgyjbscrwtrl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_mB-V8Hd4ko8hU4F0KB9aIw_aGujlK8A";
+
     const koordinatRiau = {
       "all":{center:[0.5071,101.6500],zoom:8}, "Kota Pekanbaru":{center:[0.5071,101.4478],zoom:12},
       "Kota Dumai":{center:[1.6667,101.4500],zoom:11}, "Kab. Kampar":{center:[0.3344,101.0250],zoom:10},
@@ -107,86 +187,205 @@
       "Kab. Indragiri Hulu":{center:[-0.5500,102.3167],zoom:10}, "Kab. Indragiri Hilir":{center:[-0.3333,103.1667],zoom:10},
       "Kab. Kepulauan Meranti":{center:[0.9500,102.7167],zoom:10}
     };
+
     const map = L.map('map', { preferCanvas: true }).setView([0.5071, 101.6500], 8);
     const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', crossOrigin: true }).addTo(map);
     const satelitLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', crossOrigin: true });
     const layerKebakaran = L.layerGroup().addTo(map);
     const layerBanjir = L.layerGroup().addTo(map);
     const layerGPS = L.layerGroup().addTo(map);
-    L.control.layers({ "Peta Jalan": osmLayer, "Satelit": satelitLayer }, { "Kebakaran": layerKebakaran, "Banjir": layerBanjir }).addTo(map);
-    let semuaFitur = [];
+    L.control.layers({ "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer }, { "Zona Kebakaran": layerKebakaran, "Zona Banjir": layerBanjir }).addTo(map);
 
-    async function cekCurahHujan(lat, lon) {
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation`);
-        const d = await res.json();
-        const mm = d.current ? d.current.precipitation : 0;
-        document.getElementById('infoHujan').innerText = `${mm} mm/jam`;
-      } catch (e) { document.getElementById('infoHujan').innerText = "N/A"; }
+    let fiturHotspot = [];
+    let fiturBanjir = [];
+    let gpsTerakhir = null;
+
+    function bukaModalLapor() {
+      if (gpsTerakhir) {
+        document.getElementById('inpLat').value = gpsTerakhir.lat.toFixed(5);
+        document.getElementById('inpLon').value = gpsTerakhir.lon.toFixed(5);
+      }
+      document.getElementById('modalLapor').classList.add('active');
     }
 
-    async function muatDataSpasial() {
-      try {
-        const res = await fetch('data_bencana.geojson?t=' + Date.now());
-        const data = await res.json();
-        semuaFitur = data.features || [];
-        renderPeta(document.getElementById('filterWilayah').value);
-        document.getElementById('lastUpdate').innerText = `● Live Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
-      } catch (err) { document.getElementById('lastUpdate').innerText = "Gagal sinkron data."; }
+    function tutupModalLapor() {
+      document.getElementById('modalLapor').classList.remove('active');
     }
 
-    function renderPeta(wilayahTerpilih) {
-      layerKebakaran.clearLayers(); layerBanjir.clearLayers();
-      const listEl = document.getElementById('eventList');
-      listEl.innerHTML = "";
-      let jHotspot = 0, jBanjir = 0;
-
-      semuaFitur.forEach(fitur => {
-        const p = fitur.properties;
-        if (wilayahTerpilih !== "all" && p.wilayah !== wilayahTerpilih) return;
-        const isApi = p.jenis === "kebakaran";
-        isApi ? jHotspot++ : jBanjir++;
-        const warna = isApi ? "#ef4444" : "#3b82f6";
-        const target = isApi ? layerKebakaran : layerBanjir;
-        const [lng, lat] = fitur.geometry.coordinates;
-        const popup = `<div style="color:#0f172a;min-width:175px;"><strong style="color:${warna};">${p.judul}</strong><br/><small>Wilayah: <b>${p.wilayah}</b></small><p style="margin:4px 0;font-size:0.8rem;">${p.keterangan}</p><small style="color:#64748b;">${p.waktu}</small></div>`;
-        L.geoJSON(turf.buffer(fitur, p.radius_km || 0.8, { units: 'kilometers' }), { style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.28 } }).bindPopup(popup).addTo(target);
-        const marker = L.circleMarker([lat, lng], { radius: 6, color: "#fff", weight: 1.5, fillColor: warna, fillOpacity: 1 }).bindPopup(popup).addTo(target);
-
-        const item = document.createElement('div');
-        item.className = `event-item ${isApi ? 'fire' : ''}`;
-        item.innerHTML = `<strong>${p.judul}</strong><span>${p.wilayah} • ${p.waktu}</span>`;
-        item.onclick = () => { map.flyTo([lat, lng], 14, { duration: 1 }); marker.openPopup(); };
-        listEl.appendChild(item);
-      });
-
-      if (jHotspot + jBanjir === 0) listEl.innerHTML = `<div style="color:#94a3b8;font-size:0.75rem;padding:0.4rem;">Tidak ada kejadian aktif di wilayah ini.</div>`;
-      document.getElementById('countHotspot').innerText = `${jHotspot} Titik`;
-      document.getElementById('countBanjir').innerText = `${jBanjir} Titik`;
-      document.getElementById('totalKejadian').innerText = jHotspot + jBanjir;
-    }
-
-    function pilihWilayah(w) {
-      const t = koordinatRiau[w] || koordinatRiau["all"];
-      map.flyTo(t.center, t.zoom, { duration: 1.2 });
-      cekCurahHujan(t.center[0], t.center[1]);
-      renderPeta(w);
+    function isiKoordinatOtomatis() {
+      if (!navigator.geolocation) return alert("Browser tidak mendukung GPS.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        gpsTerakhir = { lat: latitude, lon: longitude };
+        document.getElementById('inpLat').value = latitude.toFixed(5);
+        document.getElementById('inpLon').value = longitude.toFixed(5);
+      }, () => alert("Gagal mengambil koordinat GPS. Pastikan izin lokasi aktif."));
     }
 
     function cariLokasiSaya() {
       if (!navigator.geolocation) return alert("Browser tidak mendukung GPS.");
       navigator.geolocation.getCurrentPosition(pos => {
-        const lat = pos.coords.latitude.toFixed(5), lng = pos.coords.longitude.toFixed(5);
+        const { latitude, longitude } = pos.coords;
+        gpsTerakhir = { lat: latitude, lon: longitude };
         layerGPS.clearLayers();
-        map.flyTo([lat, lng], 15);
-        L.marker([lat, lng]).addTo(layerGPS).bindPopup(`<div style="color:#0f172a;"><strong>📍 Lokasi Anda Saat Ini</strong><br/>Lat: <b>${lat}</b><br/>Lon: <b>${lng}</b><br/><small>Salin angka ini ke Form Lapor Banjir.</small></div>`).openPopup();
-      }, () => alert("Izin lokasi GPS ditolak browser."));
+        L.marker([latitude, longitude]).addTo(layerGPS)
+          .bindPopup(`<b>Lokasi Anda Saat Ini</b><br>Lat: ${latitude.toFixed(5)}<br>Lon: ${longitude.toFixed(5)}`).openPopup();
+        map.flyTo([latitude, longitude], 15, { duration: 1 });
+      }, () => alert("Izin lokasi ditolak atau tidak tersedia."));
+    }
+
+    async function muatCurahHujan(wilayah) {
+      const target = koordinatRiau[wilayah] || koordinatRiau["Kota Pekanbaru"];
+      const [lat, lon] = target.center;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation`);
+        const data = await res.json();
+        const hujan = data?.current?.precipitation ?? 0;
+        document.getElementById('rainValue').innerText = `${Number(hujan).toFixed(2)} mm/jam`;
+      } catch {
+        document.getElementById('rainValue').innerText = "N/A";
+      }
+    }
+
+    async function muatDataSpasial() {
+      try {
+        const resGeo = await fetch('data_bencana.geojson?t=' + Date.now());
+        const dataGeo = await resGeo.json();
+        fiturHotspot = (dataGeo.features || []).filter(f => f.properties.jenis === "kebakaran");
+      } catch (e) { console.error("GeoJSON error:", e); }
+
+      try {
+        const resDb = await fetch(`${SUPABASE_URL}/rest/v1/laporan_banjir?select=*&order=created_at.desc`, {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (resDb.ok) {
+          const rows = await resDb.json();
+          fiturBanjir = rows.map(r => ({
+            type: "Feature",
+            properties: {
+              jenis: "banjir",
+              judul: r.judul,
+              wilayah: r.wilayah,
+              keterangan: r.keterangan || "Laporan banjir aktif.",
+              radius_km: Number(r.radius_km) || 0.8,
+              waktu: r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : "Baru saja"
+            },
+            geometry: { type: "Point", coordinates: [Number(r.longitude), Number(r.latitude)] }
+          }));
+        }
+      } catch (err) { console.error("Supabase error:", err); }
+
+      const wilayahAktif = document.getElementById('filterWilayah').value;
+      renderPeta(wilayahAktif);
+      muatCurahHujan(wilayahAktif);
+      document.getElementById('lastUpdate').innerText = `● Supabase Live (${new Date().toLocaleTimeString('id-ID')} WIB)`;
+    }
+
+    async function kirimLaporanBanjir(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitBanjir');
+      const lat = parseFloat(document.getElementById('inpLat').value.toString().replace(",", ".").trim());
+      const lon = parseFloat(document.getElementById('inpLon').value.toString().replace(",", ".").trim());
+      if (isNaN(lat) || isNaN(lon)) return alert("Format Latitude/Longitude tidak valid.");
+
+      btn.disabled = true;
+      btn.innerText = "Menyimpan ke database...";
+
+      const payload = {
+        judul: document.getElementById('inpJudul').value.trim(),
+        wilayah: document.getElementById('inpWilayah').value,
+        latitude: lat,
+        longitude: lon,
+        radius_km: parseFloat(document.getElementById('inpRadius').value) || 0.8,
+        keterangan: document.getElementById('inpKet').value.trim() || "Laporan banjir lapangan."
+      };
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/laporan_banjir`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Gagal menyimpan ke Supabase");
+
+        document.getElementById('formBanjir').reset();
+        tutupModalLapor();
+        await muatDataSpasial();
+        map.flyTo([lat, lon], 14, { duration: 1 });
+        alert("Laporan banjir berhasil disimpan dan langsung tampil di peta!");
+      } catch (err) {
+        alert("Gagal mengirim laporan. Pastikan tabel & policy Supabase sudah dibuat.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Kirim Laporan ke Database";
+      }
+    }
+
+    function renderPeta(wilayahTerpilih) {
+      layerKebakaran.clearLayers();
+      layerBanjir.clearLayers();
+      const listEl = document.getElementById('eventList');
+      listEl.innerHTML = "";
+
+      let jHotspot = 0, jBanjir = 0, adaItem = false;
+      const gabungan = [...fiturHotspot, ...fiturBanjir];
+
+      gabungan.forEach(fitur => {
+        const p = fitur.properties;
+        if (wilayahTerpilih !== "all" && p.wilayah !== wilayahTerpilih) return;
+        adaItem = true;
+        const isApi = p.jenis === "kebakaran";
+        isApi ? jHotspot++ : jBanjir++;
+        const warna = isApi ? "#ef4444" : "#3b82f6";
+        const target = isApi ? layerKebakaran : layerBanjir;
+        const [lng, lat] = fitur.geometry.coordinates;
+
+        const popup = `<div style="color:#0f172a;min-width:185px;"><strong style="color:${warna};">${p.judul}</strong><br/><small>Wilayah: <b>${p.wilayah}</b></small><p style="margin:5px 0;font-size:0.82rem;">${p.keterangan}</p><small style="color:#64748b;">${p.waktu}</small></div>`;
+        L.geoJSON(turf.buffer(fitur, p.radius_km || 0.8, { units: 'kilometers' }), {
+          style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.25 }
+        }).bindPopup(popup).addTo(target);
+
+        const marker = L.circleMarker([lat, lng], {
+          radius: 6, color: "#fff", weight: 1.5, fillColor: warna, fillOpacity: 1
+        }).bindPopup(popup).addTo(target);
+
+        const card = document.createElement('div');
+        card.className = `event-item ${isApi ? 'fire' : ''}`;
+        card.innerHTML = `<strong>${p.judul}</strong><span>${p.wilayah} &bull; ${p.waktu}</span>`;
+        card.onclick = () => {
+          map.flyTo([lat, lng], 14, { duration: 1 });
+          marker.openPopup();
+        };
+        listEl.appendChild(card);
+      });
+
+      if (!adaItem) {
+        listEl.innerHTML = `<div style="padding:0.5rem;color:#94a3b8;font-size:0.78rem;">Tidak ada kejadian aktif di wilayah ini.</div>`;
+      }
+
+      document.getElementById('countHotspot').innerText = `${jHotspot} Titik`;
+      document.getElementById('countBanjir').innerText = `${jBanjir} Titik`;
+    }
+
+    function pilihWilayah(w) {
+      const t = koordinatRiau[w] || koordinatRiau["all"];
+      map.flyTo(t.center, t.zoom, { duration: 1.1 });
+      renderPeta(w);
+      muatCurahHujan(w);
     }
 
     async function eksporPDF() {
       const btn = document.getElementById('btnExport');
       const wilayah = document.getElementById('filterWilayah').options[document.getElementById('filterWilayah').selectedIndex].text;
-      btn.innerText = "Proses..."; btn.disabled = true;
+      btn.innerText = "Memproses..."; btn.disabled = true;
       try {
         const canvas = await html2canvas(document.getElementById('map-wrapper'), { useCORS: true });
         const { jsPDF } = window.jspdf;
@@ -196,13 +395,15 @@
         pdf.setFontSize(9); pdf.setTextColor(148, 163, 184); pdf.text(`Cakupan: ${wilayah} | Dicetak: ${new Date().toLocaleString('id-ID')} WIB`, 12, 16);
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 26, 277, 174);
         pdf.save(`Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
-      } catch (e) { alert("Gagal ekspor PDF."); }
-      finally { btn.innerText = "Ekspor PDF"; btn.disabled = false; }
+      } catch {
+        alert("Gagal mengekspor PDF.");
+      } finally {
+        btn.innerText = "Ekspor PDF"; btn.disabled = false;
+      }
     }
 
     muatDataSpasial();
-    cekCurahHujan(0.5071, 101.4478);
-    setInterval(muatDataSpasial, 180000);
+    setInterval(muatDataSpasial, 15000);
   </script>
 </body>
 </html>
