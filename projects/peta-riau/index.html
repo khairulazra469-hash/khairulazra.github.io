@@ -625,4 +625,19 @@
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         pdf.setFillColor(15, 23, 42); pdf.rect(0, 0, 297, 22, 'F');
-        pdf.setTextColor(255, 2
+        pdf.setTextColor(255, 255, 255); pdf.setFontSize(13); pdf.text("PETA PEMANTAUAN SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 10);
+        pdf.setFontSize(9); pdf.setTextColor(148, 163, 184); pdf.text(`Cakupan: ${wilayah} | Data Tanggal: ${tglData} | Dicetak: ${new Date().toLocaleString('id-ID')} WIB`, 12, 16);
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 26, 277, 174);
+        pdf.save(`Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}_${inputTanggal.value}.pdf`);
+      } catch {
+        alert("Gagal mengekspor PDF.");
+      } finally {
+        btn.innerText = "Ekspor PDF"; btn.disabled = false;
+      }
+    }
+
+    muatDataSpasial();
+    setInterval(muatDataSpasial, 15000);
+  </script>
+</body>
+</html>
