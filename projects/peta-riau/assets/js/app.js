@@ -43,7 +43,7 @@
     container.appendChild(toast);
     setTimeout(() => {
       toast.remove();
-    }, 3600);
+    }, 3800);
   }
 
   function syncAdminUI() {
@@ -153,11 +153,106 @@
     }
   }
 
+  async function muatAntreanAdmin() {
+    const box = document.getElementById("adminModerationBox");
+    const listEl = document.getElementById("pendingList");
+    const countEl = document.getElementById("pendingCount");
+    const session = dataApi.getAdminSession();
+
+    if (!box || !listEl || !countEl) return;
+
+    if (!session.token) {
+      box.style.display = "none";
+      listEl.innerHTML = "";
+      countEl.textContent = "0";
+      return;
+    }
+
+    box.style.display = "block";
+    try {
+      const pendingRows = await dataApi.fetchSemuaLaporanAdminSupabase("pending");
+      countEl.textContent = String(pendingRows.length);
+
+      if (pendingRows.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.74rem;color:#94a3b8;">Tidak ada laporan menunggu persetujuan.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      pendingRows.forEach((row) => {
+        const item = document.createElement("div");
+        item.style.cssText =
+          "padding:0.45rem 0.5rem;border-radius:6px;background:#1e293b;border:1px solid #334155;font-size:0.74rem;";
+
+        const title = document.createElement("div");
+        title.style.cssText = "font-weight:700;color:#f8fafc;";
+        title.textContent = row.judul || "Laporan Banjir";
+
+        const meta = document.createElement("div");
+        meta.style.cssText = "color:#94a3b8;font-size:0.68rem;margin-top:2px;";
+        meta.textContent = `${row.wilayah || "-"} • (${Number(row.latitude).toFixed(4)}, ${Number(row.longitude).toFixed(4)})`;
+
+        const ket = document.createElement("div");
+        ket.style.cssText = "color:#cbd5e1;font-size:0.7rem;margin-top:2px;";
+        ket.textContent = row.keterangan || "-";
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:0.35rem;margin-top:0.4rem;";
+
+        const btnSetujui = document.createElement("button");
+        btnSetujui.type = "button";
+        btnSetujui.textContent = "Setujui";
+        btnSetujui.style.cssText =
+          "padding:3px 8px;border:none;border-radius:4px;background:#10b981;color:#052e16;font-weight:700;font-size:0.68rem;cursor:pointer;";
+        btnSetujui.onclick = async () => {
+          try {
+            await dataApi.updateStatusLaporanBanjirSupabase(row.id, "approved");
+            showToast("Laporan disetujui dan kini tampil di peta.", "success");
+            await muatAntreanAdmin();
+            await muatLaporanBanjir();
+            renderAll();
+          } catch (err) {
+            showToast(err.message || "Gagal menyetujui laporan.", "error");
+          }
+        };
+
+        const btnTolak = document.createElement("button");
+        btnTolak.type = "button";
+        btnTolak.textContent = "Tolak";
+        btnTolak.style.cssText =
+          "padding:3px 8px;border:none;border-radius:4px;background:#ef4444;color:#fff;font-weight:700;font-size:0.68rem;cursor:pointer;";
+        btnTolak.onclick = async () => {
+          try {
+            await dataApi.updateStatusLaporanBanjirSupabase(row.id, "rejected");
+            showToast("Laporan ditolak.", "info");
+            await muatAntreanAdmin();
+          } catch (err) {
+            showToast(err.message || "Gagal menolak laporan.", "error");
+          }
+        };
+
+        actions.appendChild(btnSetujui);
+        actions.appendChild(btnTolak);
+
+        item.appendChild(title);
+        item.appendChild(meta);
+        item.appendChild(ket);
+        item.appendChild(actions);
+        listEl.appendChild(item);
+      });
+    } catch (err) {
+      listEl.innerHTML = `<div style="font-size:0.72rem;color:#fca5a5;">${err.message}</div>`;
+    }
+  }
+
+  window.muatAntreanAdmin = muatAntreanAdmin;
+
   function renderAll() {
     updatePanelTitle();
     updateRainCard();
     syncAdminUI();
     syncKlikPetaUI();
+    muatAntreanAdmin();
 
     const session = dataApi.getAdminSession();
     const isAdmin = Boolean(session.token);
@@ -485,14 +580,12 @@
       if (info) info.textContent = "";
       window.tutupModalLapor();
 
-      const today = getTodayWIB();
-      state.tanggal = today;
-      const dateInp = document.getElementById("filterTanggal");
-      if (dateInp) dateInp.value = today;
-
       await muatLaporanBanjir();
       renderAll();
-      showToast("Laporan banjir berhasil disimpan ke database!", "success");
+      showToast(
+        "Laporan terkirim! Menunggu persetujuan admin sebelum tampil di peta publik.",
+        "info"
+      );
     } catch (err) {
       showToast(err.message || "Gagal mengirim laporan.", "error");
     } finally {
@@ -510,6 +603,7 @@
     try {
       await dataApi.hapusLaporanBanjirSupabase(id);
       await muatLaporanBanjir();
+      await muatAntreanAdmin();
       renderAll();
       showToast("Laporan banjir berhasil dihapus.", "success");
     } catch (err) {
@@ -554,7 +648,7 @@
       window.tutupModalAdmin();
       syncAdminUI();
       renderAll();
-      showToast("Login Admin berhasil. Anda kini bisa menghapus laporan.", "success");
+      showToast("Login Admin berhasil. Anda kini bisa memoderasi dan menghapus laporan.", "success");
     } catch (err) {
       showToast(err.message || "Login admin gagal.", "error");
     } finally {
@@ -587,7 +681,6 @@
   }
 
   function gambarHeaderDanFooterPDF(pdf, pageWidth, pageHeight, pageNum, totalPages, waktuCetak) {
-    // Header gelap konsisten
     pdf.setFillColor(15, 23, 42);
     pdf.rect(0, 0, pageWidth, 20, "F");
     pdf.setDrawColor(56, 189, 248);
@@ -604,7 +697,6 @@
     pdf.setTextColor(148, 163, 184);
     pdf.text("Sistem Pemantauan Spasial Otomatis • Sumber: Supabase, NASA FIRMS, GDACS & Open-Meteo", 12, 15.2);
 
-    // Footer halaman
     pdf.setDrawColor(203, 213, 225);
     pdf.setLineWidth(0.3);
     pdf.line(12, pageHeight - 11, pageWidth - 12, pageHeight - 11);
@@ -638,10 +730,10 @@
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-      const pageWidth = pdf.internal.pageSize.getWidth(); // 210 mm
-      const pageHeight = pdf.internal.pageSize.getHeight(); // 297 mm
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
       const marginX = 12;
-      const contentWidth = pageWidth - marginX * 2; // 186 mm
+      const contentWidth = pageWidth - marginX * 2;
 
       const tglAktif = state.tanggal || getTodayWIB();
       const waktuCetak = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
@@ -649,10 +741,8 @@
       const infoCuaca = getRingkasanCuacaTeks();
       const barisKejadian = susunBarisKejadianUntukLaporan();
 
-      // --- HALAMAN 1: RINGKASAN EKSEKUTIF & PETA ---
       let y = 26;
 
-      // Kotak metadata laporan
       pdf.setFillColor(248, 250, 252);
       pdf.setDrawColor(203, 213, 225);
       pdf.roundedRect(marginX, y, contentWidth, 18, 2, 2, "FD");
@@ -671,7 +761,6 @@
 
       y += 22;
 
-      // 4 Kartu Metrik Ringkas
       const gap = 3;
       const cardW = (contentWidth - gap * 3) / 4;
       const cardH = 16;
@@ -704,11 +793,10 @@
 
       y += 20;
 
-      // Narasi Ringkas Situasi
       const narasiKejadian =
         barisKejadian.length > 0
-          ? `Terdapat ${barisKejadian.length} kejadian aktif/tercatat untuk cakupan ${labelWilayah} pada tanggal ${tglAktif} (${ringkasan.banjirCount || 0} laporan banjir, ${ringkasan.satelitCount || 0} peringatan satelit banjir, dan ${ringkasan.hotspotCount || 0} titik panas/hotspot).`
-          : `Tidak ada kejadian banjir maupun titik panas (hotspot) yang tercatat pada cakupan ${labelWilayah} untuk tanggal ${tglAktif}.`;
+          ? `Terdapat ${barisKejadian.length} kejadian terverifikasi untuk cakupan ${labelWilayah} pada tanggal ${tglAktif} (${ringkasan.banjirCount || 0} laporan banjir disetujui, ${ringkasan.satelitCount || 0} peringatan satelit banjir, dan ${ringkasan.hotspotCount || 0} titik panas/hotspot).`
+          : `Tidak ada kejadian banjir maupun titik panas (hotspot) terverifikasi pada cakupan ${labelWilayah} untuk tanggal ${tglAktif}.`;
 
       const narasiUtama = `${narasiKejadian} ${infoCuaca.laporan}`;
       pdf.setFont("helvetica", "normal");
@@ -719,7 +807,6 @@
 
       y += wrappedNarasi.length * 4.3 + 5;
 
-      // Bingkai Peta Situasi
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(9.5);
       pdf.setTextColor(15, 23, 42);
@@ -741,7 +828,6 @@
       pdf.rect(mapX - 0.5, y - 0.5, mapW + 1, mapH + 1);
       pdf.addImage(canvas.toDataURL("image/png"), "PNG", mapX, y, mapW, mapH);
 
-      // --- HALAMAN 2: REKAPITULASI DATA KEJADIAN ---
       pdf.addPage();
       let y2 = 26;
 
@@ -764,8 +850,7 @@
           y2 + 9.5
         );
       } else {
-        // Header tabel
-        const colWidths = [10, 30, 46, 32, 68]; // total = 186 mm
+        const colWidths = [10, 30, 46, 32, 68];
         const headers = ["No", "Jenis", "Lokasi / Kejadian", "Wilayah", "Keterangan & Waktu"];
 
         const gambarHeaderTabel = (posY) => {
@@ -845,7 +930,6 @@
         }
       }
 
-      // Terapkan header & footer bernomor halaman pada seluruh halaman
       const totalPages = pdf.getNumberOfPages();
       for (let p = 1; p <= totalPages; p++) {
         pdf.setPage(p);
