@@ -144,10 +144,10 @@
       <form id="formBanjir" onsubmit="kirimLaporanBanjir(event)">
         <div class="form-group">
           <label>Judul / Lokasi Kejadian *</label>
-          <input type="text" id="inpJudul" required placeholder="Contoh: Banjir Jl. Purwodadi / Panam" />
+          <input type="text" id="inpJudul" required placeholder="Contoh: Banjir Bangkinang / Jl. Raya Pekanbaru-Kampar" />
         </div>
         <div class="form-group">
-          <label>Kabupaten / Kota *</label>
+          <label>Kabupaten / Kota * <small id="autoWilayahInfo" style="color:#38bdf8;"></small></label>
           <select id="inpWilayah" required>
             <option value="Kota Pekanbaru">Kota Pekanbaru</option>
             <option value="Kota Dumai">Kota Dumai</option>
@@ -166,11 +166,11 @@
         <div class="form-row">
           <div class="form-group">
             <label>Latitude *</label>
-            <input type="text" id="inpLat" required placeholder="0.4499" />
+            <input type="text" id="inpLat" required placeholder="0.3344" />
           </div>
           <div class="form-group">
             <label>Longitude *</label>
-            <input type="text" id="inpLon" required placeholder="101.3982" />
+            <input type="text" id="inpLon" required placeholder="101.0250" />
           </div>
         </div>
         <div class="gps-actions">
@@ -199,14 +199,64 @@
     const SUPABASE_KEY = "sb_publishable_mB-V8Hd4ko8hU4F0KB9aIw_aGujlK8A";
 
     const koordinatRiau = {
-      "all":{center:[0.5071,101.6500],zoom:8}, "Kota Pekanbaru":{center:[0.5071,101.4478],zoom:12},
-      "Kota Dumai":{center:[1.6667,101.4500],zoom:11}, "Kab. Kampar":{center:[0.3344,101.0250],zoom:10},
-      "Kab. Pelalawan":{center:[0.2083,102.1667],zoom:10}, "Kab. Siak":{center:[0.8750,102.0500],zoom:10},
-      "Kab. Bengkalis":{center:[1.4833,102.1167],zoom:10}, "Kab. Rokan Hilir":{center:[2.1667,100.8333],zoom:10},
-      "Kab. Rokan Hulu":{center:[0.8833,100.4833],zoom:10}, "Kab. Kuantan Singingi":{center:[-0.5167,101.5500],zoom:10},
-      "Kab. Indragiri Hulu":{center:[-0.5500,102.3167],zoom:10}, "Kab. Indragiri Hilir":{center:[-0.3333,103.1667],zoom:10},
-      "Kab. Kepulauan Meranti":{center:[0.9500,102.7167],zoom:10}
+      "all": { center: [0.5071, 101.6500], zoom: 8 },
+      "Kota Pekanbaru": { center: [0.5071, 101.4478], zoom: 12, bounds: [0.42, 0.61, 101.35, 101.55] },
+      "Kota Dumai": { center: [1.6667, 101.4500], zoom: 11, bounds: [1.55, 1.85, 101.20, 101.75] },
+      "Kab. Kampar": { center: [0.3344, 101.0250], zoom: 10, bounds: [-0.15, 0.85, 100.55, 101.65] },
+      "Kab. Pelalawan": { center: [0.2083, 102.1667], zoom: 10, bounds: [-0.35, 0.65, 101.65, 103.10] },
+      "Kab. Siak": { center: [0.8750, 102.0500], zoom: 10, bounds: [0.45, 1.25, 101.40, 102.55] },
+      "Kab. Bengkalis": { center: [1.4833, 102.1167], zoom: 10, bounds: [1.05, 1.95, 101.10, 102.60] },
+      "Kab. Rokan Hilir": { center: [2.1667, 100.8333], zoom: 10, bounds: [1.50, 2.55, 100.30, 101.25] },
+      "Kab. Rokan Hulu": { center: [0.8833, 100.4833], zoom: 10, bounds: [0.45, 1.45, 100.05, 100.85] },
+      "Kab. Kuantan Singingi": { center: [-0.5167, 101.5500], zoom: 10, bounds: [-0.95, -0.10, 101.15, 101.95] },
+      "Kab. Indragiri Hulu": { center: [-0.5500, 102.3167], zoom: 10, bounds: [-0.95, -0.10, 101.95, 102.85] },
+      "Kab. Indragiri Hilir": { center: [-0.3333, 103.1667], zoom: 10, bounds: [-1.05, 0.25, 102.65, 103.80] },
+      "Kab. Kepulauan Meranti": { center: [0.9500, 102.7167], zoom: 10, bounds: [0.65, 1.35, 102.35, 103.20] }
     };
+
+    // Mengecek apakah koordinat masuk ke dalam cakupan wilayah Kab/Kota tertentu
+    function cekDalamWilayah(lat, lon, namaWilayah) {
+      const info = koordinatRiau[namaWilayah];
+      if (!info || !info.bounds) return false;
+      const [minLat, maxLat, minLon, maxLon] = info.bounds;
+      const diDalam = lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
+      // Jika mengecek Kab. Kampar, kecualikan pusat Kota Pekanbaru agar tidak tumpang tindih
+      if (namaWilayah === "Kab. Kampar" && cekDalamWilayah(lat, lon, "Kota Pekanbaru")) {
+        return false;
+      }
+      return diDalam;
+    }
+
+    // Menebak otomatis Kab/Kota dari koordinat titik yang diklik / GPS
+    function tebakWilayahDariKoordinat(lat, lon) {
+      const urutanCek = [
+        "Kota Pekanbaru", "Kota Dumai", "Kab. Kampar", "Kab. Pelalawan",
+        "Kab. Siak", "Kab. Bengkalis", "Kab. Rokan Hilir", "Kab. Rokan Hulu",
+        "Kab. Kuantan Singingi", "Kab. Indragiri Hulu", "Kab. Indragiri Hilir",
+        "Kab. Kepulauan Meranti"
+      ];
+      for (const nama of urutanCek) {
+        if (cekDalamWilayah(lat, lon, nama)) return nama;
+      }
+      // Fallback: cari pusat kabupaten/kota terdekat
+      let terdekat = "Kota Pekanbaru";
+      let jarakMin = Infinity;
+      for (const nama of urutanCek) {
+        const [cLat, cLon] = koordinatRiau[nama].center;
+        const d = Math.hypot(lat - cLat, lon - cLon);
+        if (d < jarakMin) {
+          jarakMin = d;
+          terdekat = nama;
+        }
+      }
+      return terdekat;
+    }
+
+    function setWilayahFormOtomatis(lat, lon) {
+      const wilayahTerdeteksi = tebakWilayahDariKoordinat(Number(lat), Number(lon));
+      document.getElementById('inpWilayah').value = wilayahTerdeteksi;
+      document.getElementById('autoWilayahInfo').innerText = `(Terdeteksi: ${wilayahTerdeteksi})`;
+    }
 
     const map = L.map('map', { preferCanvas: true }).setView([0.5071, 101.6500], 8);
     const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', crossOrigin: true }).addTo(map);
@@ -226,7 +276,6 @@
     let gpsTerakhir = null;
     let modePilihPeta = false;
 
-    // Utilitas Tanggal Lokal (WIB / Waktu Perangkat)
     function getTanggalLokalStr(dateObj = new Date()) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -248,7 +297,6 @@
       const hariIniSekarang = getTanggalLokalStr();
       inputTanggal.max = hariIniSekarang;
 
-      // Jika pergantian hari terjadi saat halaman terbuka & user sedang melihat hari ini
       if (hariIniSekarang !== tanggalHariIni) {
         if (inputTanggal.value === tanggalHariIni) {
           inputTanggal.value = hariIniSekarang;
@@ -278,9 +326,16 @@
     }
 
     function bukaModalLapor() {
-      if (gpsTerakhir && !document.getElementById('inpLat').value) {
+      const filterAktif = document.getElementById('filterWilayah').value;
+      if (document.getElementById('inpLat').value && document.getElementById('inpLon').value) {
+        setWilayahFormOtomatis(document.getElementById('inpLat').value, document.getElementById('inpLon').value);
+      } else if (gpsTerakhir) {
         document.getElementById('inpLat').value = gpsTerakhir.lat.toFixed(5);
         document.getElementById('inpLon').value = gpsTerakhir.lon.toFixed(5);
+        setWilayahFormOtomatis(gpsTerakhir.lat, gpsTerakhir.lon);
+      } else if (filterAktif !== "all") {
+        document.getElementById('inpWilayah').value = filterAktif;
+        document.getElementById('autoWilayahInfo').innerText = "";
       }
       document.getElementById('modalLapor').classList.add('active');
     }
@@ -305,6 +360,7 @@
     function laporDariTitik(lat, lon) {
       document.getElementById('inpLat').value = lat;
       document.getElementById('inpLon').value = lon;
+      setWilayahFormOtomatis(lat, lon);
       map.closePopup();
       document.getElementById('modalLapor').classList.add('active');
     }
@@ -312,6 +368,7 @@
     map.on('click', function(e) {
       const lat = e.latlng.lat.toFixed(5);
       const lon = e.latlng.lng.toFixed(5);
+      const namaWilayah = tebakWilayahDariKoordinat(Number(lat), Number(lon));
 
       layerPinSementara.clearLayers();
       const pin = L.marker([lat, lon]).addTo(layerPinSementara);
@@ -321,8 +378,9 @@
         laporDariTitik(lat, lon);
       } else {
         pin.bindPopup(`
-          <div style="color:#0f172a; text-align:center; min-width:165px;">
+          <div style="color:#0f172a; text-align:center; min-width:175px;">
             <b>Titik Ditandai</b><br/>
+            <small style="color:#2563eb; font-weight:600;">${namaWilayah}</small><br/>
             <small>Lat: ${lat} | Lon: ${lon}</small><br/>
             <button onclick="laporDariTitik('${lat}', '${lon}')" style="margin-top:6px; background:#3b82f6; color:#fff; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:0.78rem; font-weight:600; width:100%;">
               + Lapor Banjir di Sini
@@ -339,6 +397,7 @@
         gpsTerakhir = { lat: latitude, lon: longitude };
         document.getElementById('inpLat').value = latitude.toFixed(5);
         document.getElementById('inpLon').value = longitude.toFixed(5);
+        setWilayahFormOtomatis(latitude, longitude);
       }, () => alert("Gagal mengambil koordinat GPS. Pastikan izin lokasi aktif."));
     }
 
@@ -347,9 +406,10 @@
       navigator.geolocation.getCurrentPosition(pos => {
         const { latitude, longitude } = pos.coords;
         gpsTerakhir = { lat: latitude, lon: longitude };
+        const wilayahSaya = tebakWilayahDariKoordinat(latitude, longitude);
         layerGPS.clearLayers();
         L.marker([latitude, longitude]).addTo(layerGPS)
-          .bindPopup(`<b>Lokasi Anda Saat Ini</b><br>Lat: ${latitude.toFixed(5)}<br>Lon: ${longitude.toFixed(5)}`).openPopup();
+          .bindPopup(`<b>Lokasi Anda Saat Ini</b><br><small>${wilayahSaya}</small><br>Lat: ${latitude.toFixed(5)}<br>Lon: ${longitude.toFixed(5)}`).openPopup();
         map.flyTo([latitude, longitude], 15, { duration: 1 });
       }, () => alert("Izin lokasi ditolak atau tidak tersedia."));
     }
@@ -393,18 +453,23 @@
         );
         if (resDb.ok) {
           const rows = await resDb.json();
-          fiturBanjir = rows.map(r => ({
-            type: "Feature",
-            properties: {
-              jenis: "banjir",
-              judul: r.judul,
-              wilayah: r.wilayah,
-              keterangan: r.keterangan || "Laporan banjir aktif.",
-              radius_km: Number(r.radius_km) || 0.8,
-              waktu: r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : "Baru saja"
-            },
-            geometry: { type: "Point", coordinates: [Number(r.longitude), Number(r.latitude)] }
-          }));
+          fiturBanjir = rows.map(r => {
+            const latNum = Number(r.latitude);
+            const lonNum = Number(r.longitude);
+            const wilayahAsli = r.wilayah || tebakWilayahDariKoordinat(latNum, lonNum);
+            return {
+              type: "Feature",
+              properties: {
+                jenis: "banjir",
+                judul: r.judul,
+                wilayah: wilayahAsli,
+                keterangan: r.keterangan || "Laporan banjir aktif.",
+                radius_km: Number(r.radius_km) || 0.8,
+                waktu: r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : "Baru saja"
+              },
+              geometry: { type: "Point", coordinates: [lonNum, latNum] }
+            };
+          });
         }
       } catch (err) { console.error("Supabase error:", err); }
 
@@ -428,9 +493,10 @@
       btn.disabled = true;
       btn.innerText = "Menyimpan ke database...";
 
+      const wilayahDipilih = document.getElementById('inpWilayah').value;
       const payload = {
         judul: document.getElementById('inpJudul').value.trim(),
-        wilayah: document.getElementById('inpWilayah').value,
+        wilayah: wilayahDipilih,
         latitude: lat,
         longitude: lon,
         radius_km: parseFloat(document.getElementById('inpRadius').value) || 0.8,
@@ -451,14 +517,14 @@
         if (!res.ok) throw new Error("Gagal menyimpan ke Supabase");
 
         document.getElementById('formBanjir').reset();
+        document.getElementById('autoWilayahInfo').innerText = "";
         layerPinSementara.clearLayers();
         tutupModalLapor();
 
-        // Otomatis arahkan filter tanggal ke hari ini agar laporan baru langsung terlihat
         inputTanggal.value = getTanggalLokalStr();
         await muatDataSpasial();
         map.flyTo([lat, lon], 14, { duration: 1 });
-        alert("Laporan banjir berhasil disimpan dan langsung tampil di peta hari ini!");
+        alert(`Laporan banjir di ${wilayahDipilih} berhasil disimpan dan langsung tampil di peta!`);
       } catch (err) {
         alert("Gagal mengirim laporan. Pastikan tabel & policy Supabase sudah dibuat.");
       } finally {
@@ -478,14 +544,12 @@
 
       gabungan.forEach(fitur => {
         const p = fitur.properties;
-        if (wilayahTerpilih !== "all" && p.wilayah !== wilayahTerpilih) return;
-        adaItem = true;
+        const [lng, lat] = fitur.geometry.coordinates;
         const isApi = p.jenis === "kebakaran";
-        isApi ? jHotspot++ : jBanjir++;
         const warna = isApi ? "#ef4444" : "#3b82f6";
         const target = isApi ? layerKebakaran : layerBanjir;
-        const [lng, lat] = fitur.geometry.coordinates;
 
+        // Tetap tampilkan semua titik di atas peta agar tidak hilang saat peta digeser/di-zoom ke kabupaten lain
         const popup = `<div style="color:#0f172a;min-width:185px;"><strong style="color:${warna};">${p.judul}</strong><br/><small>Wilayah: <b>${p.wilayah}</b></small><p style="margin:5px 0;font-size:0.82rem;">${p.keterangan}</p><small style="color:#64748b;">${p.waktu}</small></div>`;
         L.geoJSON(turf.buffer(fitur, p.radius_km || 0.8, { units: 'kilometers' }), {
           style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.25 }
@@ -494,6 +558,16 @@
         const marker = L.circleMarker([lat, lng], {
           radius: 6, color: "#fff", weight: 1.5, fillColor: warna, fillOpacity: 1
         }).bindPopup(popup).addTo(target);
+
+        // Untuk daftar & penghitung statistik: cocokkan label wilayah ATAU posisi koordinat di dalam wilayah terpilih
+        const cocokWilayah = wilayahTerpilih === "all"
+          || p.wilayah === wilayahTerpilih
+          || cekDalamWilayah(lat, lng, wilayahTerpilih);
+
+        if (!cocokWilayah) return;
+
+        adaItem = true;
+        isApi ? jHotspot++ : jBanjir++;
 
         const card = document.createElement('div');
         card.className = `event-item ${isApi ? 'fire' : ''}`;
