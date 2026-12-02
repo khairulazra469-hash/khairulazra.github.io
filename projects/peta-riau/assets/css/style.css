@@ -698,15 +698,19 @@ button:hover {
 }
 
 /* Penyesuaian Khusus Layar Android / Mobile */
-/* Penyesuaian Khusus Layar Android / Mobile */
 @media (max-width: 768px) {
   body {
+    display: flex;
+    flex-direction: column;
     height: auto;
     min-height: 100dvh;
+    overflow-x: hidden;
     overflow-y: auto;
   }
 
   header {
+    order: 1;
+    width: 100%;
     padding: 0.55rem 0.7rem;
     gap: 0.4rem;
   }
@@ -734,20 +738,23 @@ button:hover {
   }
 
   #map-wrapper {
+    order: 2;
     position: relative;
-    height: 64dvh;
-    min-height: 390px;
+    width: 100%;
+    height: 62dvh;
+    min-height: 380px;
     flex: none;
     overflow: hidden;
   }
 
-  /* Pindahkan kontrol zoom Leaflet ke kiri bawah/atas agar stats-bar punya ruang luas */
+  /* Geser tombol zoom Leaflet ke bawah stats-bar agar tidak menumpuk */
   #map .leaflet-top.leaflet-left .leaflet-control-zoom {
     margin-top: 56px;
     margin-left: 8px;
   }
 
   .stats-bar {
+    position: absolute;
     top: 8px;
     left: 8px;
     right: 52px;
@@ -822,6 +829,7 @@ button:hover {
   }
 
   .event-panel {
+    order: 3;
     position: static;
     width: 100%;
     max-width: 100%;
@@ -833,7 +841,7 @@ button:hover {
     padding: 0.65rem 0.75rem;
     background: var(--bg-panel);
     backdrop-filter: none;
-    overflow: hidden;
+    overflow-y: auto;
   }
 
   .event-panel-header {
