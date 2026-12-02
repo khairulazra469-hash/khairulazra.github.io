@@ -14,8 +14,11 @@
     .back-btn { color:var(--accent); text-decoration:none; font-size:0.88rem; font-weight:600; padding:0.35rem 0.75rem; border:1px solid var(--border); border-radius:6px; }
     .brand h1 { font-size:1.05rem; font-weight:600; }
     .controls { display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; }
-    select, button { padding:0.45rem 0.85rem; border-radius:6px; font-size:0.88rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); cursor:pointer; }
+    select, button, .btn-lapor { padding:0.45rem 0.85rem; border-radius:6px; font-size:0.88rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; }
+    .btn-lapor { background:var(--flood); color:#ffffff; font-weight:600; border:none; }
+    .btn-lapor:hover { background:#2563eb; }
     .btn-pdf { background:var(--accent); color:#0f172a; font-weight:600; border:none; }
+    .btn-pdf:hover { background:#7dd3fc; }
     #map-wrapper { position:relative; flex:1; width:100%; }
     #map { height:100%; width:100%; background:#0b1120; }
     .stats-bar { position:absolute; top:14px; left:54px; z-index:999; display:flex; gap:0.65rem; flex-wrap:wrap; }
@@ -59,6 +62,7 @@
         <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
         <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
       </select>
+      <a href="https://forms.gle/PYmXUPZRqezjpN8R9" target="_blank" rel="noopener noreferrer" class="btn-lapor">+ Lapor Titik Banjir</a>
       <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor Peta PDF</button>
     </div>
   </header>
@@ -95,7 +99,6 @@
     const layerKebakaran = L.layerGroup().addTo(map);
     const layerBanjir = L.layerGroup().addTo(map);
     L.control.layers({ "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer }, { "Zona Kebakaran": layerKebakaran, "Zona Banjir": layerBanjir }).addTo(map);
-
     let semuaFitur = [];
 
     async function muatDataSpasial() {
@@ -107,7 +110,6 @@
         document.getElementById('lastUpdate').innerText = `● Live Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
       } catch (err) {
         document.getElementById('lastUpdate').innerText = "Gagal memuat data GeoJSON.";
-        console.error(err);
       }
     }
 
