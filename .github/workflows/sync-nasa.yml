@@ -1,1 +1,35 @@
+name: Sinkronisasi Data Hotspot NASA FIRMS
 
+on:
+  schedule:
+    # Berjalan otomatis setiap 3 jam (UTC)
+    - cron: '0 */3 * * *'
+  # Menyediakan tombol manual "Run workflow" di tab Actions
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-hotspot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Jalankan skrip penarik data NASA FIRMS
+        env:
+          NASA_FIRMS_KEY: ${{ secrets.NASA_FIRMS_KEY }}
+        run: python scripts/update_hotspot.py
+
+      - name: Simpan pembaruan GeoJSON ke repositori
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add projects/peta-riau/data_bencana.geojson
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update data hotspot NASA FIRMS" && git push)
