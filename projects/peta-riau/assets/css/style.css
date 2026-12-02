@@ -282,8 +282,8 @@ button { cursor: pointer; font-weight: 600; }
     overflow-x: hidden;
   }
 
-  /* Header lebih ringkas */
-  header { padding: 0.5rem 0.6rem; gap: 0.4rem; order: 1; }
+  /* Header ringkas */
+  header { padding: 0.5rem 0.6rem; gap: 0.4rem; }
   .brand { width: 100%; gap: 0.45rem; }
   .brand h1 { font-size: 0.85rem; }
   .back-btn { font-size: 0.74rem; padding: 0.25rem 0.5rem; }
@@ -302,9 +302,8 @@ button { cursor: pointer; font-weight: 600; }
     padding: 0.4rem 0.45rem;
   }
 
-  /* Peta di atas, daftar kejadian & legenda di bawah */
+  /* Wrapper jadi kolom biasa: statistik -> peta -> daftar -> legenda */
   #map-wrapper {
-    order: 2;
     display: flex;
     flex-direction: column;
     flex: none;
@@ -312,35 +311,43 @@ button { cursor: pointer; font-weight: 600; }
     min-height: 0;
     overflow: visible;
   }
-  #map {
+
+  .stats-bar,
+  .event-panel,
+  .legend {
+    position: static !important;
+    inset: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  .stats-bar {
     order: 1;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    padding: 0.5rem 0.6rem;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-card { flex: 1 1 0; padding: 0.35rem 0.45rem; gap: 0.35rem; }
+  .stat-indicator { width: 7px; height: 7px; }
+  .stat-label { font-size: 0.54rem; }
+  .stat-value { font-size: 0.76rem; }
+  .stat-sub { font-size: 0.54rem; white-space: normal; }
+
+  #map {
+    order: 2;
     height: 58dvh;
     min-height: 340px;
-    width: 100%;
     flex: none;
   }
-
-  /* Kartu statistik di atas peta */
-  .stats-bar {
-    top: 8px; left: 52px; right: 62px;
-    max-width: none;
-    flex-wrap: nowrap;
-    gap: 0.3rem;
-  }
-  .stat-card { padding: 0.3rem 0.4rem; gap: 0.3rem; flex: 1 1 0; }
-  .stat-indicator { width: 7px; height: 7px; }
-  .stat-label { font-size: 0.52rem; }
-  .stat-value { font-size: 0.72rem; }
-  .stat-sub { font-size: 0.52rem; }
-
-  #map .leaflet-top.leaflet-left .leaflet-control-zoom { margin-top: 8px; margin-left: 8px; }
+  #map .leaflet-top.leaflet-left .leaflet-control-zoom { margin-top: 10px; margin-left: 8px; }
   #map .leaflet-top.leaflet-right { top: 8px; right: 8px; }
 
-  /* Daftar kejadian di bawah peta */
   .event-panel {
-    order: 2;
-    position: static;
-    width: 100%;
+    order: 3;
     max-height: none;
     border-radius: 0;
     border-left: none;
@@ -349,18 +356,18 @@ button { cursor: pointer; font-weight: 600; }
   }
   .event-list { max-height: 260px; }
 
-  /* Legenda tidak lagi menutupi peta */
   .legend {
-    order: 3;
-    position: static;
-    max-width: none;
-    width: 100%;
+    order: 4;
     border-radius: 0;
     border-left: none;
     border-right: none;
     padding: 0.6rem 0.8rem;
     font-size: 0.72rem;
   }
+
+  .pick-banner { top: 12px; width: calc(100% - 20px); font-size: 0.72rem; }
+  .modal-card .form-row { display: flex; flex-direction: column; gap: 0; }
+}
 
   .pick-banner { top: 56px; width: calc(100% - 20px); font-size: 0.72rem; }
   .modal-card .form-row { display: flex; flex-direction: column; gap: 0; }
