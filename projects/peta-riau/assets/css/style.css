@@ -262,3 +262,16 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .stat-card { padding: 0.35rem 0.6rem; }
   .stat-value { font-size: 0.85rem; }
 }
+
+.btn-pick-toggle {
+  background: #1e293b;
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.btn-pick-toggle.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: var(--success);
+  color: #6ee7b7;
+}
