@@ -39,12 +39,10 @@ def cari_wilayah_terdekat(lat, lon):
 
 def bersihkan_koordinat(teks):
     teks = teks.strip().replace(",", ".")
-    # Koreksi jika Google Sheets lokal Indonesia memformat angka menjadi ribuan (misal "1.013.905")
     if teks.count(".") > 1:
         teks = teks.replace(".", "")
         teks = teks[:3] + "." + teks[3:]
     val = float(teks)
-    # Koreksi jika "0.4632" berubah jadi "4.632" oleh format regional Google Sheets
     if 3.0 < val < 10.0:
         val = val / 10.0
     return val
@@ -87,9 +85,8 @@ def tarik_data_banjir_sheets():
         req = urllib.request.urlopen(url_csv, timeout=30)
         lines = [line.decode("utf-8") for line in req.readlines()]
         reader = csv.reader(lines)
-        next(reader, None)  # Lewati baris header pertama
+        next(reader, None)
         for row in reader:
-            # Urutan kolom Google Form: 0=Timestamp, 1=Judul, 2=Wilayah, 3=Lat, 4=Lon, 5=Radius, 6=Keterangan
             if len(row) < 5 or not row[3] or not row[4]:
                 continue
             try:
@@ -128,6 +125,14 @@ def main():
     fitur_hotspot = tarik_data_nasa(waktu_sekarang)
     fitur_banjir = tarik_data_banjir_sheets()
 
-    # Jika Google Sheets belum terbaca/kosong, pertahankan data banjir lama agar peta tidak kosong
     if not fitur_banjir and os.path.exists(file_geojson):
-        with open(file_geojson,
+        with open(file_geojson, "r", encoding="utf-8") as f:
+            data_lama = json.load(f)
+            fitur_banjir = [
+                feat for feat in data_lama.get("features", [])
+                if feat.get("properties", {}).get("jenis") == "banjir"
+            ]
+
+    geojson_baru = {
+        "type": "FeatureCollection",
+        "features":
