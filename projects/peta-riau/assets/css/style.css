@@ -179,6 +179,10 @@ button:hover {
   background: #0b1120;
 }
 
+#map.picking-mode {
+  cursor: crosshair;
+}
+
 /* Banner Pilih Titik di Peta */
 .pick-banner {
   display: none;
@@ -317,15 +321,19 @@ button:hover {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .event-item {
-  background: rgba(30, 41, 59, 0.82);
+  background: rgba(30, 41, 59, 0.85);
   border: 1px solid var(--border);
   border-radius: 7px;
-  padding: 0.55rem 0.65rem;
+  padding: 0.6rem 0.7rem;
   cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
   transition: border-color 0.2s, background 0.2s;
 }
 
@@ -334,23 +342,86 @@ button:hover {
   background: rgba(30, 41, 59, 1);
 }
 
-.event-type {
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  margin-bottom: 0.15rem;
+.event-item.fire {
+  border-left: 3px solid var(--danger);
 }
 
-.event-title {
+.event-item.flood {
+  border-left: 3px solid var(--flood);
+}
+
+.event-item.satelit {
+  border-left: 3px solid var(--sat);
+}
+
+.event-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.tag-sumber {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+}
+
+.event-item.fire .tag-sumber {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.event-item.satelit .tag-sumber {
+  color: #67e8f9;
+  background: rgba(6, 182, 212, 0.14);
+  border-color: rgba(6, 182, 212, 0.32);
+}
+
+.event-item-info strong {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-main);
-  margin-bottom: 0.15rem;
+  line-height: 1.32;
+  word-break: break-word;
 }
 
-.event-meta {
+.event-item-meta {
   font-size: 0.71rem;
   color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.btn-del-card {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 0.68rem;
+  padding: 0.22rem 0.48rem;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.btn-del-card:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+/* Hindari kontrol layer Leaflet menumpuk dengan panel kanan */
+@media (min-width: 769px) {
+  #map .leaflet-top.leaflet-right {
+    top: 14px;
+    right: 308px;
+  }
 }
 
 /* Legenda Zona Otomatis */
