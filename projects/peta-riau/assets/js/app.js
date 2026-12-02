@@ -12,7 +12,15 @@
     hotspot: [],
     banjirSatelit: [],
     banjir: [],
-    hujan: {}
+    hujan: {},
+    lastRingkasan: {
+      hotspotCount: 0,
+      banjirCount: 0,
+      satelitCount: 0,
+      hotspotList: [],
+      satelitList: [],
+      banjirList: []
+    }
   };
 
   function getTodayWIB() {
@@ -73,24 +81,25 @@
     return Boolean(state.clickAddFloodEnabled || state.isPickingOnMap);
   };
 
-  function updateRainCard() {
-    const rainEl = document.getElementById("rainValue");
-    const subEl = document.getElementById("rainSub");
-    if (!rainEl || !subEl) return;
-
+  function getRingkasanCuacaTeks() {
     const entries = Object.entries(state.hujan || {});
     if (entries.length === 0) {
-      rainEl.textContent = "- mm/jam";
-      subEl.textContent = "Data cuaca belum tersedia";
-      return;
+      return {
+        nilai: "- mm/jam",
+        sub: "Data cuaca belum tersedia",
+        laporan: "Data curah hujan real-time belum tersedia pada saat laporan dibuat."
+      };
     }
 
     if (state.wilayah && state.wilayah !== "all" && state.hujan[state.wilayah]) {
       const w = state.hujan[state.wilayah];
       const p = Number(w.precip ?? 0).toFixed(1);
-      rainEl.textContent = `${p} mm/jam`;
-      subEl.textContent = `${state.wilayah}${w.temp !== undefined ? ` • ${w.temp}°C` : ""}`;
-      return;
+      const suhuBagian = w.temp !== undefined ? ` • ${w.temp}°C` : "";
+      return {
+        nilai: `${p} mm/jam`,
+        sub: `${state.wilayah}${suhuBagian}`,
+        laporan: `Curah hujan di ${state.wilayah} tercatat ${p} mm/jam${w.temp !== undefined ? ` dengan suhu ${w.temp}°C` : ""}.`
+      };
     }
 
     let maxWilayah = "";
@@ -103,8 +112,24 @@
       }
     });
 
-    rainEl.textContent = `${Math.max(0, maxPrecip).toFixed(1)} mm/jam`;
-    subEl.textContent = maxWilayah ? `Tertinggi: ${maxWilayah}` : "Se-Provinsi Riau";
+    const nilaiFmt = `${Math.max(0, maxPrecip).toFixed(1)} mm/jam`;
+    return {
+      nilai: nilaiFmt,
+      sub: maxWilayah ? `Tertinggi: ${maxWilayah}` : "Se-Provinsi Riau",
+      laporan: maxWilayah
+        ? `Curah hujan tertinggi se-Riau terpantau di ${maxWilayah} sebesar ${nilaiFmt}.`
+        : `Curah hujan tertinggi se-Riau sebesar ${nilaiFmt}.`
+    };
+  }
+
+  function updateRainCard() {
+    const rainEl = document.getElementById("rainValue");
+    const subEl = document.getElementById("rainSub");
+    if (!rainEl || !subEl) return;
+
+    const infoCuaca = getRingkasanCuacaTeks();
+    rainEl.textContent = infoCuaca.nilai;
+    subEl.textContent = infoCuaca.sub;
   }
 
   function updatePanelTitle() {
@@ -145,6 +170,15 @@
       isAdmin,
       onDeleteFlood: hapusLaporanBanjir
     });
+
+    state.lastRingkasan = {
+      hotspotCount: ringkasan.hotspotCount || 0,
+      banjirCount: ringkasan.banjirCount || 0,
+      satelitCount: (ringkasan.satelitList || []).length,
+      hotspotList: ringkasan.hotspotList || [],
+      satelitList: ringkasan.satelitList || [],
+      banjirList: ringkasan.banjirList || []
+    };
 
     mapApi.renderLayerHujan(state.hujan, state.wilayah);
 
@@ -531,46 +565,299 @@
     }
   };
 
+  function susunBarisKejadianUntukLaporan() {
+    const r = state.lastRingkasan || {};
+    const semua = [
+      ...(r.banjirList || []).map((x) => ({ ...x, kategori: "Laporan Banjir" })),
+      ...(r.satelitList || []).map((x) => ({ ...x, kategori: "Satelit / Alert" })),
+      ...(r.hotspotList || []).map((x) => ({ ...x, kategori: "Hotspot Satelit" }))
+    ];
+
+    return semua.map((item, idx) => {
+      const p = item.props || {};
+      return {
+        no: idx + 1,
+        kategori: item.kategori,
+        judul: p.judul || "Kejadian",
+        wilayah: p.wilayah || "Provinsi Riau",
+        waktu: p.waktu || "-",
+        keterangan: p.keterangan || "-"
+      };
+    });
+  }
+
+  function gambarHeaderDanFooterPDF(pdf, pageWidth, pageHeight, pageNum, totalPages, waktuCetak) {
+    // Header gelap konsisten
+    pdf.setFillColor(15, 23, 42);
+    pdf.rect(0, 0, pageWidth, 20, "F");
+    pdf.setDrawColor(56, 189, 248);
+    pdf.setLineWidth(0.6);
+    pdf.line(0, 20, pageWidth, 20);
+
+    pdf.setTextColor(248, 250, 252);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.text("LAPORAN SITUASI SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 9.5);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(148, 163, 184);
+    pdf.text("Sistem Pemantauan Spasial Otomatis • Sumber: Supabase, NASA FIRMS, GDACS & Open-Meteo", 12, 15.2);
+
+    // Footer halaman
+    pdf.setDrawColor(203, 213, 225);
+    pdf.setLineWidth(0.3);
+    pdf.line(12, pageHeight - 11, pageWidth - 12, pageHeight - 11);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(100, 116, 139);
+    pdf.text(`Dicetak pada: ${waktuCetak} WIB`, 12, pageHeight - 6.2);
+    pdf.text(`Halaman ${pageNum} dari ${totalPages}`, pageWidth - 12, pageHeight - 6.2, { align: "right" });
+  }
+
   window.eksporPDF = async function () {
     const btn = document.getElementById("btnExport");
-    const wrapper = document.getElementById("map-wrapper");
+    const mapEl = document.getElementById("map");
     const sel = document.getElementById("filterWilayah");
-    const labelWilayah = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "Provinsi Riau";
+    const labelWilayah =
+      sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "Semua Wilayah Provinsi Riau";
 
-    if (!wrapper || typeof html2canvas === "undefined" || !window.jspdf || !window.jspdf.jsPDF) {
+    if (!mapEl || typeof html2canvas === "undefined" || !window.jspdf || !window.jspdf.jsPDF) {
       showToast("Library ekspor PDF belum siap.", "error");
       return;
     }
 
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "Membuat PDF...";
+      btn.textContent = "Menyusun Laporan...";
     }
 
     try {
-      const canvas = await html2canvas(wrapper, { useCORS: true, scale: 1.5 });
+      const canvas = await html2canvas(mapEl, { useCORS: true, scale: 1.5, logging: false });
       const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-      pdf.setFillColor(15, 23, 42);
-      pdf.rect(0, 0, 297, 22, "F");
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(13);
-      pdf.text("PETA PEMANTAUAN SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 10);
+      const pageWidth = pdf.internal.pageSize.getWidth(); // 210 mm
+      const pageHeight = pdf.internal.pageSize.getHeight(); // 297 mm
+      const marginX = 12;
+      const contentWidth = pageWidth - marginX * 2; // 186 mm
 
-      pdf.setFontSize(9);
-      pdf.setTextColor(148, 163, 184);
-      const tglInfo = state.tanggal ? ` | Tanggal: ${state.tanggal}` : "";
+      const tglAktif = state.tanggal || getTodayWIB();
       const waktuCetak = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
-      pdf.text(`Cakupan: ${labelWilayah}${tglInfo} | Dicetak: ${waktuCetak} WIB`, 12, 16);
+      const ringkasan = state.lastRingkasan || {};
+      const infoCuaca = getRingkasanCuacaTeks();
+      const barisKejadian = susunBarisKejadianUntukLaporan();
 
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 10, 26, 277, 174);
+      // --- HALAMAN 1: RINGKASAN EKSEKUTIF & PETA ---
+      let y = 26;
+
+      // Kotak metadata laporan
+      pdf.setFillColor(248, 250, 252);
+      pdf.setDrawColor(203, 213, 225);
+      pdf.roundedRect(marginX, y, contentWidth, 18, 2, 2, "FD");
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(`Cakupan Wilayah : ${labelWilayah}`, marginX + 4, y + 6.5);
+      pdf.text(`Tanggal Data    : ${tglAktif}`, marginX + 98, y + 6.5);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(51, 65, 85);
+      pdf.text(`Mode Tampilan   : ${state.isTodayMode ? "Pemantauan Hari Ini" : "Arsip Historis"}`, marginX + 4, y + 13);
+      pdf.text(`Total Kejadian  : ${barisKejadian.length} Titik Terpantau`, marginX + 98, y + 13);
+
+      y += 22;
+
+      // 4 Kartu Metrik Ringkas
+      const gap = 3;
+      const cardW = (contentWidth - gap * 3) / 4;
+      const cardH = 16;
+      const cards = [
+        { label: "HOTSPOT SATELIT", val: `${ringkasan.hotspotCount || 0} Titik`, accent: [239, 68, 68] },
+        { label: "LAPORAN BANJIR", val: `${ringkasan.banjirCount || 0} Titik`, accent: [59, 130, 246] },
+        { label: "BANJIR SATELIT", val: `${ringkasan.satelitCount || 0} Alert`, accent: [6, 182, 212] },
+        { label: "CURAH HUJAN", val: infoCuaca.nilai, accent: [14, 165, 233] }
+      ];
+
+      cards.forEach((c, i) => {
+        const cx = marginX + i * (cardW + gap);
+        pdf.setFillColor(255, 255, 255);
+        pdf.setDrawColor(203, 213, 225);
+        pdf.roundedRect(cx, y, cardW, cardH, 2, 2, "FD");
+
+        pdf.setFillColor(c.accent[0], c.accent[1], c.accent[2]);
+        pdf.rect(cx, y, 2.2, cardH, "F");
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(7);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(c.label, cx + 5, y + 5.5);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(10);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(c.val, cx + 5, y + 12.2);
+      });
+
+      y += 20;
+
+      // Narasi Ringkas Situasi
+      const narasiKejadian =
+        barisKejadian.length > 0
+          ? `Terdapat ${barisKejadian.length} kejadian aktif/tercatat untuk cakupan ${labelWilayah} pada tanggal ${tglAktif} (${ringkasan.banjirCount || 0} laporan banjir, ${ringkasan.satelitCount || 0} peringatan satelit banjir, dan ${ringkasan.hotspotCount || 0} titik panas/hotspot).`
+          : `Tidak ada kejadian banjir maupun titik panas (hotspot) yang tercatat pada cakupan ${labelWilayah} untuk tanggal ${tglAktif}.`;
+
+      const narasiUtama = `${narasiKejadian} ${infoCuaca.laporan}`;
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.setTextColor(30, 41, 59);
+      const wrappedNarasi = pdf.splitTextToSize(narasiUtama, contentWidth);
+      pdf.text(wrappedNarasi, marginX, y + 3.5);
+
+      y += wrappedNarasi.length * 4.3 + 5;
+
+      // Bingkai Peta Situasi
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text("Peta Sebaran Spasial", marginX, y);
+      y += 2.5;
+
+      const maxMapH = pageHeight - y - 16;
+      const ratio = canvas.height / canvas.width;
+      let mapW = contentWidth;
+      let mapH = mapW * ratio;
+      if (mapH > maxMapH) {
+        mapH = maxMapH;
+        mapW = mapH / ratio;
+      }
+      const mapX = marginX + (contentWidth - mapW) / 2;
+
+      pdf.setDrawColor(148, 163, 184);
+      pdf.setLineWidth(0.4);
+      pdf.rect(mapX - 0.5, y - 0.5, mapW + 1, mapH + 1);
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", mapX, y, mapW, mapH);
+
+      // --- HALAMAN 2: REKAPITULASI DATA KEJADIAN ---
+      pdf.addPage();
+      let y2 = 26;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(`Rekapitulasi Kejadian Terpantau — ${labelWilayah} (${tglAktif})`, marginX, y2);
+      y2 += 6;
+
+      if (barisKejadian.length === 0) {
+        pdf.setFillColor(248, 250, 252);
+        pdf.setDrawColor(203, 213, 225);
+        pdf.roundedRect(marginX, y2, contentWidth, 16, 2, 2, "FD");
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.setTextColor(71, 85, 105);
+        pdf.text(
+          "Belum ada data kejadian yang masuk pada filter wilayah dan tanggal yang dipilih.",
+          marginX + 5,
+          y2 + 9.5
+        );
+      } else {
+        // Header tabel
+        const colWidths = [10, 30, 46, 32, 68]; // total = 186 mm
+        const headers = ["No", "Jenis", "Lokasi / Kejadian", "Wilayah", "Keterangan & Waktu"];
+
+        const gambarHeaderTabel = (posY) => {
+          pdf.setFillColor(30, 41, 59);
+          pdf.rect(marginX, posY, contentWidth, 7.5, "F");
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(8);
+          pdf.setTextColor(255, 255, 255);
+          let curX = marginX + 2;
+          headers.forEach((h, idx) => {
+            pdf.text(h, curX, posY + 5);
+            curX += colWidths[idx];
+          });
+          return posY + 7.5;
+        };
+
+        y2 = gambarHeaderTabel(y2);
+
+        barisKejadian.forEach((row, idx) => {
+          const ketGabung = `${row.keterangan} (${row.waktu})`;
+          const linesJudul = pdf.splitTextToSize(row.judul, colWidths[2] - 3);
+          const linesWil = pdf.splitTextToSize(row.wilayah, colWidths[3] - 3);
+          const linesKet = pdf.splitTextToSize(ketGabung, colWidths[4] - 3);
+          const maxLines = Math.max(linesJudul.length, linesWil.length, linesKet.length, 1);
+          const rowH = Math.max(8, maxLines * 4 + 3);
+
+          if (y2 + rowH > pageHeight - 16) {
+            pdf.addPage();
+            y2 = gambarHeaderTabel(26);
+          }
+
+          if (idx % 2 === 1) {
+            pdf.setFillColor(248, 250, 252);
+            pdf.rect(marginX, y2, contentWidth, rowH, "F");
+          }
+
+          pdf.setDrawColor(226, 232, 240);
+          pdf.setLineWidth(0.25);
+          pdf.rect(marginX, y2, contentWidth, rowH, "S");
+
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(7.8);
+          pdf.setTextColor(15, 23, 42);
+
+          let curX = marginX + 2;
+          pdf.text(String(row.no), curX, y2 + 4.8);
+          curX += colWidths[0];
+
+          pdf.setFont("helvetica", "bold");
+          pdf.text(row.kategori, curX, y2 + 4.8);
+          curX += colWidths[1];
+
+          pdf.setFont("helvetica", "bold");
+          pdf.text(linesJudul, curX, y2 + 4.8);
+          curX += colWidths[2];
+
+          pdf.setFont("helvetica", "normal");
+          pdf.text(linesWil, curX, y2 + 4.8);
+          curX += colWidths[3];
+
+          pdf.setTextColor(51, 65, 85);
+          pdf.text(linesKet, curX, y2 + 4.8);
+
+          y2 += rowH;
+        });
+
+        y2 += 6;
+        if (y2 + 12 < pageHeight - 14) {
+          pdf.setFont("helvetica", "italic");
+          pdf.setFontSize(8);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(
+            "Catatan: Laporan ini dihasilkan otomatis dari Sistem Pemantauan Spasial Kebencanaan Provinsi Riau.",
+            marginX,
+            y2
+          );
+        }
+      }
+
+      // Terapkan header & footer bernomor halaman pada seluruh halaman
+      const totalPages = pdf.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        pdf.setPage(p);
+        gambarHeaderDanFooterPDF(pdf, pageWidth, pageHeight, p, totalPages, waktuCetak);
+      }
+
       const safeName = labelWilayah.replace(/[^a-zA-Z0-9]/g, "_");
-      pdf.save(`Peta_Riau_${safeName}.pdf`);
-      showToast("PDF berhasil diunduh.", "success");
+      pdf.save(`Laporan_Bencana_Riau_${safeName}_${tglAktif}.pdf`);
+      showToast("Laporan PDF berhasil dibuat dan diunduh.", "success");
     } catch (err) {
       console.error(err);
-      showToast("Gagal mengekspor PDF.", "error");
+      showToast("Gagal mengekspor laporan PDF.", "error");
     } finally {
       if (btn) {
         btn.disabled = false;
