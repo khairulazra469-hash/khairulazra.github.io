@@ -1,1 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pemantauan Spasial Se-Riau | Khairul Azra</title>
 
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --danger: #ef4444;
+      --flood: #3b82f6;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); display: flex; flex-direction: column; height: 100vh; }
+
+    /* Header Bar */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      z-index: 1000;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+    .brand h1 { font-size: 1.05rem; font-weight: 600; }
+
+    /* Toolbar Kontrol */
+    .controls { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
+
+    select, button {
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    select:focus { outline: none; border-color: var(--accent); }
+
+    .btn-pdf {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+    }
+    .btn-pdf:hover { background: #7dd3fc; }
+    .btn-pdf:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Area Peta */
+    #map-wrapper { position: relative; flex: 1; width: 100%; }
+    #map { height: 100%; width: 100%; background: #0b1120; }
+
+    /* Legenda Mengambang */
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      left: 16px;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      backdrop-filter: blur(6px);
+      max-width: 260px;
+    }
+    .legend h4 { margin-bottom: 0.5rem; color: var(--accent); font-size: 0.85rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; color: var(--text-muted); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot-fire { background: rgba(239, 68, 68, 0.4); border: 2px solid var(--danger); }
+    .dot-flood { background: rgba(59, 130, 246, 0.4); border: 2px solid var(--flood); }
+
+    .status-live {
+      margin-top: 0.5rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: #10b981;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <a href="../../index.html" class="back-btn">&larr; Portofolio</a>
+      <h1>Pemantauan Spasial Kebencanaan Se-Riau</h1>
+    </div>
+
+    <div class="controls">
+      <select id="filterWilayah" onchange="pilihWilayah(this.value)">
+        <option value="all">Semua Wilayah Provinsi Riau</option>
+        <option value="Kota Pekanbaru">Kota Pekanbaru</option>
+        <option value="Kota Dumai">Kota Dumai</option>
+        <option value="Kab. Kampar">Kab. Kampar</option>
+        <option value="Kab. Pelalawan">Kab. Pelalawan</option>
+        <option value="Kab. Siak">Kab. Siak</option>
+        <option value="Kab. Bengkalis">Kab. Bengkalis</option>
+        <option value="Kab. Rokan Hilir">Kab. Rokan Hilir</option>
+        <option value="Kab. Rokan Hulu">Kab. Rokan Hulu</option>
+        <option value="Kab. Kuantan Singingi">Kab. Kuantan Singingi</option>
+        <option value="Kab. Indragiri Hulu">Kab. Indragiri Hulu</option>
+        <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
+        <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
+      </select>
+
+      <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor Peta PDF</button>
+    </div>
+  </header>
+
+  <div id="map-wrapper">
+    <div id="map"></div>
+
+    <div class="legend">
+      <h4>Legenda Zona Otomatis</h4>
+      <div class="legend-item">
+        <span class="dot dot-fire"></span>
+        <span>Zona Curiga Kebakaran / Hotspot</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-flood"></span>
+        <span>Zona Genangan / Titik Banjir</span>
+      </div>
+      <div class="status-live" id="lastUpdate">Memuat data spasial...</div>
+    </div>
+  </div>
+
+  <!-- Library: Leaflet, Turf.js (Analisis Spasial), html2canvas & jsPDF -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // 1. Koordinat Pusat 12 Kabupaten/Kota di Provinsi Riau
+    const koordinatRiau = {
+      "all": { center: [0.5071, 101.6500], zoom: 8 },
+      "Kota Pekanbaru": { center: [0.5071, 101.4478], zoom: 12 },
+      "Kota Dumai": { center: [1.6667, 101.4500], zoom: 11 },
+      "Kab. Kampar": { center: [0.3344, 101.0250], zoom: 10 },
+      "Kab. Pelalawan": { center: [0.2083, 102.1667], zoom: 10 },
+      "Kab. Siak": { center: [0.8750, 102.0500], zoom: 10 },
+      "Kab. Bengkalis": { center: [1.4833, 102.1167], zoom: 10 },
+      "Kab. Rokan Hilir": { center: [2.1667, 100.8333], zoom: 10 },
+      "Kab. Rokan Hulu": { center: [0.8833, 100.4833], zoom: 10 },
+      "Kab. Kuantan Singingi": { center: [-0.5167, 101.5500], zoom: 10 },
+      "Kab. Indragiri Hulu": { center: [-0.5500, 102.3167], zoom: 10 },
+      "Kab. Indragiri Hilir": { center: [-0.3333, 103.1667], zoom: 10 },
+      "Kab. Kepulauan Meranti": { center: [0.9500, 102.7167], zoom: 10 }
+    };
+
+    // 2. Inisialisasi Peta (crossOrigin: true wajib agar bisa diekspor ke PDF)
+    const map = L.map('map', { preferCanvas: true }).setView(koordinatRiau["all"].center, koordinatRiau["all"].zoom);
+
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      crossOrigin: true
+    }).addTo(map);
+
+    const satelitLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri Satellite',
+      crossOrigin: true
+    });
+
+    // Layer terpisah untuk Kebakaran dan Banjir
+    const layerKebakaran = L.layerGroup().addTo(map);
+    const layerBanjir = L.layerGroup().addTo(map);
+
+    // Kontrol Layer Switcher di pojok kanan atas
+    L.control.layers(
+      { "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer },
+      { "Zona Kebakaran / Hotspot": layerKebakaran, "Zona Genangan Banjir": layerBanjir }
+    ).addTo(map);
+
+    let semuaDataGeoJSON = null;
+
+    // 3. Fungsi Muat & Render Data Otomatis
+    function muatDataSpasial() {
+      fetch('data_bencana.geojson?t=' + new Date().getTime())
+        .then(res => res.json())
+        .then(data => {
+          semuaDataGeoJSON = data;
+          renderPeta(document.getElementById('filterWilayah').value);
+          const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('lastUpdate').innerText = `● Live Sync aktif (${now} WIB)`;
+        })
+        .catch(err => {
+          document.getElementById('lastUpdate').innerText = "Gagal memuat data GeoJSON.";
+          console.error(err);
+        });
+    }
+
+    function renderPeta(wilayahTerpilih) {
+      layerKebakaran.clearLayers();
+      layerBanjir.clearLayers();
+      if (!semuaDataGeoJSON) return;
+
+      semuaDataGeoJSON.features.forEach(fitur => {
+        const props = fitur.properties;
+        if (wilayahTerpilih !== "all" && props.wilayah !== wilayahTerpilih) return;
+
+        const isApi = props.jenis === "kebakaran";
+        const warna = isApi ? "#ef4444" : "#3b82f6";
+        const targetLayer = isApi ? layerKebakaran : layerBanjir;
+        const radius = props.radius_km || 1.0;
+
+        // Analisis Spasial Otomatis: Buat Poligon Buffer Radius menggunakan Turf.js
+        const zonaBuffer = turf.buffer(fitur, radius, { units: 'kilometers' });
+
+        const popupKonten = `
+          <div style="color:#0f172a; min-width:190px;">
+            <strong style="color:${warna}; font-size:0.95rem;">${props.judul}</strong><br/>
+            <span style="font-size:0.8rem; color:#475569;">Wilayah: <b>${props.wilayah}</b></span>
+            <p style="margin:6px 0; font-size:0.83rem;">${props.keterangan}</p>
+            <small style="color:#64748b;">Update: ${props.waktu}</small>
+          </div>
+        `;
+
+        // Gambar Zona Poligon Otomatis
+        L.geoJSON(zonaBuffer, {
+          style: {
+            color: warna,
+            weight: 2,
+            fillColor: warna,
+            fillOpacity: 0.28
+          }
+        }).bindPopup(popupKonten).addTo(targetLayer);
+
+        // Gambar Titik Pusat Kejadian
+        const [lng, lat] = fitur.geometry.coordinates;
+        L.circleMarker([lat, lng], {
+          radius: 6,
+          color: "#ffffff",
+          weight: 1.5,
+          fillColor: warna,
+          fillOpacity: 1
+        }).bindPopup(popupKonten).addTo(targetLayer);
+      });
+    }
+
+    // 4. Filter Wilayah & Auto-Zoom
+    function pilihWilayah(wilayah) {
+      const target = koordinatRiau[wilayah] || koordinatRiau["all"];
+      map.flyTo(target.center, target.zoom, { duration: 1.2 });
+      renderPeta(wilayah);
+    }
+
+    // 5. Fitur Ekspor Peta ke Format PDF
+    async function eksporPDF() {
+      const btn = document.getElementById('btnExport');
+      const wilayah = document.getElementById('filterWilayah').options[document.getElementById('filterWilayah').selectedIndex].text;
+      btn.innerText = "Memproses PDF...";
+      btn.disabled = true;
+
+      try {
+        const mapElement = document.getElementById('map-wrapper');
+        const canvas = await html2canvas(mapElement, { useCORS: true, allowTaint: false });
+        const imgData = canvas.toDataURL('image/png');
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        // Kop Dokumen Peta
+        pdf.setFillColor(15, 23, 42);
+        pdf.rect(0, 0, 297, 22, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(13);
+        pdf.text("PETA PEMANTAUAN SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 10);
+        pdf.setFontSize(9);
+        pdf.setTextColor(148, 163, 184);
+        pdf.text(`Cakupan: ${wilayah}  |  Dicetak: ${new Date().toLocaleString('id-ID')} WIB  |  Sistem Portofolio Khairul Azra (USTI)`, 12, 16);
+
+        // Tempelkan Gambar Peta
+        pdf.addImage(imgData, 'PNG', 10, 26, 277, 174);
+
+        const namaFile = `Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+        pdf.save(namaFile);
+      } catch (e) {
+        alert("Gagal mengekspor PDF. Pastikan koneksi internet stabil untuk memuat layer peta.");
+        console.error(e);
+      } finally {
+        btn.innerText = "Ekspor Peta PDF";
+        btn.disabled = false;
+      }
+    }
+
+    // Jalankan pertama kali & perbarui otomatis tiap 5 menit
+    muatDataSpasial();
+    setInterval(muatDataSpasial, 300000);
+  </script>
+</body>
+</html>
