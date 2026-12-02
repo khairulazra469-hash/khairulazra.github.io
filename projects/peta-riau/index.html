@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Pemantauan Spasial Se-Riau | Khairul Azra</title>
+  <title>Sistem Pemantauan Spasial Kebencanaan Se-Riau | Khairul Azra</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -12,10 +12,11 @@
     <div class="brand">
       <a href="../../index.html" class="back-btn">&larr; Portofolio</a>
       <h1>Pemantauan Spasial Kebencanaan Se-Riau</h1>
-      <span class="admin-badge" id="adminBadge">Mode Admin Aktif</span>
+      <span id="adminBadge" class="admin-badge">Mode Admin Aktif</span>
     </div>
+
     <div class="controls">
-      <select id="filterWilayah" onchange="pilihWilayah(this.value)">
+      <select id="filterWilayah" onchange="window.pilihWilayah && window.pilihWilayah(this.value)">
         <option value="all">Semua Wilayah Provinsi Riau</option>
         <option value="Kota Pekanbaru">Kota Pekanbaru</option>
         <option value="Kota Dumai">Kota Dumai</option>
@@ -30,34 +31,43 @@
         <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
         <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
       </select>
-      <input type="date" id="filterTanggal" onchange="ubahTanggal()" title="Pilih tanggal laporan banjir" />
-      <button class="btn-today" id="btnHariIni" onclick="resetKeHariIni()" style="display:none;">Hari Ini</button>
-      <button class="btn-gps" onclick="cariLokasiSaya()">&#128205; GPS Saya</button>
-      <button class="btn-pick-toggle" id="btnToggleKlikPeta" type="button" onclick="toggleModeKlikPeta()" aria-pressed="false">Klik Peta: OFF</button>
-      <button class="btn-lapor" onclick="bukaModalLapor()">+ Lapor Banjir</button>
-      <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor PDF</button>
-      <button class="btn-admin" id="btnAdmin" onclick="klikTombolAdmin()">Admin</button>
+
+      <input type="date" id="filterTanggal" onchange="window.ubahTanggal && window.ubahTanggal()" title="Filter tanggal laporan banjir" />
+      <button type="button" id="btnHariIni" class="btn-today" onclick="window.resetKeHariIni && window.resetKeHariIni()" style="display:none;">Hari Ini</button>
+
+      <button type="button" class="btn-gps" onclick="window.cariLokasiSaya && window.cariLokasiSaya()">&#128205; GPS Saya</button>
+      <button type="button" id="btnToggleKlikPeta" class="btn-click-mode" aria-pressed="false" onclick="window.toggleModeKlikPeta && window.toggleModeKlikPeta()">Klik Peta: OFF</button>
+      <button type="button" class="btn-report" onclick="window.bukaModalLapor && window.bukaModalLapor()">+ Lapor Banjir</button>
+      <button type="button" class="btn-pdf" id="btnExport" onclick="window.eksporPDF && window.eksporPDF()">Ekspor PDF</button>
+      <button type="button" class="btn-admin" id="btnAdmin" onclick="window.klikTombolAdmin && window.klikTombolAdmin()">Admin</button>
     </div>
   </header>
 
   <div id="map-wrapper">
+    <div id="pickBanner" class="pick-banner">
+      <span>Klik lokasi banjir langsung di peta untuk mengisi koordinat otomatis.</span>
+      <button type="button" onclick="window.batalPilihPeta && window.batalPilihPeta()">Batal</button>
+    </div>
+
     <div class="stats-bar">
-      <div class="stat-card">
-        <span class="dot-sm fire-dot"></span>
+      <div class="stat-card stat-fire">
+        <span class="stat-indicator"></span>
         <div class="stat-info">
           <span class="stat-label">Hotspot</span>
           <span class="stat-value" id="countHotspot">0 Titik</span>
         </div>
       </div>
-      <div class="stat-card">
-        <span class="dot-sm flood-dot"></span>
+
+      <div class="stat-card stat-flood">
+        <span class="stat-indicator"></span>
         <div class="stat-info">
           <span class="stat-label">Banjir</span>
           <span class="stat-value" id="countBanjir">0 Titik</span>
         </div>
       </div>
-      <div class="stat-card">
-        <span class="dot-sm rain-dot"></span>
+
+      <div class="stat-card stat-rain">
+        <span class="stat-indicator"></span>
         <div class="stat-info">
           <span class="stat-label">Curah Hujan</span>
           <span class="stat-value" id="rainValue">- mm/jam</span>
@@ -66,45 +76,52 @@
       </div>
     </div>
 
-    <div class="event-panel">
-      <div class="event-header" id="panelHeaderTitle">Daftar Kejadian (Hari Ini)</div>
-      <div class="event-list" id="eventList">
-        <div style="padding:0.5rem;color:#94a3b8;font-size:0.78rem;">Memuat kejadian...</div>
+    <aside class="event-panel" id="eventPanel">
+      <div class="event-panel-header">
+        <span id="panelHeaderTitle">Daftar Kejadian (Hari Ini)</span>
       </div>
-    </div>
+
+      <div id="adminModerationBox" style="display:none;margin-bottom:0.65rem;padding:0.6rem;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+          <strong style="font-size:0.78rem;color:#fbbf24;">Antrean Persetujuan Admin (<span id="pendingCount">0</span>)</strong>
+          <button type="button" onclick="window.muatAntreanAdmin && window.muatAntreanAdmin()" style="padding:2px 7px;font-size:0.7rem;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;cursor:pointer;">Refresh</button>
+        </div>
+        <div id="pendingList" style="display:flex;flex-direction:column;gap:0.45rem;max-height:190px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="event-list" id="eventList">
+        <div style="padding:0.6rem;color:#94a3b8;font-size:0.78rem;">Memuat kejadian...</div>
+      </div>
+    </aside>
 
     <div id="map"></div>
 
-    <div class="pick-banner" id="pickBanner">
-      <span>&#128205; Klik lokasi banjir langsung pada peta...</span>
-      <button type="button" onclick="batalPilihPeta()">Batal</button>
-    </div>
-
     <div class="legend">
       <h4>Legenda Zona Otomatis</h4>
-      <div class="legend-item"><span class="circle-leg leg-fire"></span><span>Zona Curiga Kebakaran / Hotspot</span></div>
-      <div class="legend-item"><span class="circle-leg leg-flood"></span><span>Zona Genangan / Laporan Banjir</span></div>
-      <div class="legend-item"><span class="circle-leg leg-sat"></span><span>Peringatan Banjir Satelit (GDACS)</span></div>
-      <div class="legend-item"><span class="leg-border"></span><span>Batas Wilayah Kab/Kota Riau</span></div>
-      <div class="status-live" id="lastUpdate">Menghubungkan ke database...</div>
+      <div class="legend-item"><span class="dot dot-fire"></span><span>Zona Curiga Kebakaran / Hotspot</span></div>
+      <div class="legend-item"><span class="dot dot-flood"></span><span>Zona Genangan / Laporan Banjir</span></div>
+      <div class="legend-item"><span class="dot dot-sat"></span><span>Peringatan Banjir Satelit (GDACS)</span></div>
+      <div class="legend-item"><span class="line-boundary"></span><span>Batas Wilayah Kab/Kota Riau</span></div>
+      <div class="status-live" id="lastUpdate">Memuat data spasial...</div>
     </div>
   </div>
 
-  <div class="toast-container" id="toastContainer"></div>
-
+  <!-- Modal Lapor Banjir -->
   <div class="modal-backdrop" id="modalLapor">
-    <div class="modal-box">
-      <div class="modal-head">
+    <div class="modal-card">
+      <div class="modal-header">
         <h3>Lapor Titik Banjir (Database Live)</h3>
-        <button class="close-btn" type="button" onclick="tutupModalLapor()">&times;</button>
+        <button type="button" class="modal-close" onclick="window.tutupModalLapor && window.tutupModalLapor()">&times;</button>
       </div>
-      <form id="formBanjir" onsubmit="kirimLaporanBanjir(event)">
+
+      <form id="formBanjir" onsubmit="window.kirimLaporanBanjir && window.kirimLaporanBanjir(event)">
         <div class="form-group">
-          <label>Judul / Lokasi Kejadian *</label>
-          <input type="text" id="inpJudul" required maxlength="140" placeholder="Contoh: Banjir Bangkinang / Jl. Raya Pekanbaru-Kampar" />
+          <label for="inpJudul">Judul / Lokasi Kejadian *</label>
+          <input type="text" id="inpJudul" required placeholder="Contoh: Banjir Bangkinang / Jl. Raya Pekanbaru-Kampar" />
         </div>
+
         <div class="form-group">
-          <label>Kabupaten / Kota * <small id="autoWilayahInfo" style="color:#38bdf8;"></small></label>
+          <label for="inpWilayah">Kabupaten / Kota * <span id="autoWilayahInfo" style="color:#38bdf8;font-weight:400;"></span></label>
           <select id="inpWilayah" required>
             <option value="Kota Pekanbaru">Kota Pekanbaru</option>
             <option value="Kota Dumai">Kota Dumai</option>
@@ -120,60 +137,70 @@
             <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
           </select>
         </div>
+
         <div class="form-row">
           <div class="form-group">
-            <label>Latitude *</label>
-            <input type="text" id="inpLat" required placeholder="0.3344" />
+            <label for="inpLat">Latitude *</label>
+            <input type="text" id="inpLat" required placeholder="0.4835" />
           </div>
           <div class="form-group">
-            <label>Longitude *</label>
-            <input type="text" id="inpLon" required placeholder="101.0250" />
+            <label for="inpLon">Longitude *</label>
+            <input type="text" id="inpLon" required placeholder="101.3853" />
           </div>
         </div>
-        <div class="gps-actions">
-          <button type="button" class="btn-isi-gps" onclick="isiKoordinatOtomatis()">&#128205; Ambil GPS Saya</button>
-          <button type="button" class="btn-pilih-peta" onclick="mulaiPilihDiPeta()">&#128506; Pilih Titik di Peta</button>
+
+        <div class="coord-actions">
+          <button type="button" class="btn-mini" onclick="window.isiKoordinatOtomatis && window.isiKoordinatOtomatis()">&#128205; Ambil GPS Saya</button>
+          <button type="button" class="btn-mini" onclick="window.mulaiPilihDiPeta && window.mulaiPilihDiPeta()">&#127919; Pilih Titik di Peta</button>
         </div>
+
         <div class="form-group">
-          <label>Radius Terdampak (km)</label>
-          <input type="number" step="0.1" min="0.1" max="10" id="inpRadius" value="0.8" />
+          <label for="inpRadius">Radius Terdampak (km)</label>
+          <input type="text" id="inpRadius" value="0.8" />
         </div>
+
         <div class="form-group">
-          <label>Keterangan &amp; Tinggi Air</label>
-          <textarea id="inpKet" rows="2" maxlength="400" placeholder="Contoh: Tinggi air ±40 cm, kendaraan roda dua mulai terendam"></textarea>
+          <label for="inpKet">Keterangan &amp; Tinggi Air</label>
+          <textarea id="inpKet" rows="3" placeholder="Contoh: Tinggi air &plusmn;40 cm, kendaraan roda dua mulai terendam"></textarea>
         </div>
+
         <button type="submit" class="btn-submit" id="btnSubmitBanjir">Kirim Laporan ke Database</button>
       </form>
     </div>
   </div>
 
+  <!-- Modal Login Admin -->
   <div class="modal-backdrop" id="modalAdmin">
-    <div class="modal-box" style="max-width:380px;">
-      <div class="modal-head">
-        <h3 style="color:var(--warning);">Login Mode Admin</h3>
-        <button class="close-btn" type="button" onclick="tutupModalAdmin()">&times;</button>
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-header">
+        <h3>Login Mode Admin</h3>
+        <button type="button" class="modal-close" onclick="window.tutupModalAdmin && window.tutupModalAdmin()">&times;</button>
       </div>
-      <form id="formLoginAdmin" onsubmit="prosesLoginAdmin(event)">
+
+      <form id="formLoginAdmin" onsubmit="window.prosesLoginAdmin && window.prosesLoginAdmin(event)">
         <div class="form-group">
-          <label>Email Admin *</label>
-          <input type="email" id="inpAdminEmail" required placeholder="admin@email.com" />
+          <label for="inpAdminEmail">Email Admin</label>
+          <input type="email" id="inpAdminEmail" required placeholder="admin@contoh.com" />
         </div>
         <div class="form-group">
-          <label>Kata Sandi *</label>
-          <input type="password" id="inpAdminPass" required placeholder="••••••••" />
+          <label for="inpAdminPass">Password</label>
+          <input type="password" id="inpAdminPass" required placeholder="********" />
         </div>
-        <button type="submit" class="btn-login-submit" id="btnSubmitLogin">Masuk sebagai Admin</button>
+        <button type="submit" class="btn-submit" id="btnSubmitLogin">Masuk sebagai Admin</button>
       </form>
     </div>
   </div>
+
+  <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/map-layers.js"></script>
   <script src="assets/js/data-service.js"></script>
+  <script src="assets/js/map-layers.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
