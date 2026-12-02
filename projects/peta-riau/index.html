@@ -34,6 +34,7 @@
     .stat-info { display:flex; flex-direction:column; }
     .stat-label { font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; }
     .stat-value { font-size:0.98rem; font-weight:700; }
+    .stat-sub { font-size:0.68rem; color:var(--text-muted); margin-top:1px; }
     .event-panel { position:absolute; top:12px; right:12px; z-index:999; width:275px; max-height:320px; background:rgba(15,23,42,0.93); border:1px solid var(--border); border-radius:8px; display:flex; flex-direction:column; overflow:hidden; }
     .event-header { padding:0.6rem 0.85rem; border-bottom:1px solid var(--border); font-size:0.82rem; font-weight:700; color:var(--accent); }
     .event-list { overflow-y:auto; padding:0.4rem; display:flex; flex-direction:column; gap:0.35rem; }
@@ -111,7 +112,14 @@
     <div class="stats-bar">
       <div class="stat-card"><span class="dot-sm fire-dot"></span><div class="stat-info"><span class="stat-label">Hotspot</span><span class="stat-value" id="countHotspot">0 Titik</span></div></div>
       <div class="stat-card"><span class="dot-sm flood-dot"></span><div class="stat-info"><span class="stat-label">Banjir</span><span class="stat-value" id="countBanjir">0 Titik</span></div></div>
-      <div class="stat-card"><span class="dot-sm rain-dot"></span><div class="stat-info"><span class="stat-label">Curah Hujan</span><span class="stat-value" id="rainValue">- mm/jam</span></div></div>
+      <div class="stat-card">
+        <span class="dot-sm rain-dot"></span>
+        <div class="stat-info">
+          <span class="stat-label">Curah Hujan</span>
+          <span class="stat-value" id="rainValue">- mm/jam</span>
+          <span class="stat-sub" id="rainSub">Memuat cuaca...</span>
+        </div>
+      </div>
     </div>
 
     <div class="event-panel">
@@ -214,20 +222,17 @@
       "Kab. Kepulauan Meranti": { center: [0.9500, 102.7167], zoom: 10, bounds: [0.65, 1.35, 102.35, 103.20] }
     };
 
-    // Mengecek apakah koordinat masuk ke dalam cakupan wilayah Kab/Kota tertentu
     function cekDalamWilayah(lat, lon, namaWilayah) {
       const info = koordinatRiau[namaWilayah];
       if (!info || !info.bounds) return false;
       const [minLat, maxLat, minLon, maxLon] = info.bounds;
       const diDalam = lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
-      // Jika mengecek Kab. Kampar, kecualikan pusat Kota Pekanbaru agar tidak tumpang tindih
       if (namaWilayah === "Kab. Kampar" && cekDalamWilayah(lat, lon, "Kota Pekanbaru")) {
         return false;
       }
       return diDalam;
     }
 
-    // Menebak otomatis Kab/Kota dari koordinat titik yang diklik / GPS
     function tebakWilayahDariKoordinat(lat, lon) {
       const urutanCek = [
         "Kota Pekanbaru", "Kota Dumai", "Kab. Kampar", "Kab. Pelalawan",
@@ -238,7 +243,6 @@
       for (const nama of urutanCek) {
         if (cekDalamWilayah(lat, lon, nama)) return nama;
       }
-      // Fallback: cari pusat kabupaten/kota terdekat
       let terdekat = "Kota Pekanbaru";
       let jarakMin = Infinity;
       for (const nama of urutanCek) {
@@ -414,16 +418,34 @@
       }, () => alert("Izin lokasi ditolak atau tidak tersedia."));
     }
 
-    async function muatCurahHujan(wilayah) {
+    async function muatCurahHujan(wilayah, tampilkanLoading = false) {
       const target = koordinatRiau[wilayah] || koordinatRiau["Kota Pekanbaru"];
       const [lat, lon] = target.center;
+      const rainEl = document.getElementById('rainValue');
+      const subEl = document.getElementById('rainSub');
+
+      if (tampilkanLoading) {
+        rainEl.innerText = "Memuat...";
+        subEl.innerText = wilayah === "all" ? "Titik acuan: Pekanbaru" : wilayah;
+      }
+
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation`);
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation,temperature_2m&daily=precipitation_sum&timezone=Asia%2FJakarta&forecast_days=1`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
+
         const hujan = data?.current?.precipitation ?? 0;
-        document.getElementById('rainValue').innerText = `${Number(hujan).toFixed(2)} mm/jam`;
-      } catch {
-        document.getElementById('rainValue').innerText = "N/A";
+        const suhu = data?.current?.temperature_2m;
+        const totalHariIni = data?.daily?.precipitation_sum?.[0] ?? 0;
+
+        rainEl.innerText = `${Number(hujan).toFixed(2)} mm/jam`;
+        const infoSuhu = suhu !== undefined ? ` • ${Math.round(suhu)}°C` : "";
+        subEl.innerText = `Hari ini: ${Number(totalHariIni).toFixed(1)} mm${infoSuhu}`;
+      } catch (err) {
+        console.error("Open-Meteo error:", err);
+        rainEl.innerText = "N/A";
+        subEl.innerText = "Gagal memuat cuaca";
       }
     }
 
@@ -475,7 +497,7 @@
 
       const wilayahAktif = document.getElementById('filterWilayah').value;
       renderPeta(wilayahAktif);
-      muatCurahHujan(wilayahAktif);
+      muatCurahHujan(wilayahAktif, false);
 
       const adalahHariIni = (inputTanggal.value || tanggalHariIni) === tanggalHariIni;
       document.getElementById('lastUpdate').innerText = adalahHariIni
@@ -549,7 +571,6 @@
         const warna = isApi ? "#ef4444" : "#3b82f6";
         const target = isApi ? layerKebakaran : layerBanjir;
 
-        // Tetap tampilkan semua titik di atas peta agar tidak hilang saat peta digeser/di-zoom ke kabupaten lain
         const popup = `<div style="color:#0f172a;min-width:185px;"><strong style="color:${warna};">${p.judul}</strong><br/><small>Wilayah: <b>${p.wilayah}</b></small><p style="margin:5px 0;font-size:0.82rem;">${p.keterangan}</p><small style="color:#64748b;">${p.waktu}</small></div>`;
         L.geoJSON(turf.buffer(fitur, p.radius_km || 0.8, { units: 'kilometers' }), {
           style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.25 }
@@ -559,7 +580,6 @@
           radius: 6, color: "#fff", weight: 1.5, fillColor: warna, fillOpacity: 1
         }).bindPopup(popup).addTo(target);
 
-        // Untuk daftar & penghitung statistik: cocokkan label wilayah ATAU posisi koordinat di dalam wilayah terpilih
         const cocokWilayah = wilayahTerpilih === "all"
           || p.wilayah === wilayahTerpilih
           || cekDalamWilayah(lat, lng, wilayahTerpilih);
@@ -592,7 +612,7 @@
       const t = koordinatRiau[w] || koordinatRiau["all"];
       map.flyTo(t.center, t.zoom, { duration: 1.1 });
       renderPeta(w);
-      muatCurahHujan(w);
+      muatCurahHujan(w, true);
     }
 
     async function eksporPDF() {
@@ -605,19 +625,4 @@
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         pdf.setFillColor(15, 23, 42); pdf.rect(0, 0, 297, 22, 'F');
-        pdf.setTextColor(255, 255, 255); pdf.setFontSize(13); pdf.text("PETA PEMANTAUAN SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 10);
-        pdf.setFontSize(9); pdf.setTextColor(148, 163, 184); pdf.text(`Cakupan: ${wilayah} | Data Tanggal: ${tglData} | Dicetak: ${new Date().toLocaleString('id-ID')} WIB`, 12, 16);
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 26, 277, 174);
-        pdf.save(`Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}_${inputTanggal.value}.pdf`);
-      } catch {
-        alert("Gagal mengekspor PDF.");
-      } finally {
-        btn.innerText = "Ekspor PDF"; btn.disabled = false;
-      }
-    }
-
-    muatDataSpasial();
-    setInterval(muatDataSpasial, 15000);
-  </script>
-</body>
-</html>
+        pdf.setTextColor(255, 2
