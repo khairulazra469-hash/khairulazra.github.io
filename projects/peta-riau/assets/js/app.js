@@ -69,6 +69,10 @@
     }
   }
 
+  window.__isKlikPetaAktif = function () {
+    return Boolean(state.clickAddFloodEnabled || state.isPickingOnMap);
+  };
+
   function updateRainCard() {
     const rainEl = document.getElementById("rainValue");
     const subEl = document.getElementById("rainSub");
