@@ -3,7 +3,7 @@ name: Sinkronisasi Data Hotspot NASA FIRMS
 on:
   schedule:
     # Berjalan otomatis setiap 3 jam (UTC)
-    - cron: '0 */3 * * *'
+    - cron: '*/5 * * * *'
   # Menyediakan tombol manual "Run workflow" di tab Actions
   workflow_dispatch:
 
