@@ -15,8 +15,10 @@
     .brand h1 { font-size:1rem; font-weight:600; }
     .controls { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
     select, button, input, textarea { padding:0.42rem 0.75rem; border-radius:6px; font-size:0.85rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); }
+    input[type="date"] { color-scheme:dark; cursor:pointer; }
     button { cursor:pointer; transition:opacity 0.2s; }
     button:hover { opacity:0.9; }
+    .btn-today { background:#1e293b; border-color:var(--success); color:var(--success); font-weight:600; }
     .btn-gps { background:#1e293b; border-color:var(--accent); color:var(--accent); font-weight:600; }
     .btn-lapor { background:var(--flood); color:#fff; font-weight:600; border:none; }
     .btn-pdf { background:var(--accent); color:#0f172a; font-weight:700; border:none; }
@@ -97,6 +99,8 @@
         <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
         <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
       </select>
+      <input type="date" id="filterTanggal" onchange="ubahTanggal()" title="Pilih tanggal laporan banjir" />
+      <button class="btn-today" id="btnHariIni" onclick="resetKeHariIni()" style="display:none;">Hari Ini</button>
       <button class="btn-gps" onclick="cariLokasiSaya()">&#128205; GPS Saya</button>
       <button class="btn-lapor" onclick="bukaModalLapor()">+ Lapor Banjir</button>
       <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor PDF</button>
@@ -111,7 +115,7 @@
     </div>
 
     <div class="event-panel">
-      <div class="event-header">Daftar Kejadian Aktif (Supabase Live)</div>
+      <div class="event-header" id="panelHeaderTitle">Daftar Kejadian (Hari Ini)</div>
       <div class="event-list" id="eventList"><div style="padding:0.5rem;color:#94a3b8;font-size:0.78rem;">Memuat kejadian...</div></div>
     </div>
 
@@ -222,6 +226,57 @@
     let gpsTerakhir = null;
     let modePilihPeta = false;
 
+    // Utilitas Tanggal Lokal (WIB / Waktu Perangkat)
+    function getTanggalLokalStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTanggalIndo(tglStr) {
+      const [y, m, d] = tglStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    let tanggalHariIni = getTanggalLokalStr();
+    const inputTanggal = document.getElementById('filterTanggal');
+    inputTanggal.value = tanggalHariIni;
+    inputTanggal.max = tanggalHariIni;
+
+    function perbaruiTampilanTanggal() {
+      const hariIniSekarang = getTanggalLokalStr();
+      inputTanggal.max = hariIniSekarang;
+
+      // Jika pergantian hari terjadi saat halaman terbuka & user sedang melihat hari ini
+      if (hariIniSekarang !== tanggalHariIni) {
+        if (inputTanggal.value === tanggalHariIni) {
+          inputTanggal.value = hariIniSekarang;
+        }
+        tanggalHariIni = hariIniSekarang;
+      }
+
+      const terpilih = inputTanggal.value || tanggalHariIni;
+      const adalahHariIni = terpilih === tanggalHariIni;
+
+      document.getElementById('btnHariIni').style.display = adalahHariIni ? 'none' : 'inline-block';
+      document.getElementById('panelHeaderTitle').innerText = adalahHariIni
+        ? 'Daftar Kejadian (Hari Ini)'
+        : `Arsip Banjir (${formatTanggalIndo(terpilih)})`;
+    }
+
+    function ubahTanggal() {
+      if (!inputTanggal.value) inputTanggal.value = getTanggalLokalStr();
+      perbaruiTampilanTanggal();
+      muatDataSpasial();
+    }
+
+    function resetKeHariIni() {
+      inputTanggal.value = getTanggalLokalStr();
+      perbaruiTampilanTanggal();
+      muatDataSpasial();
+    }
+
     function bukaModalLapor() {
       if (gpsTerakhir && !document.getElementById('inpLat').value) {
         document.getElementById('inpLat').value = gpsTerakhir.lat.toFixed(5);
@@ -313,6 +368,8 @@
     }
 
     async function muatDataSpasial() {
+      perbaruiTampilanTanggal();
+
       try {
         const resGeo = await fetch('data_bencana.geojson?t=' + Date.now());
         const dataGeo = await resGeo.json();
@@ -320,12 +377,20 @@
       } catch (e) { console.error("GeoJSON error:", e); }
 
       try {
-        const resDb = await fetch(`${SUPABASE_URL}/rest/v1/laporan_banjir?select=*&order=created_at.desc`, {
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`
+        const tglTerpilih = inputTanggal.value || getTanggalLokalStr();
+        const [tahun, bulan, tanggal] = tglTerpilih.split('-').map(Number);
+        const awalHari = new Date(tahun, bulan - 1, tanggal, 0, 0, 0, 0).toISOString();
+        const akhirHari = new Date(tahun, bulan - 1, tanggal, 23, 59, 59, 999).toISOString();
+
+        const resDb = await fetch(
+          `${SUPABASE_URL}/rest/v1/laporan_banjir?select=*&created_at=gte.${encodeURIComponent(awalHari)}&created_at=lte.${encodeURIComponent(akhirHari)}&order=created_at.desc`,
+          {
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
+            }
           }
-        });
+        );
         if (resDb.ok) {
           const rows = await resDb.json();
           fiturBanjir = rows.map(r => ({
@@ -346,7 +411,11 @@
       const wilayahAktif = document.getElementById('filterWilayah').value;
       renderPeta(wilayahAktif);
       muatCurahHujan(wilayahAktif);
-      document.getElementById('lastUpdate').innerText = `● Supabase Live (${new Date().toLocaleTimeString('id-ID')} WIB)`;
+
+      const adalahHariIni = (inputTanggal.value || tanggalHariIni) === tanggalHariIni;
+      document.getElementById('lastUpdate').innerText = adalahHariIni
+        ? `● Live Hari Ini (${new Date().toLocaleTimeString('id-ID')} WIB)`
+        : `● Mode Arsip: ${formatTanggalIndo(inputTanggal.value)}`;
     }
 
     async function kirimLaporanBanjir(e) {
@@ -384,9 +453,12 @@
         document.getElementById('formBanjir').reset();
         layerPinSementara.clearLayers();
         tutupModalLapor();
+
+        // Otomatis arahkan filter tanggal ke hari ini agar laporan baru langsung terlihat
+        inputTanggal.value = getTanggalLokalStr();
         await muatDataSpasial();
         map.flyTo([lat, lon], 14, { duration: 1 });
-        alert("Laporan banjir berhasil disimpan dan langsung tampil di peta!");
+        alert("Laporan banjir berhasil disimpan dan langsung tampil di peta hari ini!");
       } catch (err) {
         alert("Gagal mengirim laporan. Pastikan tabel & policy Supabase sudah dibuat.");
       } finally {
@@ -434,7 +506,8 @@
       });
 
       if (!adaItem) {
-        listEl.innerHTML = `<div style="padding:0.5rem;color:#94a3b8;font-size:0.78rem;">Tidak ada kejadian aktif di wilayah ini.</div>`;
+        const tglInfo = formatTanggalIndo(inputTanggal.value || tanggalHariIni);
+        listEl.innerHTML = `<div style="padding:0.5rem;color:#94a3b8;font-size:0.78rem;">Tidak ada kejadian banjir pada ${tglInfo} di wilayah ini.</div>`;
       }
 
       document.getElementById('countHotspot').innerText = `${jHotspot} Titik`;
@@ -451,6 +524,7 @@
     async function eksporPDF() {
       const btn = document.getElementById('btnExport');
       const wilayah = document.getElementById('filterWilayah').options[document.getElementById('filterWilayah').selectedIndex].text;
+      const tglData = formatTanggalIndo(inputTanggal.value || tanggalHariIni);
       btn.innerText = "Memproses..."; btn.disabled = true;
       try {
         const canvas = await html2canvas(document.getElementById('map-wrapper'), { useCORS: true });
@@ -458,9 +532,9 @@
         const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         pdf.setFillColor(15, 23, 42); pdf.rect(0, 0, 297, 22, 'F');
         pdf.setTextColor(255, 255, 255); pdf.setFontSize(13); pdf.text("PETA PEMANTAUAN SPASIAL KEBENCANAAN PROVINSI RIAU", 12, 10);
-        pdf.setFontSize(9); pdf.setTextColor(148, 163, 184); pdf.text(`Cakupan: ${wilayah} | Dicetak: ${new Date().toLocaleString('id-ID')} WIB`, 12, 16);
+        pdf.setFontSize(9); pdf.setTextColor(148, 163, 184); pdf.text(`Cakupan: ${wilayah} | Data Tanggal: ${tglData} | Dicetak: ${new Date().toLocaleString('id-ID')} WIB`, 12, 16);
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 26, 277, 174);
-        pdf.save(`Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
+        pdf.save(`Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}_${inputTanggal.value}.pdf`);
       } catch {
         alert("Gagal mengekspor PDF.");
       } finally {
