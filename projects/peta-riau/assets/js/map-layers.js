@@ -1,10 +1,5 @@
 (function () {
   const cfg = window.PetaRiauConfig || {};
-  const koordinatRiau = cfg.KOORDINAT_RIAU || {
-    all: { center: [0.5071, 101.6500], zoom: 8 }
-  };
-  const kamusWilayah = cfg.KAMUS_WILAYAH || {};
-
   const map = L.map("map", { preferCanvas: true }).setView([0.5071, 101.6500], 8);
 
   const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -14,73 +9,106 @@
 
   const satelitLayer = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    { attribution: "&copy; Esri", crossOrigin: true }
+    {
+      attribution: "&copy; Esri",
+      crossOrigin: true
+    }
   );
 
   const layerBatas = L.layerGroup().addTo(map);
   const layerKebakaran = L.layerGroup().addTo(map);
-  const layerBanjir = L.layerGroup().addTo(map);
   const layerBanjirSatelit = L.layerGroup().addTo(map);
+  const layerBanjir = L.layerGroup().addTo(map);
   const layerHujan = L.layerGroup().addTo(map);
   const layerGPS = L.layerGroup().addTo(map);
 
-  L.control.layers(
-    { "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer },
-    {
-      "Batas Kab/Kota Riau": layerBatas,
-      "Zona Kebakaran": layerKebakaran,
-      "Zona Banjir": layerBanjir,
-      "Banjir Satelit / Alert": layerBanjirSatelit,
-      "Curah Hujan Se-Riau": layerHujan,
-      "Lokasi GPS Saya": layerGPS
+  L.control
+    .layers(
+      { "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer },
+      {
+        "Batas Wilayah Kab/Kota": layerBatas,
+        "Zona Kebakaran (Hotspot)": layerKebakaran,
+        "Banjir Satelit / Alert": layerBanjirSatelit,
+        "Laporan Banjir": layerBanjir,
+        "Curah Hujan Se-Riau": layerHujan,
+        "Lokasi GPS Saya": layerGPS
+      }
+    )
+    .addTo(map);
+
+  let batasGeoJSONLayer = null;
+  let markerRegistry = {};
+
+  function isKlikPetaAktif() {
+    if (typeof window.__isKlikPetaAktif === "function") {
+      return Boolean(window.__isKlikPetaAktif());
     }
-  ).addTo(map);
-
-  let boundaryFeatures = [];
-  const markerRegistry = new Map();
-
-  function normalisasiWilayah(nama) {
-    if (!nama) return "Provinsi Riau";
-    const kunci = nama.toString().trim().toLowerCase();
-    return kamusWilayah[kunci] || nama.toString().trim();
+    const mapEl = document.getElementById("map");
+    const bannerEl = document.getElementById("pickBanner");
+    return Boolean(
+      (mapEl && mapEl.classList.contains("picking-mode")) ||
+        (bannerEl && bannerEl.classList.contains("active"))
+    );
   }
 
-  function ekstrakNamaWilayahDariProps(props) {
-    if (!props || typeof props !== "object") return null;
-    const kandidat = [
-      props.WADMKK, props.wadmkk, props.NAMOBJ, props.namobj,
-      props.KAB_KOTA, props.kab_kota, props.kabupaten, props.kota,
-      props.name, props.NAME, props.wilayah
-    ];
-    for (const val of kandidat) {
-      if (val && typeof val === "string" && val.trim()) {
-        const mapped = normalisasiWilayah(val);
-        if (koordinatRiau[mapped]) return mapped;
+  function tanganiKlikLayerSaatModeAktif(layer, e) {
+    if (!isKlikPetaAktif()) return false;
+    layer.closePopup();
+    if (e && e.latlng) {
+      L.DomEvent.stopPropagation(e);
+      if (typeof window.__pilihKoordinatBanjirDariLayer === "function") {
+        window.__pilihKoordinatBanjirDariLayer(e.latlng);
       }
     }
-    return null;
+    return true;
+  }
+
+  function renderBatasWilayah(geojson) {
+    layerBatas.clearLayers();
+    batasGeoJSONLayer = null;
+    if (!geojson || !geojson.features || geojson.features.length === 0) return;
+
+    batasGeoJSONLayer = L.geoJSON(geojson, {
+      style: {
+        color: "#38bdf8",
+        weight: 1.5,
+        opacity: 0.75,
+        fillColor: "#0ea5e9",
+        fillOpacity: 0.04,
+        dashArray: "4 4"
+      },
+      onEachFeature: (feature, layer) => {
+        const props = feature.properties || {};
+        const nama = props.name || props.NAMOBJ || props.WADMKK || "Wilayah Riau";
+        layer.bindTooltip(nama, { sticky: true });
+      }
+    }).addTo(layerBatas);
   }
 
   function deteksiWilayahDariKoordinat(lat, lon) {
-    if (typeof turf !== "undefined" && Array.isArray(boundaryFeatures) && boundaryFeatures.length > 0) {
-      try {
-        const pt = turf.point([lon, lat]);
-        for (const ft of boundaryFeatures) {
-          if (ft.geometry && (ft.geometry.type === "Polygon" || ft.geometry.type === "MultiPolygon")) {
-            if (turf.booleanPointInPolygon(pt, ft)) {
-              const w = ekstrakNamaWilayahDariProps(ft.properties);
-              if (w) return w;
-            }
+    if (typeof turf !== "undefined" && batasGeoJSONLayer) {
+      const pt = turf.point([lon, lat]);
+      let ditemukan = null;
+      batasGeoJSONLayer.eachLayer((layer) => {
+        if (ditemukan || !layer.feature) return;
+        try {
+          if (turf.booleanPointInPolygon(pt, layer.feature)) {
+            const p = layer.feature.properties || {};
+            ditemukan = p.name || p.NAMOBJ || p.WADMKK || null;
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      });
+      if (ditemukan && cfg.KOORDINAT_RIAU && cfg.KOORDINAT_RIAU[ditemukan]) {
+        return ditemukan;
+      }
     }
 
+    const entries = Object.entries(cfg.KOORDINAT_RIAU || {}).filter(([k]) => k !== "all");
     let terbaik = "Kota Pekanbaru";
     let jarakMin = Infinity;
-    Object.entries(koordinatRiau).forEach(([nama, info]) => {
-      if (nama === "all" || !info.center) return;
-      const d = Math.pow(lat - info.center[0], 2) + Math.pow(lon - info.center[1], 2);
+    entries.forEach(([nama, info]) => {
+      const [wLat, wLon] = info.center;
+      const d = (lat - wLat) ** 2 + (lon - wLon) ** 2;
       if (d < jarakMin) {
         jarakMin = d;
         terbaik = nama;
@@ -89,275 +117,263 @@
     return terbaik;
   }
 
-  function renderBatasWilayah(geojsonData) {
-    layerBatas.clearLayers();
-    boundaryFeatures = [];
-    if (!geojsonData || !Array.isArray(geojsonData.features)) return;
+  function cocokWilayah(props, lat, lon, wilayahTerpilih) {
+    if (!wilayahTerpilih || wilayahTerpilih === "all") return true;
+    if (props.wilayah === wilayahTerpilih) return true;
+    const terdeteksi = deteksiWilayahDariKoordinat(lat, lon);
+    return terdeteksi === wilayahTerpilih;
+  }
 
-    boundaryFeatures = geojsonData.features.filter(
-      (f) => f && f.geometry && (f.geometry.type === "Polygon" || f.geometry.type === "MultiPolygon")
-    );
+  function buatKontenPopup(p, warna, isAdmin) {
+    const hapusBtn =
+      isAdmin && p.jenis === "banjir" && p.id !== undefined
+        ? `<button type="button" onclick="window.__hapusLaporanSupabase && window.__hapusLaporanSupabase(${p.id})" style="margin-top:8px;padding:4px 8px;background:#dc2626;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.75rem;font-weight:600;">Hapus Laporan Ini</button>`
+        : "";
 
-    L.geoJSON(geojsonData, {
-      style: {
-        color: "#38bdf8",
-        weight: 1.5,
-        opacity: 0.75,
-        dashArray: "4 4",
-        fillColor: "#38bdf8",
-        fillOpacity: 0.04
-      },
-      onEachFeature: (feature, layer) => {
-        const nama = ekstrakNamaWilayahDariProps(feature.properties) ||
-          (feature.properties && (feature.properties.WADMKK || feature.properties.NAMOBJ || feature.properties.name)) ||
-          "Wilayah Riau";
+    return `<div style="color:#0f172a;min-width:190px;">
+      <strong style="color:${warna};">${p.judul || "Kejadian"}</strong><br/>
+      <small>Wilayah: <b>${p.wilayah || "Provinsi Riau"}</b></small>
+      <p style="margin:5px 0;font-size:0.82rem;">${p.keterangan || "-"}</p>
+      <small style="color:#64748b;">${p.waktu || "-"}</small>
+      ${hapusBtn}
+    </div>`;
+  }
 
-        layer.bindTooltip(nama, {
-          sticky: true,
-          className: "wilayah-tooltip"
-        });
+  function renderKejadian({
+    fiturHotspot = [],
+    fiturBanjir = [],
+    fiturBanjirSatelit = [],
+    wilayahTerpilih = "all",
+    isAdmin = false
+  }) {
+    layerKebakaran.clearLayers();
+    layerBanjirSatelit.clearLayers();
+    layerBanjir.clearLayers();
+    markerRegistry = {};
 
-        layer.on({
-          mouseover: (e) => {
-            e.target.setStyle({ weight: 2.5, fillOpacity: 0.14 });
-          },
-          mouseout: (e) => {
-            e.target.setStyle({ weight: 1.5, fillOpacity: 0.04 });
-          },
-          click: () => {
-            if (koordinatRiau[nama]) {
-              const sel = document.getElementById("filterWilayah");
-              if (sel) sel.value = nama;
-              if (typeof window.pilihWilayah === "function") {
-                window.pilihWilayah(nama);
-              }
-            }
-          }
-        });
+    let hotspotCount = 0;
+    let banjirCount = 0;
+    const hotspotList = [];
+    const satelitList = [];
+    const banjirList = [];
+
+    fiturHotspot.forEach((fitur, idx) => {
+      const coords = (fitur.geometry && fitur.geometry.coordinates) || [];
+      const [lng, lat] = coords;
+      if (typeof lat !== "number" || typeof lng !== "number") return;
+      const p = fitur.properties || {};
+      if (!cocokWilayah(p, lat, lng, wilayahTerpilih)) return;
+
+      hotspotCount++;
+      const warna = "#ef4444";
+      const popup = buatKontenPopup(p, warna, false);
+      const key = `fire-${idx}`;
+
+      if (typeof turf !== "undefined") {
+        const buf = L.geoJSON(turf.buffer(fitur, Number(p.radius_km) || 1.5, { units: "kilometers" }), {
+          style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.25 }
+        })
+          .bindPopup(popup)
+          .addTo(layerKebakaran);
+        buf.on("click", (e) => tanganiKlikLayerSaatModeAktif(buf, e));
       }
-    }).addTo(layerBatas);
-  }
 
-  function buatBufferTurf(lat, lon, radiusKm, warnaHex) {
-    const r = Number(radiusKm) > 0 ? Number(radiusKm) : 0.8;
-    if (typeof turf !== "undefined") {
-      try {
-        const buffered = turf.buffer(turf.point([lon, lat]), r, { units: "kilometers" });
-        return L.geoJSON(buffered, {
-          style: {
-            color: warnaHex,
-            weight: 2,
-            opacity: 0.85,
-            fillColor: warnaHex,
-            fillOpacity: 0.22
-          }
-        });
-      } catch (_) {}
-    }
-    return L.circle([lat, lon], {
-      radius: r * 1000,
-      color: warnaHex,
-      weight: 2,
-      fillColor: warnaHex,
-      fillOpacity: 0.22
+      const marker = L.circleMarker([lat, lng], {
+        radius: 6,
+        color: "#fff",
+        weight: 1.5,
+        fillColor: warna,
+        fillOpacity: 1
+      })
+        .bindPopup(popup)
+        .addTo(layerKebakaran);
+      marker.on("click", (e) => tanganiKlikLayerSaatModeAktif(marker, e));
+
+      markerRegistry[key] = { lat, lng, marker };
+      hotspotList.push({ key, type: "fire", props: p });
     });
+
+    fiturBanjirSatelit.forEach((fitur, idx) => {
+      const coords = (fitur.geometry && fitur.geometry.coordinates) || [];
+      const [lng, lat] = coords;
+      if (typeof lat !== "number" || typeof lng !== "number") return;
+      const p = fitur.properties || {};
+      if (!cocokWilayah(p, lat, lng, wilayahTerpilih)) return;
+
+      const warna = "#06b6d4";
+      const popup = buatKontenPopup(p, warna, false);
+      const key = `sat-${idx}`;
+
+      if (typeof turf !== "undefined") {
+        const buf = L.geoJSON(turf.buffer(fitur, Number(p.radius_km) || 2.5, { units: "kilometers" }), {
+          style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.22, dashArray: "5 4" }
+        })
+          .bindPopup(popup)
+          .addTo(layerBanjirSatelit);
+        buf.on("click", (e) => tanganiKlikLayerSaatModeAktif(buf, e));
+      }
+
+      const marker = L.circleMarker([lat, lng], {
+        radius: 7,
+        color: "#ffffff",
+        weight: 1.5,
+        fillColor: warna,
+        fillOpacity: 0.95
+      })
+        .bindPopup(popup)
+        .addTo(layerBanjirSatelit);
+      marker.on("click", (e) => tanganiKlikLayerSaatModeAktif(marker, e));
+
+      markerRegistry[key] = { lat, lng, marker };
+      satelitList.push({ key, type: "sat", props: p });
+    });
+
+    fiturBanjir.forEach((fitur, idx) => {
+      const coords = (fitur.geometry && fitur.geometry.coordinates) || [];
+      const [lng, lat] = coords;
+      if (typeof lat !== "number" || typeof lng !== "number") return;
+      const p = fitur.properties || {};
+      if (!cocokWilayah(p, lat, lng, wilayahTerpilih)) return;
+
+      banjirCount++;
+      const warna = "#3b82f6";
+      const popup = buatKontenPopup(p, warna, isAdmin);
+      const key = `flood-${p.id ?? idx}`;
+
+      if (typeof turf !== "undefined") {
+        const buf = L.geoJSON(turf.buffer(fitur, Number(p.radius_km) || 0.8, { units: "kilometers" }), {
+          style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.28 }
+        })
+          .bindPopup(popup)
+          .addTo(layerBanjir);
+        buf.on("click", (e) => tanganiKlikLayerSaatModeAktif(buf, e));
+      }
+
+      const marker = L.circleMarker([lat, lng], {
+        radius: 6,
+        color: "#fff",
+        weight: 1.5,
+        fillColor: warna,
+        fillOpacity: 1
+      })
+        .bindPopup(popup)
+        .addTo(layerBanjir);
+      marker.on("click", (e) => tanganiKlikLayerSaatModeAktif(marker, e));
+
+      markerRegistry[key] = { lat, lng, marker };
+      banjirList.push({ key, type: "flood", props: p });
+    });
+
+    return {
+      hotspotCount,
+      banjirCount,
+      hotspotList,
+      satelitList,
+      banjirList
+    };
   }
 
-  function renderLayerHujan(dataHujanPerWilayah, wilayahTerpilih) {
+  function renderLayerHujan(hujanMap = {}, wilayahTerpilih = "all") {
     layerHujan.clearLayers();
-    if (!dataHujanPerWilayah) return;
+    const coordsMap = cfg.KOORDINAT_RIAU || {};
 
-    Object.entries(koordinatRiau).forEach(([nama, info]) => {
-      if (nama === "all" || !info.center) return;
-      if (wilayahTerpilih && wilayahTerpilih !== "all" && nama !== wilayahTerpilih) return;
+    Object.entries(hujanMap).forEach(([wilayah, info]) => {
+      if (wilayahTerpilih && wilayahTerpilih !== "all" && wilayah !== wilayahTerpilih) return;
+      const meta = coordsMap[wilayah];
+      if (!meta || !meta.center) return;
 
-      const hujan = dataHujanPerWilayah[nama];
-      if (!hujan) return;
+      const [lat, lon] = meta.center;
+      const precip = Number(info.precip ?? 0);
+      const temp = info.temp;
 
-      const curah = Number(hujan.precip ?? 0);
-      const warna = curah >= 10 ? "#ef4444" : curah >= 2 ? "#f59e0b" : "#38bdf8";
-      const radiusMeter = curah >= 10 ? 9000 : curah >= 2 ? 7000 : 5000;
+      let warna = "#38bdf8";
+      let statusHujan = "Berawan / Ringan";
+      if (precip >= 5) {
+        warna = "#1d4ed8";
+        statusHujan = "Hujan Lebat";
+      } else if (precip > 0.2) {
+        warna = "#0ea5e9";
+        statusHujan = "Hujan Ringan - Sedang";
+      }
 
-      const circle = L.circle(info.center, {
-        radius: radiusMeter,
+      const circle = L.circle([lat, lon], {
+        radius: 9000,
         color: warna,
         weight: 1.5,
         fillColor: warna,
-        fillOpacity: 0.14
+        fillOpacity: precip > 0.2 ? 0.25 : 0.1
       });
 
       circle.bindPopup(
-        `<strong>Curah Hujan: ${nama}</strong><br>` +
-        `Intensitas: <b>${curah.toFixed(1)} mm/jam</b><br>` +
-        `Suhu: ${hujan.temp !== undefined ? hujan.temp + "°C" : "-"}`
+        `<div style="color:#0f172a;min-width:165px;">
+          <strong style="color:${warna};">Curah Hujan: ${wilayah}</strong><br/>
+          <small>Status: <b>${statusHujan}</b></small><br/>
+          <small>Intensitas: <b>${precip.toFixed(1)} mm/jam</b></small>
+          ${temp !== undefined ? `<br/><small>Suhu: <b>${temp}°C</b></small>` : ""}
+        </div>`
       );
+
+      circle.on("click", (e) => {
+        tanganiKlikLayerSaatModeAktif(circle, e);
+      });
+
       circle.addTo(layerHujan);
     });
   }
 
-  function renderKejadian({ fiturHotspot = [], fiturBanjir = [], fiturBanjirSatelit = [], wilayahTerpilih = "all", isAdmin = false, onDeleteFlood = null }) {
-    layerKebakaran.clearLayers();
-    layerBanjir.clearLayers();
-    layerBanjirSatelit.clearLayers();
-    markerRegistry.clear();
-
-    const cocokWilayah = (ft) => {
-      if (!wilayahTerpilih || wilayahTerpilih === "all") return true;
-      const w = normalisasiWilayah(ft.properties && ft.properties.wilayah);
-      return w === wilayahTerpilih;
-    };
-
-    const hsFiltered = fiturHotspot.filter(cocokWilayah);
-    const flFiltered = fiturBanjir.filter(cocokWilayah);
-    const satFiltered = fiturBanjirSatelit.filter(cocokWilayah);
-
-    hsFiltered.forEach((ft, idx) => {
-      const coords = ft.geometry && ft.geometry.coordinates;
-      if (!Array.isArray(coords) || coords.length < 2) return;
-      const [lon, lat] = [Number(coords[0]), Number(coords[1])];
-      if (Number.isNaN(lat) || Number.isNaN(lon)) return;
-
-      const props = ft.properties || {};
-      const key = `hs-${idx}`;
-      const buf = buatBufferTurf(lat, lon, props.radius_km || 1.5, "#ef4444");
-      const marker = L.circleMarker([lat, lon], {
-        radius: 6,
-        color: "#ffffff",
-        weight: 1.5,
-        fillColor: "#ef4444",
-        fillOpacity: 0.95
-      });
-
-      const popupHtml =
-        `<div><strong style="color:#f87171;">${props.judul || "Titik Hotspot"}</strong><br>` +
-        `<small>Wilayah: ${props.wilayah || "-"} | ${props.waktu || "-"}</small><br>` +
-        `<p style="margin-top:4px;">${props.keterangan || ""}</p></div>`;
-
-      buf.bindPopup(popupHtml);
-      marker.bindPopup(popupHtml);
-      buf.addTo(layerKebakaran);
-      marker.addTo(layerKebakaran);
-      markerRegistry.set(key, { lat, lon, layer: marker });
-    });
-
-    flFiltered.forEach((ft) => {
-      const coords = ft.geometry && ft.geometry.coordinates;
-      if (!Array.isArray(coords) || coords.length < 2) return;
-      const [lon, lat] = [Number(coords[0]), Number(coords[1])];
-      if (Number.isNaN(lat) || Number.isNaN(lon)) return;
-
-      const props = ft.properties || {};
-      const key = props.id !== undefined ? `fl-${props.id}` : `fl-${lat}-${lon}`;
-      const buf = buatBufferTurf(lat, lon, props.radius_km || 0.8, "#3b82f6");
-      const marker = L.circleMarker([lat, lon], {
-        radius: 7,
-        color: "#ffffff",
-        weight: 1.5,
-        fillColor: "#3b82f6",
-        fillOpacity: 0.95
-      });
-
-      const hapusBtn = isAdmin && props.id !== undefined && typeof onDeleteFlood === "function"
-        ? `<br><button onclick="window.__hapusLaporanSupabase(${props.id})" style="margin-top:6px;background:#ef4444;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:11px;">Hapus Laporan</button>`
-        : "";
-
-      const popupHtml =
-        `<div><strong style="color:#60a5fa;">${props.judul || "Laporan Banjir"}</strong><br>` +
-        `<small>Wilayah: ${props.wilayah || "-"} | ${props.waktu || "-"}</small><br>` +
-        `<p style="margin-top:4px;">${props.keterangan || ""}</p>${hapusBtn}</div>`;
-
-      buf.bindPopup(popupHtml);
-      marker.bindPopup(popupHtml);
-      buf.addTo(layerBanjir);
-      marker.addTo(layerBanjir);
-      markerRegistry.set(key, { lat, lon, layer: marker });
-    });
-
-    satFiltered.forEach((ft, idx) => {
-      const coords = ft.geometry && ft.geometry.coordinates;
-      if (!Array.isArray(coords) || coords.length < 2) return;
-      const [lon, lat] = [Number(coords[0]), Number(coords[1])];
-      if (Number.isNaN(lat) || Number.isNaN(lon)) return;
-
-      const props = ft.properties || {};
-      const key = `sat-${idx}`;
-      const buf = buatBufferTurf(lat, lon, props.radius_km || 2.5, "#06b6d4");
-      const marker = L.circleMarker([lat, lon], {
-        radius: 7,
-        color: "#ffffff",
-        weight: 1.5,
-        fillColor: "#06b6d4",
-        fillOpacity: 0.95
-      });
-
-      const popupHtml =
-        `<div><strong style="color:#22d3ee;">${props.judul || "Peringatan Banjir Satelit"}</strong><br>` +
-        `<small>Wilayah: ${props.wilayah || "-"} | ${props.waktu || "-"}</small><br>` +
-        `<p style="margin-top:4px;">${props.keterangan || ""}</p></div>`;
-
-      buf.bindPopup(popupHtml);
-      marker.bindPopup(popupHtml);
-      buf.addTo(layerBanjirSatelit);
-      marker.addTo(layerBanjirSatelit);
-      markerRegistry.set(key, { lat, lon, layer: marker });
-    });
-
-    return {
-      hotspotCount: hsFiltered.length,
-      banjirCount: flFiltered.length,
-      satelitCount: satFiltered.length,
-      hotspotList: hsFiltered.map((ft, i) => ({ key: `hs-${i}`, type: "fire", props: ft.properties || {} })),
-      banjirList: flFiltered.map((ft) => ({
-        key: ft.properties && ft.properties.id !== undefined ? `fl-${ft.properties.id}` : `fl-${ft.geometry.coordinates[1]}-${ft.geometry.coordinates[0]}`,
-        type: "flood",
-        props: ft.properties || {}
-      })),
-      satelitList: satFiltered.map((ft, i) => ({ key: `sat-${i}`, type: "sat", props: ft.properties || {} }))
-    };
-  }
-
   function fokusKeWilayah(wilayah) {
-    const info = koordinatRiau[wilayah] || koordinatRiau.all;
-    if (!info) return;
-    if (info.bounds && Array.isArray(info.bounds) && info.bounds.length === 4) {
-      const [south, north, west, east] = info.bounds;
-      map.fitBounds([[south, west], [north, east]], { padding: [24, 24], maxZoom: info.zoom || 11 });
-    } else {
-      map.setView(info.center, info.zoom || 8);
-    }
+    const coordsMap = cfg.KOORDINAT_RIAU || {};
+    const target = coordsMap[wilayah] || coordsMap.all || { center: [0.5071, 101.6500], zoom: 8 };
+    map.flyTo(target.center, target.zoom, { duration: 1.1 });
   }
 
   function fokusKeMarker(key) {
-    const item = markerRegistry.get(key);
+    const item = markerRegistry[key];
     if (!item) return;
-    map.setView([item.lat, item.lon], Math.max(map.getZoom(), 13));
-    if (item.layer && typeof item.layer.openPopup === "function") {
-      item.layer.openPopup();
+    map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 13), { duration: 0.9 });
+    if (item.marker && typeof item.marker.openPopup === "function") {
+      setTimeout(() => item.marker.openPopup(), 350);
     }
   }
 
-  function tampilkanMarkerGPS(lat, lon, akurasiMeter) {
+  function tampilkanMarkerGPS(lat, lon, accuracy) {
     layerGPS.clearLayers();
-    const marker = L.circleMarker([lat, lon], {
+    L.circleMarker([lat, lon], {
       radius: 8,
       color: "#ffffff",
       weight: 2,
       fillColor: "#10b981",
       fillOpacity: 1
-    });
-    const akurasiTxt = akurasiMeter ? `<br><small>Akurasi: ±${Math.round(akurasiMeter)} m</small>` : "";
-    marker.bindPopup(`<strong>Posisi GPS Anda</strong><br>${lat.toFixed(6)}, ${lon.toFixed(6)}${akurasiTxt}`).addTo(layerGPS);
-    map.setView([lat, lon], 14);
-    marker.openPopup();
+    })
+      .bindPopup(
+        `<div style="color:#0f172a;">
+          <strong>Lokasi GPS Anda</strong><br/>
+          <small>Lat: ${lat.toFixed(6)}, Lon: ${lon.toFixed(6)}</small><br/>
+          <small>Akurasi: ±${Math.round(accuracy || 0)} m</small>
+        </div>`
+      )
+      .addTo(layerGPS)
+      .openPopup();
+
+    if (accuracy && accuracy > 0) {
+      L.circle([lat, lon], {
+        radius: Math.min(accuracy, 2000),
+        color: "#10b981",
+        weight: 1,
+        fillColor: "#10b981",
+        fillOpacity: 0.12
+      }).addTo(layerGPS);
+    }
+
+    map.flyTo([lat, lon], 14, { duration: 1.0 });
   }
 
   window.PetaRiauMap = {
     map,
-    normalisasiWilayah,
-    deteksiWilayahDariKoordinat,
     renderBatasWilayah,
-    renderLayerHujan,
+    deteksiWilayahDariKoordinat,
     renderKejadian,
+    renderLayerHujan,
     fokusKeWilayah,
     fokusKeMarker,
     tampilkanMarkerGPS
