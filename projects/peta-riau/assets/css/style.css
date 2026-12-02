@@ -359,12 +359,12 @@ button:hover {
   bottom: 24px;
   left: 16px;
   z-index: 999;
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.94);
   border: 1px solid var(--border);
   padding: 0.85rem 1rem;
   border-radius: 8px;
   font-size: 0.8rem;
-  max-width: 275px;
+  max-width: 285px;
   backdrop-filter: blur(6px);
 }
 
@@ -374,45 +374,75 @@ button:hover {
   font-size: 0.84rem;
 }
 
-.legend-item {
+.legend .legend-item {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.4rem;
+  gap: 0.6rem;
+  margin-bottom: 0.42rem;
   color: #cbd5e1;
   font-size: 0.78rem;
   line-height: 1.3;
 }
 
-.dot {
+.legend .legend-item span:last-child {
+  display: inline-block;
+  color: #cbd5e1;
+}
+
+.legend .dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.legend .dot::before {
+  content: "";
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  display: inline-block;
+  display: block;
+}
+
+.legend .dot-fire::before {
+  background: rgba(239, 68, 68, 0.45);
+  border: 2px solid #ef4444;
+}
+
+.legend .dot-flood::before {
+  background: rgba(59, 130, 246, 0.45);
+  border: 2px solid #3b82f6;
+}
+
+.legend .dot-sat::before {
+  background: rgba(6, 182, 212, 0.45);
+  border: 2px dashed #06b6d4;
+}
+
+.legend .line-boundary {
+  position: relative;
+  width: 16px;
+  height: 14px;
+  min-width: 16px;
+  min-height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.dot-fire {
-  background: rgba(239, 68, 68, 0.35);
-  border: 2px solid var(--danger);
-}
-
-.dot-flood {
-  background: rgba(59, 130, 246, 0.35);
-  border: 2px solid var(--flood);
-}
-
-.dot-sat {
-  background: rgba(6, 182, 212, 0.35);
-  border: 2px dashed var(--sat);
-}
-
-.line-boundary {
-  width: 15px;
+.legend .line-boundary::before {
+  content: "";
+  width: 16px;
   height: 0;
-  border-top: 2px dashed var(--accent);
-  display: inline-block;
-  flex-shrink: 0;
+  border-top: 2.5px dashed #38bdf8;
+  display: block;
 }
 
 .status-live {
