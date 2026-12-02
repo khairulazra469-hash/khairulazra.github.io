@@ -8,6 +8,7 @@
     tanggal: "",
     isTodayMode: true,
     isPickingOnMap: false,
+    clickAddFloodEnabled: false,
     hotspot: [],
     banjirSatelit: [],
     banjir: [],
@@ -50,6 +51,21 @@
     if (btn) {
       btn.classList.toggle("logged-in", isLoggedIn);
       btn.textContent = isLoggedIn ? "Keluar Admin" : "Admin";
+    }
+  }
+
+  function syncKlikPetaUI() {
+    const btn = document.getElementById("btnToggleKlikPeta");
+    const mapEl = document.getElementById("map");
+    const aktif = Boolean(state.clickAddFloodEnabled || state.isPickingOnMap);
+
+    if (btn) {
+      btn.classList.toggle("active", Boolean(state.clickAddFloodEnabled));
+      btn.setAttribute("aria-pressed", String(Boolean(state.clickAddFloodEnabled)));
+      btn.textContent = state.clickAddFloodEnabled ? "Klik Peta: ON" : "Klik Peta: OFF";
+    }
+    if (mapEl) {
+      mapEl.classList.toggle("picking-mode", aktif);
     }
   }
 
@@ -112,6 +128,7 @@
     updatePanelTitle();
     updateRainCard();
     syncAdminUI();
+    syncKlikPetaUI();
 
     const session = dataApi.getAdminSession();
     const isAdmin = Boolean(session.token);
@@ -281,6 +298,22 @@
     );
   };
 
+  window.toggleModeKlikPeta = function () {
+    state.clickAddFloodEnabled = !state.clickAddFloodEnabled;
+    if (!state.clickAddFloodEnabled) {
+      state.isPickingOnMap = false;
+      const banner = document.getElementById("pickBanner");
+      if (banner) banner.classList.remove("active");
+    }
+    syncKlikPetaUI();
+    showToast(
+      state.clickAddFloodEnabled
+        ? "Mode Klik Peta AKTIF: klik lokasi banjir di peta untuk mengisi koordinat."
+        : "Mode Klik Peta DIMATIKAN.",
+      "info"
+    );
+  };
+
   window.bukaModalLapor = function () {
     const modal = document.getElementById("modalLapor");
     if (modal) modal.classList.add("active");
@@ -289,7 +322,10 @@
   window.tutupModalLapor = function () {
     const modal = document.getElementById("modalLapor");
     if (modal) modal.classList.remove("active");
-    window.batalPilihPeta();
+    state.isPickingOnMap = false;
+    const banner = document.getElementById("pickBanner");
+    if (banner) banner.classList.remove("active");
+    syncKlikPetaUI();
   };
 
   window.isiKoordinatOtomatis = function () {
@@ -325,24 +361,25 @@
     if (modal) modal.classList.remove("active");
     const banner = document.getElementById("pickBanner");
     if (banner) banner.classList.add("active");
-    const mapEl = document.getElementById("map");
-    if (mapEl) mapEl.classList.add("picking-mode");
+    syncKlikPetaUI();
   };
 
   window.batalPilihPeta = function () {
     state.isPickingOnMap = false;
     const banner = document.getElementById("pickBanner");
     if (banner) banner.classList.remove("active");
-    const mapEl = document.getElementById("map");
-    if (mapEl) mapEl.classList.remove("picking-mode");
+    syncKlikPetaUI();
   };
 
   mapApi.map.on("click", (e) => {
-    if (!state.isPickingOnMap) return;
+    if (!state.isPickingOnMap && !state.clickAddFloodEnabled) return;
+
     const lat = Number(e.latlng.lat).toFixed(6);
     const lon = Number(e.latlng.lng).toFixed(6);
-    document.getElementById("inpLat").value = lat;
-    document.getElementById("inpLon").value = lon;
+    const inpLat = document.getElementById("inpLat");
+    const inpLon = document.getElementById("inpLon");
+    if (inpLat) inpLat.value = lat;
+    if (inpLon) inpLon.value = lon;
 
     const w = mapApi.deteksiWilayahDariKoordinat(Number(lat), Number(lon));
     const selWil = document.getElementById("inpWilayah");
@@ -352,7 +389,11 @@
     const info = document.getElementById("autoWilayahInfo");
     if (info) info.textContent = `(Terdeteksi: ${w})`;
 
-    window.batalPilihPeta();
+    state.isPickingOnMap = false;
+    const banner = document.getElementById("pickBanner");
+    if (banner) banner.classList.remove("active");
+    syncKlikPetaUI();
+
     const modal = document.getElementById("modalLapor");
     if (modal) modal.classList.add("active");
     showToast(`Titik dipilih: ${lat}, ${lon}`, "success");
