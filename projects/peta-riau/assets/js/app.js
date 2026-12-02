@@ -34,6 +34,19 @@
     return formatter.format(now);
   }
 
+  function formatJudulKejadian(teks) {
+    const bersih = String(teks || "Kejadian").trim().replace(/\s+/g, " ");
+    if (!bersih) return "Kejadian";
+    return bersih
+      .split(" ")
+      .map((kata) => {
+        if (!kata) return "";
+        if (kata === kata.toUpperCase() && kata.length <= 5) return kata;
+        return kata.charAt(0).toUpperCase() + kata.slice(1);
+      })
+      .join(" ");
+  }
+
   function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
@@ -186,7 +199,7 @@
 
         const title = document.createElement("div");
         title.style.cssText = "font-weight:700;color:#f8fafc;";
-        title.textContent = row.judul || "Laporan Banjir";
+        title.textContent = formatJudulKejadian(row.judul || "Laporan Banjir");
 
         const meta = document.createElement("div");
         meta.style.cssText = "color:#94a3b8;font-size:0.68rem;margin-top:2px;";
@@ -310,9 +323,10 @@
       tag.textContent = item.sumberLabel;
 
       const strong = document.createElement("strong");
-      strong.textContent = item.props.judul || "Kejadian";
+      strong.textContent = formatJudulKejadian(item.props.judul);
 
       const meta = document.createElement("span");
+      meta.className = "event-item-meta";
       meta.textContent = `${item.props.wilayah || "Riau"} • ${item.props.waktu || "-"}`;
 
       infoDiv.appendChild(tag);
@@ -672,7 +686,7 @@
       return {
         no: idx + 1,
         kategori: item.kategori,
-        judul: p.judul || "Kejadian",
+        judul: formatJudulKejadian(p.judul || "Kejadian"),
         wilayah: p.wilayah || "Provinsi Riau",
         waktu: p.waktu || "-",
         keterangan: p.keterangan || "-"
