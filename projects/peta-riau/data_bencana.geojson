@@ -18,6 +18,24 @@
           0.46319999999999995
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "jenis": "banjir",
+        "judul": "simulasi banjir - kawasan simpang mall ska",
+        "wilayah": "Kota Pekanbaru",
+        "keterangan": "cuma simulasi",
+        "radius_km": 0.8,
+        "waktu": "02/12/2026 16:27:18"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.4184,
+          0.4998
+        ]
+      }
     }
   ]
 }
