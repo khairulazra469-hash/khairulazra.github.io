@@ -25,6 +25,7 @@ jobs:
       - name: Jalankan skrip penarik data NASA FIRMS
         env:
           NASA_FIRMS_KEY: ${{ secrets.NASA_FIRMS_KEY }}
+          BANJIR_SHEET_ID: ${{ secrets.BANJIR_SHEET_ID }}
         run: python scripts/update_hotspot.py
 
       - name: Simpan pembaruan GeoJSON ke repositori
