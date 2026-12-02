@@ -33,4 +33,4 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add projects/peta-riau/data_bencana.geojson
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update data hotspot NASA FIRMS" && git pull --rebase origin main && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update data hotspot NASA FIRMS" && git push --force)
