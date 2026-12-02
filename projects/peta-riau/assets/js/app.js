@@ -231,6 +231,12 @@
     } catch (_) {}
   }
 
+  async function muatDataBencanaSaja() {
+    const bencana = await dataApi.fetchDataBencanaGeoJSON();
+    state.hotspot = bencana.hotspot || [];
+    state.banjirSatelit = bencana.banjirSatelit || [];
+  }
+
   async function muatSemuaData(initial = false) {
     const statusEl = document.getElementById("lastUpdate");
     if (statusEl) statusEl.textContent = "Menyinkronkan data...";
@@ -250,11 +256,36 @@
     }
   }
 
-  async function muatDataBencanaSaja() {
-    const bencana = await dataApi.fetchDataBencanaGeoJSON();
-    state.hotspot = bencana.hotspot || [];
-    state.banjirSatelit = bencana.banjirSatelit || [];
+  function prosesKoordinatPeta(latlng) {
+    if (!latlng) return;
+    const lat = Number(latlng.lat).toFixed(6);
+    const lon = Number(latlng.lng).toFixed(6);
+
+    const inpLat = document.getElementById("inpLat");
+    const inpLon = document.getElementById("inpLon");
+    if (inpLat) inpLat.value = lat;
+    if (inpLon) inpLon.value = lon;
+
+    const w = mapApi.deteksiWilayahDariKoordinat(Number(lat), Number(lon));
+    const selWil = document.getElementById("inpWilayah");
+    if (selWil && cfg.KOORDINAT_RIAU && cfg.KOORDINAT_RIAU[w]) {
+      selWil.value = w;
+    }
+    const info = document.getElementById("autoWilayahInfo");
+    if (info) info.textContent = `(Terdeteksi: ${w})`;
+
+    state.isPickingOnMap = false;
+    const banner = document.getElementById("pickBanner");
+    if (banner) banner.classList.remove("active");
+    syncKlikPetaUI();
+
+    mapApi.map.closePopup();
+    const modal = document.getElementById("modalLapor");
+    if (modal) modal.classList.add("active");
+    showToast(`Titik dipilih: ${lat}, ${lon}`, "success");
   }
+
+  window.__pilihKoordinatBanjirDariLayer = prosesKoordinatPeta;
 
   window.pilihWilayah = function (wilayah) {
     state.wilayah = wilayah || "all";
@@ -373,30 +404,7 @@
 
   mapApi.map.on("click", (e) => {
     if (!state.isPickingOnMap && !state.clickAddFloodEnabled) return;
-
-    const lat = Number(e.latlng.lat).toFixed(6);
-    const lon = Number(e.latlng.lng).toFixed(6);
-    const inpLat = document.getElementById("inpLat");
-    const inpLon = document.getElementById("inpLon");
-    if (inpLat) inpLat.value = lat;
-    if (inpLon) inpLon.value = lon;
-
-    const w = mapApi.deteksiWilayahDariKoordinat(Number(lat), Number(lon));
-    const selWil = document.getElementById("inpWilayah");
-    if (selWil && cfg.KOORDINAT_RIAU && cfg.KOORDINAT_RIAU[w]) {
-      selWil.value = w;
-    }
-    const info = document.getElementById("autoWilayahInfo");
-    if (info) info.textContent = `(Terdeteksi: ${w})`;
-
-    state.isPickingOnMap = false;
-    const banner = document.getElementById("pickBanner");
-    if (banner) banner.classList.remove("active");
-    syncKlikPetaUI();
-
-    const modal = document.getElementById("modalLapor");
-    if (modal) modal.classList.add("active");
-    showToast(`Titik dipilih: ${lat}, ${lon}`, "success");
+    prosesKoordinatPeta(e.latlng);
   });
 
   window.kirimLaporanBanjir = async function (event) {
