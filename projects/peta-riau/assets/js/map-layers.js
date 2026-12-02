@@ -38,6 +38,105 @@
 
   let batasGeoJSONLayer = null;
   let markerRegistry = {};
+  let wilayahAktifHighlight = "all";
+
+  function bersihkanKunciWilayah(teks = "") {
+    return teks
+      .toString()
+      .toLowerCase()
+      .replace(/\b(provinsi|prov\.?|kabupaten|kab\.?|kota|administrasi)\b/gi, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .replace(/\s+/g, " ");
+  }
+
+  function bangunPetaNamaResmiWilayah() {
+    const daftarResmi = Object.keys(cfg.KOORDINAT_RIAU || {}).filter((k) => k !== "all");
+    const kamus = new Map();
+
+    daftarResmi.forEach((resmi) => {
+      const bersih = bersihkanKunciWilayah(resmi);
+      if (bersih) kamus.set(bersih, resmi);
+    });
+
+    // Alias tambahan untuk variasi penulisan umum di GeoJSON Riau
+    const aliasTambahan = {
+      "kepulauan meranti": "Kab. Kepulauan Meranti",
+      "kep meranti": "Kab. Kepulauan Meranti",
+      "meranti": "Kab. Kepulauan Meranti",
+      "kuantan singingi": "Kab. Kuantan Singingi",
+      "kuansing": "Kab. Kuantan Singingi",
+      "indragiri hulu": "Kab. Indragiri Hulu",
+      "inhu": "Kab. Indragiri Hulu",
+      "indragiri hilir": "Kab. Indragiri Hilir",
+      "inhil": "Kab. Indragiri Hilir",
+      "rokan hulu": "Kab. Rokan Hulu",
+      "rohul": "Kab. Rokan Hulu",
+      "rokan hilir": "Kab. Rokan Hilir",
+      "rohil": "Kab. Rokan Hilir",
+      "pekanbaru": "Kota Pekanbaru",
+      "dumai": "Kota Dumai",
+      "kampar": "Kab. Kampar",
+      "pelalawan": "Kab. Pelalawan",
+      "siak": "Kab. Siak",
+      "bengkalis": "Kab. Bengkalis"
+    };
+
+    Object.entries(aliasTambahan).forEach(([kunci, resmi]) => {
+      if (daftarResmi.includes(resmi) && !kamus.has(kunci)) {
+        kamus.set(kunci, resmi);
+      }
+    });
+
+    return { daftarResmi, kamus };
+  }
+
+  function normalisasiNamaWilayah(mentah) {
+    if (!mentah || typeof mentah !== "string") return null;
+    const trimmed = mentah.trim();
+    if (!trimmed) return null;
+
+    const { daftarResmi, kamus } = bangunPetaNamaResmiWilayah();
+    if (daftarResmi.includes(trimmed)) return trimmed;
+
+    const kunci = bersihkanKunciWilayah(trimmed);
+    if (kamus.has(kunci)) return kamus.get(kunci);
+
+    for (const [k, resmi] of kamus.entries()) {
+      if (k && (kunci.includes(k) || k.includes(kunci))) {
+        return resmi;
+      }
+    }
+
+    return trimmed;
+  }
+
+  function ambilNamaWilayahDariProps(props = {}) {
+    const kandidat = [
+      props.wilayah,
+      props.kabkot,
+      props.KABKOT,
+      props.kabupaten,
+      props.KABUPATEN,
+      props.WADMKK,
+      props.wadmkk,
+      props.NAMOBJ,
+      props.namobj,
+      props.name,
+      props.NAME,
+      props.nama,
+      props.NAMA
+    ];
+
+    for (const val of kandidat) {
+      if (typeof val === "string" && val.trim()) {
+        const namaResmi = normalisasiNamaWilayah(val);
+        if (namaResmi) return namaResmi;
+      }
+    }
+
+    return "Wilayah Riau";
+  }
 
   function isKlikPetaAktif() {
     if (typeof window.__isKlikPetaAktif === "function") {
@@ -63,26 +162,69 @@
     return true;
   }
 
+  function gayaDasarWilayah(namaWilayah) {
+    const sedangDipilih =
+      wilayahAktifHighlight && wilayahAktifHighlight !== "all" && namaWilayah === wilayahAktifHighlight;
+
+    return {
+      color: sedangDipilih ? "#fbbf24" : "#38bdf8",
+      weight: sedangDipilih ? 2.5 : 1.5,
+      opacity: sedangDipilih ? 0.95 : 0.75,
+      fillColor: sedangDipilih ? "#f59e0b" : "#0ea5e9",
+      fillOpacity: sedangDipilih ? 0.16 : 0.04,
+      dashArray: sedangDipilih ? null : "4 4"
+    };
+  }
+
+  function perbaruiHighlightWilayah(wilayah = "all") {
+    wilayahAktifHighlight = wilayah || "all";
+    if (!batasGeoJSONLayer) return;
+    batasGeoJSONLayer.eachLayer((layer) => {
+      const nama = ambilNamaWilayahDariProps(layer.feature && layer.feature.properties);
+      layer.setStyle(gayaDasarWilayah(nama));
+    });
+  }
+
   function renderBatasWilayah(geojson) {
     layerBatas.clearLayers();
     batasGeoJSONLayer = null;
     if (!geojson || !geojson.features || geojson.features.length === 0) return;
 
     batasGeoJSONLayer = L.geoJSON(geojson, {
-      style: {
-        color: "#38bdf8",
-        weight: 1.5,
-        opacity: 0.75,
-        fillColor: "#0ea5e9",
-        fillOpacity: 0.04,
-        dashArray: "4 4"
+      style: (feature) => {
+        const nama = ambilNamaWilayahDariProps(feature.properties);
+        return gayaDasarWilayah(nama);
       },
       onEachFeature: (feature, layer) => {
         const props = feature.properties || {};
-        const nama = props.name || props.NAMOBJ || props.WADMKK || "Wilayah Riau";
-        layer.bindTooltip(nama, { sticky: true });
+        const nama = ambilNamaWilayahDariProps(props);
+
+        layer.bindTooltip(nama, {
+          sticky: true,
+          className: "wilayah-tooltip"
+        });
+
+        layer.on("mouseover", () => {
+          if (isKlikPetaAktif()) return;
+          layer.setStyle({
+            color: "#38bdf8",
+            weight: 2.6,
+            fillColor: "#38bdf8",
+            fillOpacity: 0.24,
+            dashArray: null
+          });
+          if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+            layer.bringToFront();
+          }
+        });
+
+        layer.on("mouseout", () => {
+          layer.setStyle(gayaDasarWilayah(nama));
+        });
       }
     }).addTo(layerBatas);
+
+    perbaruiHighlightWilayah(wilayahAktifHighlight);
   }
 
   function deteksiWilayahDariKoordinat(lat, lon) {
@@ -93,8 +235,10 @@
         if (ditemukan || !layer.feature) return;
         try {
           if (turf.booleanPointInPolygon(pt, layer.feature)) {
-            const p = layer.feature.properties || {};
-            ditemukan = p.name || p.NAMOBJ || p.WADMKK || null;
+            const nama = ambilNamaWilayahDariProps(layer.feature.properties);
+            if (nama && nama !== "Wilayah Riau") {
+              ditemukan = nama;
+            }
           }
         } catch (_) {}
       });
@@ -119,7 +263,8 @@
 
   function cocokWilayah(props, lat, lon, wilayahTerpilih) {
     if (!wilayahTerpilih || wilayahTerpilih === "all") return true;
-    if (props.wilayah === wilayahTerpilih) return true;
+    const wilayahProps = normalisasiNamaWilayah(props.wilayah);
+    if (wilayahProps === wilayahTerpilih) return true;
     const terdeteksi = deteksiWilayahDariKoordinat(lat, lon);
     return terdeteksi === wilayahTerpilih;
   }
@@ -278,8 +423,9 @@
     const coordsMap = cfg.KOORDINAT_RIAU || {};
 
     Object.entries(hujanMap).forEach(([wilayah, info]) => {
-      if (wilayahTerpilih && wilayahTerpilih !== "all" && wilayah !== wilayahTerpilih) return;
-      const meta = coordsMap[wilayah];
+      const namaResmi = normalisasiNamaWilayah(wilayah);
+      if (wilayahTerpilih && wilayahTerpilih !== "all" && namaResmi !== wilayahTerpilih) return;
+      const meta = coordsMap[namaResmi] || coordsMap[wilayah];
       if (!meta || !meta.center) return;
 
       const [lat, lon] = meta.center;
@@ -306,7 +452,7 @@
 
       circle.bindPopup(
         `<div style="color:#0f172a;min-width:165px;">
-          <strong style="color:${warna};">Curah Hujan: ${wilayah}</strong><br/>
+          <strong style="color:${warna};">Curah Hujan: ${namaResmi}</strong><br/>
           <small>Status: <b>${statusHujan}</b></small><br/>
           <small>Intensitas: <b>${precip.toFixed(1)} mm/jam</b></small>
           ${temp !== undefined ? `<br/><small>Suhu: <b>${temp}°C</b></small>` : ""}
@@ -322,8 +468,10 @@
   }
 
   function fokusKeWilayah(wilayah) {
+    const namaResmi = normalisasiNamaWilayah(wilayah) || "all";
+    perbaruiHighlightWilayah(namaResmi);
     const coordsMap = cfg.KOORDINAT_RIAU || {};
-    const target = coordsMap[wilayah] || coordsMap.all || { center: [0.5071, 101.6500], zoom: 8 };
+    const target = coordsMap[namaResmi] || coordsMap.all || { center: [0.5071, 101.6500], zoom: 8 };
     map.flyTo(target.center, target.zoom, { duration: 1.1 });
   }
 
