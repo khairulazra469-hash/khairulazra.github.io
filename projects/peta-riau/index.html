@@ -9,35 +9,43 @@
     :root { --bg-dark:#0f172a; --bg-panel:#1e293b; --text-main:#f8fafc; --text-muted:#94a3b8; --accent:#38bdf8; --border:#334155; --danger:#ef4444; --flood:#3b82f6; }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
     body { background:var(--bg-dark); color:var(--text-main); display:flex; flex-direction:column; height:100vh; }
-    header { background:var(--bg-panel); border-bottom:1px solid var(--border); padding:0.85rem 1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; z-index:1000; }
-    .brand { display:flex; align-items:center; gap:0.75rem; }
-    .back-btn { color:var(--accent); text-decoration:none; font-size:0.88rem; font-weight:600; padding:0.35rem 0.75rem; border:1px solid var(--border); border-radius:6px; }
-    .brand h1 { font-size:1.05rem; font-weight:600; }
-    .controls { display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; }
-    select, button, .btn-lapor { padding:0.45rem 0.85rem; border-radius:6px; font-size:0.88rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; }
-    .btn-lapor { background:var(--flood); color:#ffffff; font-weight:600; border:none; }
-    .btn-lapor:hover { background:#2563eb; }
+    header { background:var(--bg-panel); border-bottom:1px solid var(--border); padding:0.75rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; z-index:1000; }
+    .brand { display:flex; align-items:center; gap:0.65rem; }
+    .back-btn { color:var(--accent); text-decoration:none; font-size:0.85rem; font-weight:600; padding:0.35rem 0.7rem; border:1px solid var(--border); border-radius:6px; }
+    .brand h1 { font-size:1rem; font-weight:600; }
+    .controls { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
+    select, button, .btn-lapor { padding:0.42rem 0.75rem; border-radius:6px; font-size:0.84rem; border:1px solid var(--border); background:var(--bg-dark); color:var(--text-main); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.3rem; }
+    .btn-lapor { background:var(--flood); color:#fff; font-weight:600; border:none; }
     .btn-pdf { background:var(--accent); color:#0f172a; font-weight:600; border:none; }
-    .btn-pdf:hover { background:#7dd3fc; }
-    #map-wrapper { position:relative; flex:1; width:100%; }
+    #map-wrapper { position:relative; flex:1; width:100%; overflow:hidden; }
     #map { height:100%; width:100%; background:#0b1120; }
-    .stats-bar { position:absolute; top:14px; left:54px; z-index:999; display:flex; gap:0.65rem; flex-wrap:wrap; }
-    .stat-card { background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.55rem 0.9rem; border-radius:8px; display:flex; align-items:center; gap:0.65rem; }
-    .stat-indicator { width:10px; height:10px; border-radius:50%; }
+    .stats-bar { position:absolute; top:12px; left:52px; z-index:999; display:flex; gap:0.55rem; flex-wrap:wrap; }
+    .stat-card { background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.45rem 0.8rem; border-radius:8px; display:flex; align-items:center; gap:0.55rem; backdrop-filter:blur(4px); }
+    .stat-indicator { width:9px; height:9px; border-radius:50%; }
     .stat-fire .stat-indicator { background:var(--danger); }
     .stat-flood .stat-indicator { background:var(--flood); }
-    .stat-info { display:flex; flex-direction:column; }
-    .stat-label { font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; }
-    .stat-value { font-size:1.1rem; font-weight:700; }
+    .stat-rain .stat-indicator { background:#10b981; }
+    .stat-label { font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; display:block; }
+    .stat-value { font-size:0.98rem; font-weight:700; }
     .stat-fire .stat-value { color:#fca5a5; }
     .stat-flood .stat-value { color:#93c5fd; }
-    .legend { position:absolute; bottom:24px; left:16px; z-index:999; background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.85rem 1rem; border-radius:8px; font-size:0.82rem; max-width:265px; }
-    .legend h4 { margin-bottom:0.5rem; color:var(--accent); font-size:0.85rem; }
-    .legend-item { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem; color:var(--text-muted); }
-    .dot { width:12px; height:12px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .stat-rain .stat-value { color:#6ee7b7; }
+    .event-panel { position:absolute; top:68px; right:12px; z-index:999; width:260px; max-height:48vh; background:rgba(15,23,42,0.92); border:1px solid var(--border); border-radius:8px; display:flex; flex-direction:column; backdrop-filter:blur(4px); }
+    .event-header { padding:0.55rem 0.8rem; border-bottom:1px solid var(--border); font-size:0.8rem; font-weight:600; color:var(--accent); display:flex; justify-content:space-between; }
+    .event-list { overflow-y:auto; padding:0.4rem; display:flex; flex-direction:column; gap:0.35rem; }
+    .event-item { padding:0.45rem 0.6rem; border-radius:6px; background:rgba(30,41,59,0.85); border-left:3px solid var(--flood); cursor:pointer; font-size:0.78rem; transition:0.15s; }
+    .event-item:hover { background:#334155; }
+    .event-item.fire { border-left-color:var(--danger); }
+    .event-item strong { display:block; color:#f8fafc; margin-bottom:2px; }
+    .event-item span { color:var(--text-muted); font-size:0.72rem; }
+    .legend { position:absolute; bottom:20px; left:12px; z-index:999; background:rgba(15,23,42,0.92); border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; font-size:0.78rem; max-width:250px; }
+    .legend h4 { margin-bottom:0.4rem; color:var(--accent); font-size:0.82rem; }
+    .legend-item { display:flex; align-items:center; gap:0.45rem; margin-bottom:0.3rem; color:var(--text-muted); }
+    .dot { width:11px; height:11px; border-radius:50%; display:inline-block; flex-shrink:0; }
     .dot-fire { background:rgba(239,68,68,0.4); border:2px solid var(--danger); }
     .dot-flood { background:rgba(59,130,246,0.4); border:2px solid var(--flood); }
-    .status-live { margin-top:0.5rem; padding-top:0.45rem; border-top:1px solid var(--border); font-size:0.75rem; color:#10b981; }
+    .status-live { margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid var(--border); font-size:0.72rem; color:#10b981; }
+    @media(max-width:640px){ .event-panel { width:210px; max-height:32vh; top:auto; bottom:20px; right:10px; } .legend { display:none; } }
   </style>
 </head>
 <body>
@@ -62,16 +70,22 @@
         <option value="Kab. Indragiri Hilir">Kab. Indragiri Hilir</option>
         <option value="Kab. Kepulauan Meranti">Kab. Kepulauan Meranti</option>
       </select>
-      <a href="https://forms.gle/PYmXUPZRqezjpN8R9" target="_blank" rel="noopener noreferrer" class="btn-lapor">+ Lapor Titik Banjir</a>
-      <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor Peta PDF</button>
+      <button onclick="cariLokasiSaya()" title="Cek Koordinat GPS Saya">📍 GPS Saya</button>
+      <a href="https://forms.gle/PYmXUPZRqezjpN8R9" target="_blank" rel="noopener noreferrer" class="btn-lapor">+ Lapor Banjir</a>
+      <button class="btn-pdf" id="btnExport" onclick="eksporPDF()">Ekspor PDF</button>
     </div>
   </header>
   <div id="map-wrapper">
     <div class="stats-bar">
-      <div class="stat-card stat-fire"><span class="stat-indicator"></span><div class="stat-info"><span class="stat-label">Hotspot Satelit</span><span class="stat-value" id="countHotspot">0 Titik</span></div></div>
-      <div class="stat-card stat-flood"><span class="stat-indicator"></span><div class="stat-info"><span class="stat-label">Laporan Banjir</span><span class="stat-value" id="countBanjir">0 Titik</span></div></div>
+      <div class="stat-card stat-fire"><span class="stat-indicator"></span><div><span class="stat-label">Hotspot</span><span class="stat-value" id="countHotspot">0 Titik</span></div></div>
+      <div class="stat-card stat-flood"><span class="stat-indicator"></span><div><span class="stat-label">Banjir</span><span class="stat-value" id="countBanjir">0 Titik</span></div></div>
+      <div class="stat-card stat-rain"><span class="stat-indicator"></span><div><span class="stat-label">Curah Hujan</span><span class="stat-value" id="infoHujan">-- mm</span></div></div>
     </div>
     <div id="map"></div>
+    <div class="event-panel">
+      <div class="event-header"><span>Daftar Kejadian Aktif</span><span id="totalKejadian">0</span></div>
+      <div class="event-list" id="eventList"><div style="color:#94a3b8;font-size:0.75rem;padding:0.4rem;">Memuat daftar...</div></div>
+    </div>
     <div class="legend">
       <h4>Legenda Zona Otomatis</h4>
       <div class="legend-item"><span class="dot dot-fire"></span><span>Zona Curiga Kebakaran / Hotspot</span></div>
@@ -98,8 +112,18 @@
     const satelitLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', crossOrigin: true });
     const layerKebakaran = L.layerGroup().addTo(map);
     const layerBanjir = L.layerGroup().addTo(map);
-    L.control.layers({ "Peta Jalan (OSM)": osmLayer, "Citra Satelit": satelitLayer }, { "Zona Kebakaran": layerKebakaran, "Zona Banjir": layerBanjir }).addTo(map);
+    const layerGPS = L.layerGroup().addTo(map);
+    L.control.layers({ "Peta Jalan": osmLayer, "Satelit": satelitLayer }, { "Kebakaran": layerKebakaran, "Banjir": layerBanjir }).addTo(map);
     let semuaFitur = [];
+
+    async function cekCurahHujan(lat, lon) {
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation`);
+        const d = await res.json();
+        const mm = d.current ? d.current.precipitation : 0;
+        document.getElementById('infoHujan').innerText = `${mm} mm/jam`;
+      } catch (e) { document.getElementById('infoHujan').innerText = "N/A"; }
+    }
 
     async function muatDataSpasial() {
       try {
@@ -108,14 +132,15 @@
         semuaFitur = data.features || [];
         renderPeta(document.getElementById('filterWilayah').value);
         document.getElementById('lastUpdate').innerText = `● Live Sync (${new Date().toLocaleTimeString('id-ID')} WIB)`;
-      } catch (err) {
-        document.getElementById('lastUpdate').innerText = "Gagal memuat data GeoJSON.";
-      }
+      } catch (err) { document.getElementById('lastUpdate').innerText = "Gagal sinkron data."; }
     }
 
     function renderPeta(wilayahTerpilih) {
       layerKebakaran.clearLayers(); layerBanjir.clearLayers();
+      const listEl = document.getElementById('eventList');
+      listEl.innerHTML = "";
       let jHotspot = 0, jBanjir = 0;
+
       semuaFitur.forEach(fitur => {
         const p = fitur.properties;
         if (wilayahTerpilih !== "all" && p.wilayah !== wilayahTerpilih) return;
@@ -123,25 +148,45 @@
         isApi ? jHotspot++ : jBanjir++;
         const warna = isApi ? "#ef4444" : "#3b82f6";
         const target = isApi ? layerKebakaran : layerBanjir;
-        const popup = `<div style="color:#0f172a;min-width:180px;"><strong style="color:${warna};">${p.judul}</strong><br/><small>Wilayah: <b>${p.wilayah}</b></small><p style="margin:5px 0;font-size:0.82rem;">${p.keterangan}</p><small style="color:#64748b;">${p.waktu}</small></div>`;
-        L.geoJSON(turf.buffer(fitur, p.radius_km || 0.8, { units: 'kilometers' }), { style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.28 } }).bindPopup(popup).addTo(target);
         const [lng, lat] = fitur.geometry.coordinates;
-        L.circleMarker([lat, lng], { radius: 6, color: "#fff", weight: 1.5, fillColor: warna, fillOpacity: 1 }).bindPopup(popup).addTo(target);
+        const popup = `<div style="color:#0f172a;min-width:175px;"><strong style="color:${warna};">${p.judul}</strong><br/><small>Wilayah: <b>${p.wilayah}</b></small><p style="margin:4px 0;font-size:0.8rem;">${p.keterangan}</p><small style="color:#64748b;">${p.waktu}</small></div>`;
+        L.geoJSON(turf.buffer(fitur, p.radius_km || 0.8, { units: 'kilometers' }), { style: { color: warna, weight: 2, fillColor: warna, fillOpacity: 0.28 } }).bindPopup(popup).addTo(target);
+        const marker = L.circleMarker([lat, lng], { radius: 6, color: "#fff", weight: 1.5, fillColor: warna, fillOpacity: 1 }).bindPopup(popup).addTo(target);
+
+        const item = document.createElement('div');
+        item.className = `event-item ${isApi ? 'fire' : ''}`;
+        item.innerHTML = `<strong>${p.judul}</strong><span>${p.wilayah} • ${p.waktu}</span>`;
+        item.onclick = () => { map.flyTo([lat, lng], 14, { duration: 1 }); marker.openPopup(); };
+        listEl.appendChild(item);
       });
+
+      if (jHotspot + jBanjir === 0) listEl.innerHTML = `<div style="color:#94a3b8;font-size:0.75rem;padding:0.4rem;">Tidak ada kejadian aktif di wilayah ini.</div>`;
       document.getElementById('countHotspot').innerText = `${jHotspot} Titik`;
       document.getElementById('countBanjir').innerText = `${jBanjir} Titik`;
+      document.getElementById('totalKejadian').innerText = jHotspot + jBanjir;
     }
 
     function pilihWilayah(w) {
       const t = koordinatRiau[w] || koordinatRiau["all"];
       map.flyTo(t.center, t.zoom, { duration: 1.2 });
+      cekCurahHujan(t.center[0], t.center[1]);
       renderPeta(w);
+    }
+
+    function cariLokasiSaya() {
+      if (!navigator.geolocation) return alert("Browser tidak mendukung GPS.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude.toFixed(5), lng = pos.coords.longitude.toFixed(5);
+        layerGPS.clearLayers();
+        map.flyTo([lat, lng], 15);
+        L.marker([lat, lng]).addTo(layerGPS).bindPopup(`<div style="color:#0f172a;"><strong>📍 Lokasi Anda Saat Ini</strong><br/>Lat: <b>${lat}</b><br/>Lon: <b>${lng}</b><br/><small>Salin angka ini ke Form Lapor Banjir.</small></div>`).openPopup();
+      }, () => alert("Izin lokasi GPS ditolak browser."));
     }
 
     async function eksporPDF() {
       const btn = document.getElementById('btnExport');
       const wilayah = document.getElementById('filterWilayah').options[document.getElementById('filterWilayah').selectedIndex].text;
-      btn.innerText = "Memproses..."; btn.disabled = true;
+      btn.innerText = "Proses..."; btn.disabled = true;
       try {
         const canvas = await html2canvas(document.getElementById('map-wrapper'), { useCORS: true });
         const { jsPDF } = window.jspdf;
@@ -152,10 +197,11 @@
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 26, 277, 174);
         pdf.save(`Peta_Riau_${wilayah.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
       } catch (e) { alert("Gagal ekspor PDF."); }
-      finally { btn.innerText = "Ekspor Peta PDF"; btn.disabled = false; }
+      finally { btn.innerText = "Ekspor PDF"; btn.disabled = false; }
     }
 
     muatDataSpasial();
+    cekCurahHujan(0.5071, 101.4478);
     setInterval(muatDataSpasial, 180000);
   </script>
 </body>
