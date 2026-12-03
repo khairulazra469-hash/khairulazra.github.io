@@ -1,1 +1,97 @@
-
+{
+  "name": "End-to-End Content & Campaign Generator (3.2 + 3.3 + 3.4)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campaign-generator",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "name": "Webhook Input Web App",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "modelId": "gemini-2.5-flash",
+        "prompt": "=Buat 3 variasi caption promosi untuk produk {{$json.body.produk}} harga {{$json.body.harga}} target {{$json.body.audiens}} di platform {{$json.body.platform}} dengan nada {{$json.body.nada}}."
+      },
+      "name": "Gemini AI Caption (3.3)",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [480, 180]
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": "TEMPLATE_GOOGLE_SLIDES_ID",
+        "name": "=Poster_{{$json.body.produk}}"
+      },
+      "name": "Duplikasi Template Slides (3.2)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [480, 420]
+    },
+    {
+      "parameters": {
+        "operation": "replaceText",
+        "presentationId": "={{$json.id}}",
+        "textValues": {
+          "values": [
+            { "text": "{{judul}}", "replaceText": "={{$('Webhook Input Web App').item.json.body.produk}}" },
+            { "text": "{{harga}}", "replaceText": "={{$('Webhook Input Web App').item.json.body.harga}}" },
+            { "text": "{{tanggal}}", "replaceText": "={{$('Webhook Input Web App').item.json.body.periode}}" }
+          ]
+        }
+      },
+      "name": "Isi Placeholder Poster",
+      "type": "n8n-nodes-base.googleSlides",
+      "typeVersion": 2,
+      "position": [720, 420]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "KALENDER_KONTEN_SHEET_ID",
+        "sheetName": "Kalender_Konten"
+      },
+      "name": "Catat ke Kalender Sheets (3.4)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Input Web App": {
+      "main": [
+        [
+          { "node": "Gemini AI Caption (3.3)", "type": "main", "index": 0 },
+          { "node": "Duplikasi Template Slides (3.2)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Duplikasi Template Slides (3.2)": {
+      "main": [
+        [
+          { "node": "Isi Placeholder Poster", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Gemini AI Caption (3.3)": {
+      "main": [
+        [
+          { "node": "Catat ke Kalender Sheets (3.4)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Isi Placeholder Poster": {
+      "main": [
+        [
+          { "node": "Catat ke Kalender Sheets (3.4)", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}
