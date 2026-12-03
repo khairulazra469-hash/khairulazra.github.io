@@ -7,95 +7,207 @@
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand-area">
-      <a href="../../index.html" class="back-link">&larr; Portofolio</a>
+  <header>
+    <div class="brand">
+      <a href="../../index.html" class="back-btn">&larr; Portofolio</a>
       <div>
         <h1>Automated Social Media &amp; Campaign Generator</h1>
-        <p class="subtitle">End-to-End Content Engine: Dynamic Poster + AI Copywriting + Content Calendar</p>
+        <span class="subtitle">End-to-End Content Engine: Poster Otomatis, AI Caption &amp; Penjadwalan</span>
       </div>
     </div>
-
     <div class="header-actions">
-      <div class="mode-switch" title="Pilih mode eksekusi sistem">
-        <button type="button" id="btnModeDemo" class="mode-btn active" onclick="setEngineMode('demo')">
-          Mode Demo
-        </button>
-        <button type="button" id="btnModeWebhook" class="mode-btn" onclick="setEngineMode('webhook')">
-          &#128274; Mode Live API
-        </button>
+      <div class="mode-switch" title="Pilih sumber pemrosesan data">
+        <span class="mode-dot" id="modeDot"></span>
+        <select id="engineMode" onchange="ubahModeEngine(this.value)">
+          <option value="demo">Mode Demo Publik (Client Engine)</option>
+          <option value="webhook">Mode Live API (n8n / Apps Script)</option>
+        </select>
       </div>
-      <button type="button" id="btnLiveLock" class="btn-outline" onclick="bukaModalPasscode()">
-        &#128273; Sandi Live
-      </button>
+      <button type="button" class="btn-config" onclick="bukaModalWebhook()">&#9881; Endpoint API</button>
     </div>
   </header>
 
-  <div class="status-banner" id="modeBanner">
-    <span class="dot-live"></span>
-    <span id="modeBannerText">
-      <strong>Mode Demo Aktif:</strong> Poster dinamis dirender langsung di browser (4 variasi layout + latar AI) &amp; jadwal tersimpan lokal.
-    </span>
-  </div>
-
-  <main class="workspace-grid">
-    <!-- PANEL 1: FORM INPUT KAMPANYE -->
-    <section class="panel-card">
-      <div class="panel-title">
+  <main class="workspace">
+    <!-- KOLOM 1: INPUT DATA KAMPANYE -->
+    <section class="panel input-panel">
+      <div class="panel-head">
         <span class="step-badge">1</span>
-        <h2>Brief Kampanye &amp; Produk</h2>
+        <h2>Parameter Kampanye &amp; Produk</h2>
       </div>
 
       <form id="campaignForm" onsubmit="jalankanGenerator(event)">
         <div class="form-group">
-          <label for="inpProduk">Nama Produk / Layanan Promo *</label>
-          <input type="text" id="inpProduk" maxlength="50" value="IndiHome Paket Gamer 100 Mbps" required />
+          <label for="inpProduk">Nama Produk / Judul Promo *</label>
+          <input type="text" id="inpProduk" required value="IndiHome Paket 50 Mbps" placeholder="Contoh: IndiHome Paket 50 Mbps" />
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="inpHarga">Harga / Penawaran *</label>
-            <input type="text" id="inpHarga" maxlength="26" value="Rp375.000 / bln" required />
+            <input type="text" id="inpHarga" required value="Rp299.000/bln" placeholder="Contoh: Rp299.000/bln" />
           </div>
           <div class="form-group">
-            <label for="inpPeriode">Periode / Info Singkat</label>
-            <input type="text" id="inpPeriode" maxlength="32" value="Promo Desember 2026" />
+            <label for="inpPeriode">Periode / Label Info</label>
+            <input type="text" id="inpPeriode" value="Promo Desember 2026" placeholder="Contoh: s.d. 31 Des" />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="inpAudiens">Target Audiens</label>
-          <input type="text" id="inpAudiens" maxlength="60" value="Gamer, Streamer &amp; Keluarga Muda" />
+          <label for="inpAudiens">Target Audiens *</label>
+          <input type="text" id="inpAudiens" required value="Keluarga muda &amp; pekerja WFH" placeholder="Contoh: Mahasiswa, UMKM, Keluarga" />
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="inpPlatform">Platform Target</label>
+            <label for="inpPlatform">Platform Utama</label>
             <select id="inpPlatform">
-              <option value="Instagram">Instagram (Feed / Carousel)</option>
+              <option value="Instagram">Instagram (Feed / Story)</option>
               <option value="Facebook">Facebook Page</option>
               <option value="TikTok">TikTok / Reels</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="inpNada">Nada Bahasa (AI Caption)</label>
+            <label for="inpNada">Nada Bahasa</label>
             <select id="inpNada">
-              <option value="persuasif">Persuasif &amp; Promo</option>
-              <option value="santai">Santai &amp; Relatable</option>
-              <option value="profesional">Profesional &amp; Informatif</option>
+              <option value="Santai &amp; Ramah">Santai &amp; Ramah</option>
+              <option value="Profesional &amp; Informatif">Profesional &amp; Informatif</option>
+              <option value="Persuasif &amp; Promo">Persuasif &amp; Promo</option>
             </select>
           </div>
         </div>
 
+        <div class="form-group">
+          <label for="inpTemplate">Tema Visual Poster (Mode Demo Canvas)</label>
+          <select id="inpTemplate" onchange="renderPosterDariForm()">
+            <option value="telkom-red">Telkom Digital Crimson (Promo Utama)</option>
+            <option value="cyber-blue">Modern Tech Slate-Blue (Layanan Fiber)</option>
+            <option value="emerald-clean">Clean Corporate Emerald (Pengumuman)</option>
+          </select>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="sub-head">
+          <span class="step-badge step-sm">3</span>
+          <h3>Penjadwalan Konten (Modul 3.4)</h3>
+        </div>
+
         <div class="form-row">
           <div class="form-group">
-            <label for="inpRasio">Rasio Ukuran Poster</label>
-            <select id="inpRasio" onchange="renderPosterDariForm()">
-              <option value="4:5">Feed Sosmed (4:5 &bull; 1080x1350)</option>
-              <option value="9:16">Story / TikTok (9:16 &bull; 1080x1920)</option>
-            </select>
+            <label for="inpTanggalTayang">Tanggal Publikasi *</label>
+            <input type="date" id="inpTanggalTayang" required />
           </div>
           <div class="form-group">
-            <label for="inpLayout">Variasi Tata Letak</label>
-            <select id="inpLayout" onchange="renderPosterDariForm()">
-              <option value="auto">Acak Otomatis (Anti
+            <label for="inpPic">Penanggung Jawab (PIC)</label>
+            <input type="text" id="inpPic" value="Tim Konten OJT" placeholder="Nama PIC" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-generate" id="btnGenerate">
+          &#9889; Generate Poster, Caption &amp; Jadwalkan
+        </button>
+      </form>
+    </section>
+
+    <!-- KOLOM 2: HASIL POSTER (3.2) & VARIASI CAPTION (3.3) -->
+    <section class="panel output-panel">
+      <div class="panel-head">
+        <span class="step-badge">2</span>
+        <h2>Hasil Produksi Visual &amp; Copywriting</h2>
+      </div>
+
+      <div class="output-grid">
+        <!-- Kartu Poster Otomatis -->
+        <div class="poster-box">
+          <div class="box-title">
+            <span>Pratinjau Poster (Google Slides / Canvas)</span>
+            <button type="button" class="btn-mini btn-accent" onclick="unduhPosterPNG()">&#11015; Unduh PNG</button>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="posterCanvas" width="540" height="675"></canvas>
+            <img id="slidesPosterPreview" alt="Poster Google Slides" style="display:none;width:100%;height:auto;" />
+          </div>
+          <div class="drive-link-bar" id="driveLinkBar">
+            <span>Arsip Drive: <em>Siap diekspor / terhubung ke folder Drive</em></span>
+          </div>
+        </div>
+
+        <!-- Kartu 3 Variasi Caption -->
+        <div class="caption-box">
+          <div class="box-title">
+            <span>3 Variasi Caption &amp; Hashtag (AI Engine)</span>
+            <span class="selected-pill" id="selectedCaptionPill">Opsi A Terpilih</span>
+          </div>
+          <div class="caption-list" id="captionList">
+            <!-- Diisi otomatis oleh caption-engine.js / Gemini API -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOLOM 3 / BAWAH: KALENDER KONTEN & OTOMASI PENGINGAT (3.4) -->
+    <section class="panel schedule-panel">
+      <div class="panel-head space-between">
+        <div class="head-left">
+          <span class="step-badge">3</span>
+          <h2>Kalender Publikasi &amp; Antrean Pengingat (n8n Cron)</h2>
+        </div>
+        <div class="schedule-stats">
+          <span class="stat-pill" id="statTerjadwal">0 Terjadwal</span>
+          <span class="stat-pill stat-ok" id="statTayang">0 Tayang</span>
+        </div>
+      </div>
+
+      <div class="schedule-layout">
+        <div class="calendar-card">
+          <div class="cal-header">
+            <strong id="calMonthTitle">Desember 2026</strong>
+            <span class="cal-hint">Klik tanggal untuk filter</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+          </div>
+          <div class="cal-days" id="calendarGrid"></div>
+        </div>
+
+        <div class="queue-card">
+          <div class="queue-header">
+            <strong id="queueTitle">Daftar Antrean Publikasi Konten</strong>
+            <button type="button" class="btn-mini" onclick="simulasiCekPengingatPagi()">&#128276; Simulasi Cron Pagi</button>
+          </div>
+          <div class="queue-list" id="scheduleQueueList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Pengaturan Endpoint Webhook -->
+  <div class="modal-backdrop" id="modalWebhook">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Konfigurasi Integrasi Webhook (n8n / Apps Script)</h3>
+        <button type="button" class="close-btn" onclick="tutupModalWebhook()">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Tempelkan URL Webhook dari <strong>n8n</strong> atau <strong>Google Apps Script Web App</strong> untuk menghubungkan form ini langsung ke Google Slides API, Gemini API, dan Google Sheets saat presentasi live.
+      </p>
+      <div class="form-group">
+        <label for="inpWebhookUrl">URL Webhook POST</label>
+        <input type="url" id="inpWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-mini" onclick="tutupModalWebhook()">Batal</button>
+        <button type="button" class="btn-generate" style="width:auto;padding:0.45rem 1rem;" onclick="simpanWebhookUrl()">Simpan Endpoint</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/poster-engine.js"></script>
+  <script src="assets/js/caption-engine.js"></script>
+  <script src="assets/js/scheduler.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
