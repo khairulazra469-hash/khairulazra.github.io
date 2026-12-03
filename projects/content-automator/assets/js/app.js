@@ -3,6 +3,7 @@
   let currentCaptions = [];
   let selectedCaptionIndex = 0;
   let activeScheduleId = null;
+  let livePosterBase64 = "";
 
   function showToast(msg) {
     const container = document.getElementById("toastContainer");
@@ -11,7 +12,34 @@
     el.className = "toast";
     el.textContent = msg;
     container.appendChild(el);
-    setTimeout(() => el.remove(), 3600);
+    setTimeout(() => el.remove(), 4200);
+  }
+  window.showAppToast = showToast;
+
+  function tampilkanPosterCanvas() {
+    livePosterBase64 = "";
+    const canvas = document.getElementById("posterCanvas");
+    const img = document.getElementById("slidesPosterPreview");
+    if (canvas) canvas.style.display = "block";
+    if (img) {
+      img.style.display = "none";
+      img.src = "";
+    }
+  }
+
+  function tampilkanPosterGoogleSlides(base64DataUrl) {
+    if (!base64DataUrl) {
+      tampilkanPosterCanvas();
+      return;
+    }
+    livePosterBase64 = base64DataUrl;
+    const canvas = document.getElementById("posterCanvas");
+    const img = document.getElementById("slidesPosterPreview");
+    if (canvas) canvas.style.display = "none";
+    if (img) {
+      img.src = base64DataUrl;
+      img.style.display = "block";
+    }
   }
 
   function bacaInputForm() {
@@ -29,6 +57,7 @@
   }
 
   window.renderPosterDariForm = function () {
+    tampilkanPosterCanvas();
     const data = bacaInputForm();
     window.PosterEngine.renderPoster(data);
   };
@@ -111,23 +140,29 @@
     if (event) event.preventDefault();
     const btn = document.getElementById("btnGenerate");
     const formData = bacaInputForm();
+    const newId = "SCH-" + Math.floor(100 + Math.random() * 900);
+    formData.id = newId;
+    formData.action = "generate";
+
     const mode = document.getElementById("engineMode").value;
     const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
     const driveBar = document.getElementById("driveLinkBar");
 
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "Memproses Pipeline Konten...";
+      btn.textContent = "Memproses Google Slides & Gemini AI...";
     }
 
     try {
-      // 1. Render Poster (Modul 3.2)
+      tampilkanPosterCanvas();
       window.PosterEngine.renderPoster(formData);
 
       let captionsResult = null;
       let driveUrl = "";
+      let pngFileId = "";
+      let slideFileId = "";
+      let isFromGemini = false;
 
-      // Jika Mode Live Webhook dipilih dan URL tersedia
       if (mode === "webhook" && webhookUrl.startsWith("http")) {
         const res = await fetch(webhookUrl, {
           method: "POST",
@@ -136,13 +171,27 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
+
+        if (json.status === "error") {
+          throw new Error(json.message || "Error dari server Apps Script");
+        }
+
+        if (json.posterBase64) {
+          tampilkanPosterGoogleSlides(json.posterBase64);
+        }
+
         if (Array.isArray(json.captions) && json.captions.length > 0) {
           captionsResult = json.captions;
+          isFromGemini = true;
+        } else if (json.geminiError) {
+          showToast(`Peringatan Gemini API: ${json.geminiError}`);
         }
+
         driveUrl = json.posterDriveUrl || "";
+        pngFileId = json.pngFileId || "";
+        slideFileId = json.slideFileId || "";
       }
 
-      // Fallback atau Mode Demo Publik (Modul 3.3)
       if (!captionsResult) {
         captionsResult = window.CaptionEngine.generateLocalCaptions(formData);
       }
@@ -150,9 +199,7 @@
       selectedCaptionIndex = 0;
       renderKartuCaption(captionsResult);
 
-      // 3. Simpan ke Kalender Konten (Modul 3.4)
       const chosen = captionsResult[0];
-      const newId = "SCH-" + Math.floor(100 + Math.random() * 900);
       activeScheduleId = newId;
 
       window.ContentScheduler.addOrUpdateSchedule({
@@ -163,22 +210,31 @@
         harga: formData.harga,
         pic: formData.pic,
         caption: `${chosen.teks}\n\n${chosen.hashtags}`,
+        posterDriveUrl: driveUrl,
+        pngFileId: pngFileId,
+        slideFileId: slideFileId,
         status: "scheduled"
       });
       window.ContentScheduler.renderAllScheduler(formData.tanggalTayang);
 
       if (driveBar) {
         if (driveUrl) {
-          driveBar.innerHTML = `Arsip Google Drive: <a href="${driveUrl}" target="_blank">Buka File Poster PNG &rarr;</a>`;
+          driveBar.innerHTML = `Google Slides &amp; Drive: <a href="${driveUrl}" target="_blank">Buka File Poster PNG Asli &rarr;</a>`;
         } else {
-          driveBar.innerHTML = `Status Arsip: <em>Poster siap diunduh (PNG 1080x1350) &amp; tercatat di antrean ${formData.tanggalTayang}</em>`;
+          driveBar.innerHTML = `Status Arsip: <em>Poster lokal siap diunduh &amp; tercatat di antrean ${formData.tanggalTayang}</em>`;
         }
       }
 
-      showToast("Berhasil! Poster, 3 variasi caption & jadwal kalender telah dibuat.");
+      if (mode === "webhook" && isFromGemini) {
+        showToast("Sukses Live! Poster Google Slides, Caption Gemini AI & Google Sheets terupdate.");
+      } else if (mode === "webhook") {
+        showToast("Poster Google Slides & Sheets sukses! (Caption memakai cadangan lokal).");
+      } else {
+        showToast("Berhasil! Poster, 3 variasi caption & jadwal kalender telah dibuat.");
+      }
     } catch (err) {
       console.error(err);
-      showToast(`Gagal menghubungi Webhook (${err.message}). Beralih ke hasil lokal.`);
+      showToast(`Gagal Webhook: ${err.message}`);
       const fallback = window.CaptionEngine.generateLocalCaptions(formData);
       renderKartuCaption(fallback);
     } finally {
@@ -190,13 +246,21 @@
   };
 
   window.unduhPosterPNG = function () {
-    const canvas = document.getElementById("posterCanvas");
-    if (!canvas) return;
     const produk = (document.getElementById("inpProduk").value || "poster-promo")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-");
     const link = document.createElement("a");
     link.download = `poster-${produk}.png`;
+
+    if (livePosterBase64) {
+      link.href = livePosterBase64;
+      link.click();
+      showToast("File poster asli Google Slides (PNG) berhasil diunduh.");
+      return;
+    }
+
+    const canvas = document.getElementById("posterCanvas");
+    if (!canvas) return;
     link.href = canvas.toDataURL("image/png");
     link.click();
     showToast("File poster PNG berhasil diunduh.");
@@ -209,7 +273,9 @@
       return;
     }
     const terdekat = list[0];
-    showToast(`Pengingat n8n Cron: [${terdekat.platform}] "${terdekat.produk}" dijadwalkan tayang ${terdekat.tanggal} (PIC: ${terdekat.pic}).`);
+    showToast(
+      `Pengingat n8n Cron: [${terdekat.platform}] "${terdekat.produk}" dijadwalkan tayang ${terdekat.tanggal} (PIC: ${terdekat.pic}).`
+    );
   };
 
   window.ubahModeEngine = function (val) {
@@ -242,7 +308,6 @@
     showToast(url ? "Endpoint Webhook berhasil disimpan." : "Endpoint Webhook dikosongkan.");
   };
 
-  // Inisialisasi Awal
   const defaultDate = "2026-12-06";
   const dateInp = document.getElementById("inpTanggalTayang");
   if (dateInp && !dateInp.value) dateInp.value = defaultDate;
