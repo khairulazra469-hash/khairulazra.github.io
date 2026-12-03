@@ -5,13 +5,21 @@
   let lastCreatedScheduleId = null;
   let currentLivePosterDownloadUrl = "";
 
+  function getActiveEndpoint() {
+    return (cfg.DEFAULT_WEBHOOK_URL || "").trim();
+  }
+
+  function getSavedPasscode() {
+    return (sessionStorage.getItem(cfg.STORAGE_PASSCODE_KEY) || "").trim();
+  }
+
   function showToast(msg) {
     const box = document.getElementById("toastBox");
     if (!box) return;
     box.textContent = msg;
     box.classList.add("show");
     clearTimeout(box._timer);
-    box._timer = setTimeout(() => box.classList.remove("show"), 3600);
+    box._timer = setTimeout(() => box.classList.remove("show"), 3800);
   }
   window.showAppToast = showToast;
 
@@ -146,58 +154,117 @@
   }
   window.unduhPosterPNG = unduhPosterPNG;
 
-  function setEngineMode(mode) {
-    const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
-    if (mode === "webhook" && !webhookUrl) {
-      bukaModalWebhook();
-      showToast("Isi URL Endpoint Webhook terlebih dahulu untuk mengaktifkan Mode Live.");
-      return;
-    }
-
-    localStorage.setItem(cfg.STORAGE_MODE_KEY, mode);
+  function updateUIStatusMode(mode) {
     const btnDemo = document.getElementById("btnModeDemo");
     const btnHook = document.getElementById("btnModeWebhook");
+    const btnLock = document.getElementById("btnLiveLock");
     const bannerText = document.getElementById("modeBannerText");
+    const unlocked = Boolean(getSavedPasscode());
 
     if (btnDemo) btnDemo.classList.toggle("active", mode === "demo");
-    if (btnHook) btnHook.classList.toggle("active", mode === "webhook");
+    if (btnHook) {
+      btnHook.classList.toggle("active", mode === "webhook");
+      btnHook.innerHTML = unlocked ? "&#128275; Mode Live API" : "&#128274; Mode Live API";
+    }
+    if (btnLock) {
+      btnLock.innerHTML = unlocked ? "&#128275; Live Terbuka" : "&#128273; Sandi Live";
+    }
 
     if (bannerText) {
       bannerText.innerHTML =
         mode === "webhook"
-          ? `<strong>Mode Live API Aktif:</strong> Terhubung ke endpoint cloud (${escapeHtml(webhookUrl.slice(0, 46))}...) untuk Gemini AI &amp; Google Sheets.`
+          ? `<strong>Mode Live API Aktif:</strong> Terautentikasi &bull; Terhubung langsung ke <strong>Gemini AI</strong> &amp; <strong>Google Sheets</strong>.`
           : `<strong>Mode Demo Aktif:</strong> Poster dinamis dirender langsung di browser (4 variasi layout + latar AI) &amp; jadwal tersimpan lokal.`;
     }
   }
-  window.setEngineMode = setEngineMode;
 
-  function bukaModalWebhook() {
-    const modal = document.getElementById("modalWebhook");
-    const inp = document.getElementById("inpWebhookUrl");
-    if (inp) inp.value = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
-    if (modal) modal.classList.add("open");
-  }
-  window.bukaModalWebhook = bukaModalWebhook;
-
-  function tutupModalWebhook() {
-    const modal = document.getElementById("modalWebhook");
-    if (modal) modal.classList.remove("open");
-  }
-  window.tutupModalWebhook = tutupModalWebhook;
-
-  function simpanWebhookUrl() {
-    const inp = document.getElementById("inpWebhookUrl");
-    const url = inp ? inp.value.trim() : "";
-    if (!url.startsWith("http")) {
-      showToast("Masukkan URL Webhook yang valid (diawali https://).");
+  function setEngineMode(mode) {
+    if (mode === "webhook" && !getSavedPasscode()) {
+      bukaModalPasscode();
+      showToast("Masukkan Sandi Akses Live untuk mengaktifkan koneksi Gemini AI & Sheets.");
       return;
     }
-    localStorage.setItem(cfg.STORAGE_WEBHOOK_KEY, url);
-    tutupModalWebhook();
-    setEngineMode("webhook");
-    showToast("Endpoint API tersimpan! Mode Live aktif.");
+
+    localStorage.setItem(cfg.STORAGE_MODE_KEY, mode);
+    updateUIStatusMode(mode);
   }
-  window.simpanWebhookUrl = simpanWebhookUrl;
+  window.setEngineMode = setEngineMode;
+
+  function bukaModalPasscode() {
+    const modal = document.getElementById("modalPasscode");
+    const inp = document.getElementById("inpLivePasscode");
+    const btnOut = document.getElementById("btnLogoutLive");
+    if (inp) inp.value = "";
+    if (btnOut) btnOut.style.display = getSavedPasscode() ? "inline-flex" : "none";
+    if (modal) modal.classList.add("open");
+    setTimeout(() => inp && inp.focus(), 60);
+  }
+  window.bukaModalPasscode = bukaModalPasscode;
+
+  function tutupModalPasscode() {
+    const modal = document.getElementById("modalPasscode");
+    if (modal) modal.classList.remove("open");
+  }
+  window.tutupModalPasscode = tutupModalPasscode;
+
+  async function verifikasiSandiLive(event) {
+    event.preventDefault();
+    const inp = document.getElementById("inpLivePasscode");
+    const sandi = inp ? inp.value.trim() : "";
+    const endpoint = getActiveEndpoint();
+
+    if (!sandi) {
+      showToast("Sandi akses tidak boleh kosong.");
+      return;
+    }
+    if (!endpoint.startsWith("http")) {
+      showToast("Endpoint backend belum diatur di config.js.");
+      return;
+    }
+
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memverifikasi...";
+    }
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verify_passcode", passcode: sandi })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+
+      if (data.status === "ok" || data.authorized === true) {
+        sessionStorage.setItem(cfg.STORAGE_PASSCODE_KEY, sandi);
+        localStorage.setItem(cfg.STORAGE_WEBHOOK_KEY, endpoint);
+        tutupModalPasscode();
+        setEngineMode("webhook");
+        showToast("Sandi benar! Mode Live API aktif untuk sesi ini.");
+      } else {
+        showToast(data.message || "Sandi akses salah! Coba periksa kembali.");
+      }
+    } catch (err) {
+      showToast(`Gagal memverifikasi sandi (${err.message}).`);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Aktifkan Mode Live";
+      }
+    }
+  }
+  window.verifikasiSandiLive = verifikasiSandiLive;
+
+  function keluarModeLive() {
+    sessionStorage.removeItem(cfg.STORAGE_PASSCODE_KEY);
+    localStorage.setItem(cfg.STORAGE_MODE_KEY, "demo");
+    tutupModalPasscode();
+    updateUIStatusMode("demo");
+    showToast("Sesi Mode Live dikunci kembali.");
+  }
+  window.keluarModeLive = keluarModeLive;
 
   async function jalankanGenerator(event) {
     event.preventDefault();
@@ -224,7 +291,8 @@
       }
 
       const mode = localStorage.getItem(cfg.STORAGE_MODE_KEY) || "demo";
-      const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
+      const passcode = getSavedPasscode();
+      const endpoint = getActiveEndpoint();
 
       let captions = [];
       let captionSource = "Template Lokal";
@@ -233,15 +301,23 @@
       let slideFileId = "";
       let customId = null;
 
-      if (mode === "webhook" && webhookUrl) {
+      if (mode === "webhook" && passcode && endpoint.startsWith("http")) {
         try {
-          const res = await fetch(webhookUrl, {
+          const res = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(formData)
+            body: JSON.stringify({
+              ...formData,
+              passcode: passcode
+            })
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const payload = await res.json();
+
+          if (payload.status === "unauthorized") {
+            keluarModeLive();
+            throw new Error(payload.message || "Sandi sesi tidak valid.");
+          }
 
           if (Array.isArray(payload.captions) && payload.captions.length > 0) {
             captions = payload.captions;
@@ -263,7 +339,10 @@
           if (payload.scheduleId) customId = payload.scheduleId;
 
           if (payload.posterPreviewUrl) {
-            tampilkanPosterSlides(payload.posterPreviewUrl, payload.posterDownloadUrl || payload.posterDriveUrl);
+            tampilkanPosterSlides(
+              payload.posterPreviewUrl,
+              payload.posterDownloadUrl || payload.posterDriveUrl
+            );
           }
         } catch (err) {
           captions = window.CaptionEngine.generateLocalCaptions(formData);
@@ -293,7 +372,10 @@
       }
 
       if (driveBar) {
-        const layoutTag = posterResult && posterResult.layoutUsed ? `Layout: <strong>${escapeHtml(posterResult.layoutUsed)}</strong>` : "";
+        const layoutTag =
+          posterResult && posterResult.layoutUsed
+            ? `Layout: <strong>${escapeHtml(posterResult.layoutUsed)}</strong>`
+            : "";
         const aiTag = posterResult && posterResult.hasAiBackdrop ? " + Latar AI" : "";
         driveBar.innerHTML = posterUrl.startsWith("http")
           ? `<span>Arsip Google Drive: <a href="${escapeHtml(posterUrl)}" target="_blank">Buka File Poster &rarr;</a></span>`
@@ -323,7 +405,9 @@
     }
 
     const savedMode = localStorage.getItem(cfg.STORAGE_MODE_KEY) || "demo";
-    setEngineMode(savedMode === "webhook" && localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) ? "webhook" : "demo");
+    const activeMode = savedMode === "webhook" && getSavedPasscode() ? "webhook" : "demo";
+    localStorage.setItem(cfg.STORAGE_MODE_KEY, activeMode);
+    updateUIStatusMode(activeMode);
 
     const initialData = bacaInputForm();
     if (window.PosterEngine) window.PosterEngine.renderPoster(initialData);
