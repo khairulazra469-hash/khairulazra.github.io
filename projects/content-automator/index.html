@@ -19,13 +19,15 @@
     <div class="header-actions">
       <div class="mode-switch" title="Pilih mode eksekusi sistem">
         <button type="button" id="btnModeDemo" class="mode-btn active" onclick="setEngineMode('demo')">
-          Mode Demo (Client-Side)
+          Mode Demo
         </button>
         <button type="button" id="btnModeWebhook" class="mode-btn" onclick="setEngineMode('webhook')">
-          Mode Live API (n8n / Apps Script)
+          &#128274; Mode Live API
         </button>
       </div>
-      <button type="button" class="btn-outline" onclick="bukaModalWebhook()">&#9881; Endpoint API</button>
+      <button type="button" id="btnLiveLock" class="btn-outline" onclick="bukaModalPasscode()">
+        &#128273; Sandi Live
+      </button>
     </div>
   </header>
 
@@ -96,173 +98,4 @@
           <div class="form-group">
             <label for="inpLayout">Variasi Tata Letak</label>
             <select id="inpLayout" onchange="renderPosterDariForm()">
-              <option value="auto">Acak Otomatis (Anti-Monoton)</option>
-              <option value="hero-card">1. Split Hero Card</option>
-              <option value="glass-bottom">2. Modern Glass Overlay</option>
-              <option value="editorial-split">3. Editorial Spotlight</option>
-              <option value="minimal-exec">4. Minimalist Executive</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="inpTemplate">Palet Warna Brand</label>
-            <select id="inpTemplate" onchange="renderPosterDariForm()">
-              <option value="telkom-red">Telkom Digital Crimson</option>
-              <option value="cyber-blue">Modern Tech Slate-Blue</option>
-              <option value="emerald-clean">Clean Corporate Emerald</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="inpAiBg">Latar Visual AI</label>
-            <select id="inpAiBg">
-              <option value="on">Aktif (Ilustrasi AI Otomatis)</option>
-              <option value="off">Nonaktif (Geometris Bersih)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="inpTanggalTayang">Jadwal Tayang *</label>
-            <input type="date" id="inpTanggalTayang" required />
-          </div>
-          <div class="form-group">
-            <label for="inpPic">PIC Konten</label>
-            <input type="text" id="inpPic" maxlength="30" value="Khairul Azra" />
-          </div>
-        </div>
-
-        <button type="submit" id="btnGenerate" class="btn-primary btn-full">
-          &#9889; Generate Poster, Caption &amp; Jadwalkan
-        </button>
-      </form>
-    </section>
-
-    <!-- PANEL 2: HASIL POSTER OTOMATIS (MODUL 3.2) -->
-    <section class="panel-card">
-      <div class="panel-title space-between">
-        <div class="title-left">
-          <span class="step-badge">2</span>
-          <h2>Poster Otomatis (Dynamic Engine)</h2>
-        </div>
-        <button type="button" class="btn-secondary btn-sm" onclick="unduhPosterPNG()">
-          &#11015; Unduh PNG
-        </button>
-      </div>
-
-      <div class="canvas-wrapper">
-        <canvas id="posterCanvas" width="1080" height="1350"></canvas>
-        <img id="slidesPosterPreview" alt="Poster Google Slides" style="display:none;width:100%;height:auto;" />
-      </div>
-
-      <div class="drive-link-bar" id="driveLinkBar">
-        <span>Engine Visual: <em>Dynamic Layout + AI Backdrop Ready</em></span>
-      </div>
-    </section>
-
-    <!-- PANEL 3: GENERATOR CAPTION AI (MODUL 3.3) -->
-    <section class="panel-card">
-      <div class="panel-title space-between">
-        <div class="title-left">
-          <span class="step-badge">3</span>
-          <h2>3 Variasi Caption AI</h2>
-        </div>
-        <span class="pill-info" id="selectedCaptionBadge">Opsi A Terpilih</span>
-      </div>
-
-      <div id="captionList" class="caption-list"></div>
-    </section>
-  </main>
-
-  <!-- PANEL 4: KALENDER & ANTREAN JADWAL KONTEN (MODUL 3.4) -->
-  <section class="scheduler-section">
-    <div class="panel-card">
-      <div class="scheduler-header">
-        <div class="title-left">
-          <span class="step-badge">4</span>
-          <div>
-            <h2>Kalender &amp; Antrean Penjadwalan Konten</h2>
-            <p class="muted-text">Otomatis terisi setiap kali kampanye dibuat &bull; Mendukung pengingat H-1 &amp; Hari-H</p>
-          </div>
-        </div>
-
-        <div class="scheduler-controls">
-          <select id="filterPlatformJadwal" onchange="renderAllScheduler()">
-            <option value="ALL">Semua Platform</option>
-            <option value="Instagram">Instagram</option>
-            <option value="Facebook">Facebook</option>
-            <option value="TikTok">TikTok</option>
-          </select>
-          <button type="button" class="btn-outline btn-sm" onclick="simulasiNotifikasiH1()">
-            &#128276; Simulasi Cron Pagi
-          </button>
-          <button type="button" class="btn-outline btn-sm" onclick="exportJadwalCSV()">
-            &#128196; Ekspor CSV
-          </button>
-        </div>
-      </div>
-
-      <div class="scheduler-grid">
-        <div class="calendar-box">
-          <div class="cal-nav">
-            <button type="button" onclick="gantiBulanKalender(-1)">&lsaquo;</button>
-            <strong id="calMonthLabel">Desember 2026</strong>
-            <button type="button" onclick="gantiBulanKalender(1)">&rsaquo;</button>
-          </div>
-          <div class="cal-weekdays">
-            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
-          </div>
-          <div id="calendarDays" class="cal-days"></div>
-        </div>
-
-        <div class="table-box">
-          <table class="schedule-table">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Platform</th>
-                <th>Kampanye &amp; Caption Terpilih</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="scheduleTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer style="text-align:center;padding:1.2rem;color:#94a3b8;font-size:0.82rem;border-top:1px solid rgba(148,163,184,0.15);margin-top:1.5rem;">
-    &copy; 2026 Khairul Azra &bull; Sistem Informasi Universitas Sains dan Teknologi Indonesia (USTI)
-  </footer>
-
-  <!-- MODAL KONFIGURASI ENDPOINT API -->
-  <div id="modalWebhook" class="modal-backdrop">
-    <div class="modal-box">
-      <h3>Konfigurasi Endpoint Live API</h3>
-      <p class="muted-text" style="margin: 0.4rem 0 0.9rem;">
-        Masukkan URL Webhook <strong>n8n</strong> atau <strong>Google Apps Script Web App</strong> untuk menghubungkan generator ke Google Slides, Gemini API, dan Google Sheets secara live.
-      </p>
-      <div class="form-group">
-        <label for="inpWebhookUrl">URL Webhook (POST JSON)</label>
-        <input type="url" id="inpWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-outline" onclick="tutupModalWebhook()">Batal</button>
-        <button type="button" class="btn-primary" onclick="simpanWebhookUrl()">Simpan &amp; Aktifkan Live</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toastBox" class="toast-box"></div>
-
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/poster-engine.js"></script>
-  <script src="assets/js/caption-engine.js"></script>
-  <script src="assets/js/scheduler.js"></script>
-  <script src="assets/js/app.js"></script>
-</body>
-</html>
+              <option value="auto">Acak Otomatis (Anti
