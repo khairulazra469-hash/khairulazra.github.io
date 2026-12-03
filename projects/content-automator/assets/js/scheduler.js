@@ -52,10 +52,36 @@
     renderAllScheduler();
   }
 
-  function deleteSchedule(id) {
+  async function deleteSchedule(id) {
+    const target = schedules.find((s) => s.id === id);
     schedules = schedules.filter((s) => s.id !== id);
     saveSchedules();
     renderAllScheduler();
+
+    const mode = localStorage.getItem(cfg.STORAGE_MODE_KEY) || "demo";
+    const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
+    if (mode === "webhook" && webhookUrl.startsWith("http") && target) {
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            id: target.id,
+            posterDriveUrl: target.posterDriveUrl || "",
+            pngFileId: target.pngFileId || "",
+            slideFileId: target.slideFileId || ""
+          })
+        });
+        if (window.showAppToast) {
+          window.showAppToast("Data jadwal & file poster di Google Drive/Sheets ikut dihapus.");
+        }
+      } catch (_) {
+        if (window.showAppToast) {
+          window.showAppToast("Terhapus di lokal, namun gagal sinkron hapus ke cloud.");
+        }
+      }
+    }
   }
 
   function renderCalendar(referenceDateStr) {
@@ -75,8 +101,8 @@
       titleEl.textContent = `${namaBulan[month]} ${year}`;
     }
 
-    const firstDay = new Date(year, month, 1).getDay(); // 0=Min .. 6=Sab
-    const startOffset = firstDay === 0 ? 6 : firstDay - 1; // Mulai Senin
+    const firstDay = new Date(year, month, 1).getDay();
+    const startOffset = firstDay === 0 ? 6 : firstDay - 1;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
     grid.innerHTML = "";
