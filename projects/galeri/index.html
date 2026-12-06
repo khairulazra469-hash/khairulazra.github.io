@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeri Desain — Khairul Azra</title>
+  <meta name="description" content="Galeri karya desain grafis Khairul Azra: poster, logo, banner, dan materi kampanye." />
+  <meta name="theme-color" content="#050505" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="assets/galeri.css" />
+</head>
+<body>
+
+  <div class="galeri-wrap">
+    <header class="galeri-top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <span class="galeri-meta" id="jumlah">&mdash;</span>
+    </header>
+
+    <div class="galeri-head">
+      <span class="kicker">Karya &bull; Desain Grafis</span>
+      <h1>Galeri Desain</h1>
+      <p>
+        Poster, logo, banner, dan materi kampanye. Setiap karya punya catatan singkat tentang
+        konsep dan alat yang dipakai.
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="cari" class="cari" placeholder="Cari karya, kategori, atau tools…" autocomplete="off" />
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="grid" id="grid" hidden></div>
+
+    <div class="kosong" id="kosong">
+      <div class="mark">KA</div>
+      <h2>Belum ada karya yang ditampilkan</h2>
+      <p>
+        Galeri ini diisi bertahap. Karya yang sudah siap akan muncul di sini lengkap dengan
+        deskripsi dan alat yang dipakai.
+      </p>
+    </div>
+
+    <footer class="galeri-foot">
+      <span>&copy; 2026 Khairul Azra</span>
+      <span>
+        <a href="../../index.html">Portofolio</a> &middot;
+        <a href="mailto:khairulazra469@gmail.com">Email</a>
+      </span>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <figure>
+      <img id="lightboxImg" alt="" />
+      <figcaption id="lightboxCap"></figcaption>
+    </figure>
+  </div>
+
+  <script src="assets/galeri.js"></script>
+</body>
+</html>

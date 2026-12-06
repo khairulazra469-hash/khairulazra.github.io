@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studi Kasus: Galeri Desain Statis | Khairul Azra</title>
+  <meta name="description" content="Studi kasus galeri desain tanpa database: katalog JSON, kurasi manual, gambar dioptimalkan, dan halaman yang cepat dibuka dari HP." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <nav>
+        <a href="peta-riau.html">WebGIS Riau</a>
+        <a href="content-automator.html">Content Automator</a>
+      </nav>
+    </header>
+
+    <span class="kicker">Studi Kasus &bull; Web &amp; Desain</span>
+    <h1>Galeri Desain Grafis</h1>
+    <p class="lead">
+      Etalase karya visual yang ringan dan tidak bisa rusak: tanpa database, tanpa login,
+      dan tanpa dependensi. Cukup satu katalog JSON dan file gambar.
+    </p>
+
+    <dl class="meta">
+      <div><dt>Peran</dt><dd>Desainer &amp; pengembang <span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Periode</dt><dd><span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Status</dt><dd>Live, katalog diisi bertahap</dd></div>
+      <div><dt>Stack</dt><dd>HTML, CSS, JavaScript</dd></div>
+    </dl>
+
+    <div class="note">
+      Bagian bertanda <span class="konfirmasi">[konfirmasi]</span> menunggu data dari pemilik
+      proyek: peran, tanggal, dan jumlah karya.
+    </div>
+
+    <section>
+      <h2>Masalah</h2>
+      <p>
+        Karya desain tidak bisa dinilai dari paragraf — orang perlu melihat gambarnya. Tapi
+        menambahkan gambar ke portofolio statis punya dua jebakan: kalau ditaruh langsung di
+        halaman utama, halaman itu jadi berat; kalau dibuat sistem upload, kita butuh database,
+        autentikasi, dan penyimpanan yang harus dirawat.
+      </p>
+      <p>
+        Untuk kebutuhan pribadi dengan jumlah karya yang tumbuh perlahan,
+        <strong>kurasi manual justru lebih tepat</strong> daripada panel admin. Karya yang tampil
+        hanya yang sudah dinilai layak, dan tidak ada bagian sistem yang bisa rusak diam-diam.
+      </p>
+    </section>
+
+    <section>
+      <h2>Keputusan teknis</h2>
+      <ul>
+        <li>
+          <strong>Katalog berupa satu file JSON.</strong> <code>data/karya.json</code> berisi judul,
+          deskripsi, kategori, tools, tanggal, dan nama file gambar. Halaman membacanya sekali,
+          lalu merender grid.
+        </li>
+        <li>
+          <strong>Tanpa database dan tanpa login.</strong> Prinsipnya sama dengan artikel: isi situs
+          adalah data statis yang ikut di-deploy. Tidak ada kredensial, tidak ada policy yang perlu
+          dijaga, tidak ada biaya layanan.
+        </li>
+        <li>
+          <strong>Gambar disimpan di repositori.</strong> Ukuran dan format dikendalikan sebelum
+          commit, dengan nama file yang deskriptif supaya mudah dicari saat katalog bertambah.
+        </li>
+        <li>
+          <strong>Grid dan filter di sisi klien.</strong> Pencarian judul/deskripsi/tools dan filter
+          kategori berjalan di browser; tidak ada permintaan jaringan tambahan per interaksi.
+        </li>
+        <li>
+          <strong>Lightbox dan status kosong yang disengaja.</strong> Selama katalog masih kosong,
+          halaman menampilkan ajakan yang halus — bukan pesan error yang membuat situs terlihat
+          belum jadi.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Alur</h2>
+      <div class="alur">
+        <div><strong>Kurasi</strong>Karya dipilih, dinilai, dan diberi deskripsi singkat.</div>
+        <div><strong>Optimasi</strong>Gambar diperkecil dan dikompres sebelum masuk repositori.</div>
+        <div><strong>Katalog</strong>Satu entri ditambahkan ke <code>karya.json</code>.</div>
+        <div><strong>Tampil</strong>Grid, filter, dan lightbox merender dari katalog itu.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tampilan</h2>
+      <p>Tangkapan layar akan diisi di sini <span class="konfirmasi">[konfirmasi]</span>.</p>
+      <div class="shots">
+        <div class="shot">Grid galeri<span>[konfirmasi]</span></div>
+        <div class="shot">Filter kategori<span>[konfirmasi]</span></div>
+        <div class="shot">Lightbox karya<span>[konfirmasi]</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hasil &amp; metrik</h2>
+      <ul>
+        <li>Dependensi pihak ketiga: 0 (kecuali font web).</li>
+        <li>Jumlah permintaan tambahan saat memfilter: 0 — semua data sudah di klien.</li>
+        <li>Jumlah karya terpublikasi: <span class="konfirmasi">[konfirmasi]</span></li>
+        <li>Ukuran halaman galeri tanpa gambar: <span class="konfirmasi">[konfirmasi]</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Yang saya pelajari</h2>
+      <p>
+        Fitur bukan selalu jawaban. Untuk masalah “saya perlu menampilkan karya”, panel admin adalah
+        solusi untuk masalah yang belum ada. Memilih bentuk paling sederhana yang benar membuat
+        situs ini bisa saya tinggalkan berbulan-bulan tanpa khawatir rusak.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../galeri/">Buka galeri &rarr;</a>
+        <a class="btn" href="../../index.html#karya">&larr; Semua karya</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Khairul Azra</span>
+      <nav>
+        <a href="../../index.html">Portofolio</a>
+        <a href="peta-riau.html">WebGIS Riau</a>
+        <a href="content-automator.html">Content Automator</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
