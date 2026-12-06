@@ -1,39 +1,12 @@
-/* Dashboard pribadi — tema gelap compact (admin panel) */
+/* Dashboard pribadi — tema gelap compact (admin panel).
+   Token warna, reset, dan dasar tipografi ada di base.css. */
 :root {
-  --bg-main: #0b1220;
-  --bg-panel: #111c2e;
-  --bg-card: #16233a;
-  --bg-hover: #1d2d47;
-  --text: #f1f5f9;
-  --text-dim: #94a3b8;
-  --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --border: #24344d;
-  --ok: #10b981;
-  --warn: #f59e0b;
-  --danger: #f87171;
   --sidebar-w: 228px;
-  --radius: 10px;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 html { scroll-behavior: smooth; }
 
-body {
-  background: var(--bg-main);
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.55;
-  overflow-x: hidden;
-}
-
-a { color: var(--accent); text-decoration: none; }
+body { overflow-x: hidden; }
 
 /* ---------- Sidebar ---------- */
 .sidebar {

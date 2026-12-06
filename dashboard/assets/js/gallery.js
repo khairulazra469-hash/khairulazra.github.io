@@ -74,6 +74,31 @@
     }
   }
 
+  function buatTags(daftar) {
+    var tags = document.createElement("div");
+    tags.className = "tags";
+    (daftar || []).forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "tag";
+      s.textContent = t;
+      tags.appendChild(s);
+    });
+    return tags;
+  }
+
+  function labelSimpan() {
+    el.btnSimpan.textContent = state.editId ? "Simpan Perubahan" : "Unggah Desain";
+  }
+
+  /* Sesi admin yang masih berlaku, atau null setelah UI mode pengunjung dipulihkan. */
+  async function sesiUntukAksi() {
+    var sesi = await DashSupabase.sesiAktif();
+    if (sesi) return sesi;
+    state.sesi = null;
+    perbaruiUIAuth();
+    return null;
+  }
+
   function bukaModal(elModal) {
     if (!elModal) return;
     elModal.classList.add("open");
@@ -88,7 +113,7 @@
     if (!document.querySelector(".modal.open")) document.body.classList.remove("modal-aktif");
   }
 
-  function buatOpsiKategori(terpilih) {
+  function buatOpsiKategori() {
     el.filter.innerHTML = "";
     var semua = document.createElement("button");
     semua.type = "button";
@@ -171,17 +196,7 @@
         isi.appendChild(desk);
       }
 
-      if (item.tools && item.tools.length) {
-        var tags = document.createElement("div");
-        tags.className = "tags";
-        item.tools.forEach(function (t) {
-          var s = document.createElement("span");
-          s.className = "tag";
-          s.textContent = t;
-          tags.appendChild(s);
-        });
-        isi.appendChild(tags);
-      }
+      if (item.tools && item.tools.length) isi.appendChild(buatTags(item.tools));
 
       var kaki = document.createElement("div");
       kaki.className = "kartu-kaki";
@@ -351,7 +366,7 @@
     el.inputFile.value = "";
     el.formGalat.textContent = "";
     el.modalJudul.textContent = item ? "Edit Desain" : "Upload Desain Baru";
-    el.btnSimpan.textContent = item ? "Simpan Perubahan" : "Unggah Desain";
+    labelSimpan();
 
     isiKategori(item ? item.kategori : "Poster");
     isiTools(item ? item.tools : []);
@@ -481,19 +496,16 @@
       return;
     }
 
-    var tools = Array.prototype.slice
-      .call(el.toolsWrap.querySelectorAll("input:checked"))
+    var tools = Array.from(el.toolsWrap.querySelectorAll("input:checked"))
       .map(function (cb) { return cb.value; });
 
     el.btnSimpan.disabled = true;
     el.btnSimpan.textContent = "Mengunggah…";
 
-    var sesi = await DashSupabase.sesiAktif();
+    var sesi = await sesiUntukAksi();
     if (!sesi) {
       el.btnSimpan.disabled = false;
-      el.btnSimpan.textContent = state.editId ? "Simpan Perubahan" : "Unggah Desain";
-      state.sesi = null;
-      perbaruiUIAuth();
+      labelSimpan();
       el.formGalat.textContent = "Sesi berakhir. Silakan login ulang.";
       return;
     }
@@ -543,18 +555,16 @@
       }
     } finally {
       el.btnSimpan.disabled = false;
-      el.btnSimpan.textContent = state.editId ? "Simpan Perubahan" : "Unggah Desain";
+      labelSimpan();
     }
   });
 
   async function hapus(item) {
     if (!confirm('Hapus desain "' + (item.judul || "ini") + '"? Tindakan ini tidak bisa dibatalkan.')) return;
 
-    var sesi = await DashSupabase.sesiAktif();
+    var sesi = await sesiUntukAksi();
     if (!sesi) {
       toast("Sesi berakhir. Silakan login ulang.", "error");
-      state.sesi = null;
-      perbaruiUIAuth();
       return;
     }
 
@@ -614,7 +624,5 @@
 
   /* ---------- Start ---------- */
   buatOpsiKategori();
-  isiKategori("Poster");
-  isiTools([]);
   cekSesi().then(muat);
 })();

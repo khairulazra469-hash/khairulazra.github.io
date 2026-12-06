@@ -1,0 +1,34 @@
+/* Token, reset, dan dasar tipografi bersama untuk dashboard & galeri */
+:root {
+  --bg-main: #0b1220;
+  --bg-panel: #111c2e;
+  --bg-card: #16233a;
+  --bg-hover: #1d2d47;
+  --text: #f1f5f9;
+  --text-dim: #94a3b8;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --border: #24344d;
+  --ok: #10b981;
+  --danger: #f87171;
+  --radius: 10px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}

@@ -197,15 +197,12 @@ window.DashSupabase = (function () {
     login: login,
     keluar: keluar,
     sesiAktif: sesiAktif,
-    bacaSesi: bacaSesi,
     daftarDesain: daftarDesain,
     jumlahDesain: jumlahDesain,
     tambahDesain: tambahDesain,
     ubahDesain: ubahDesain,
     hapusDesain: hapusDesain,
     unggahGambar: unggahGambar,
-    hapusGambar: hapusGambar,
-    TABEL: TABEL,
-    BUCKET: BUCKET
+    hapusGambar: hapusGambar
   };
 })();
