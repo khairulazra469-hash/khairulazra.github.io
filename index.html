@@ -3,765 +3,275 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khairul Azra | Portofolio Mahasiswa Sistem Informasi</title>
-  <style>
-    :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-hover: #263349;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.2);
-      --border: #334155;
-      --badge-progress: #f59e0b;
-      --badge-done: #10b981;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      overflow-x: hidden;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    /* Navigasi */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.9rem 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .logo {
-      font-weight: 800;
-      font-size: 1.15rem;
-      color: var(--text-primary);
-      text-decoration: none;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-    }
-
-    .logo span {
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.5rem;
-      list-style: none;
-      align-items: center;
-    }
-
-    .nav-links a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    /* Container Utama */
-    .container {
-      max-width: 1050px;
-      margin: 0 auto;
-      padding: 0 5%;
-    }
-
-    /* Hero Section */
-    .hero {
-      padding: 4.5rem 0 3.5rem;
-      text-align: left;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      background: var(--accent-glow);
-      color: var(--accent);
-      padding: 0.35rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 1.25rem;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.4rem);
-      line-height: 1.18;
-      margin-bottom: 0.85rem;
-    }
-
-    .hero h1 span {
-      color: var(--accent);
-    }
-
-    .hero-subtitle {
-      font-size: clamp(1.1rem, 2.6vw, 1.35rem);
-      line-height: 1.4;
-      font-weight: 500;
-      margin-bottom: 0.85rem;
-      color: var(--text-primary);
-    }
-
-    .hero p {
-      color: var(--text-secondary);
-      font-size: 1.02rem;
-      max-width: 650px;
-      margin-bottom: 1.85rem;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 0.85rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 0.75rem 1.4rem;
-      border-radius: 8px;
-      font-weight: 600;
-      text-decoration: none;
-      font-size: 0.95rem;
-      text-align: center;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-    }
-
-    .btn-primary:hover {
-      background: #7dd3fc;
-      transform: translateY(-2px);
-    }
-
-    .btn-outline {
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      background: transparent;
-    }
-
-    .btn-outline:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .hero-dash {
-      display: inline-block;
-      margin-top: 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-decoration: none;
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 2px;
-      transition: color 0.2s, border-color 0.2s;
-    }
-
-    .hero-dash:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .is-pending {
-      border-style: dashed;
-      color: var(--text-secondary);
-      cursor: default;
-    }
-
-    .is-pending:hover {
-      border-color: var(--border);
-      color: var(--text-secondary);
-      transform: none;
-    }
-
-    .konfirmasi {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--badge-progress);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 5px;
-      padding: 0 0.32rem;
-      white-space: nowrap;
-    }
-
-    /* Section Umum */
-    section {
-      padding: 3.5rem 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .section-title {
-      font-size: 1.65rem;
-      margin-bottom: 0.45rem;
-    }
-
-    .section-subtitle {
-      color: var(--text-secondary);
-      margin-bottom: 2rem;
-      font-size: 0.96rem;
-    }
-
-    /* Tentang & Akademik */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 2rem;
-      align-items: start;
-    }
-
-    .about-text p {
-      color: var(--text-secondary);
-      margin-bottom: 1rem;
-    }
-
-    .edu-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 1.5rem;
-      border-radius: 12px;
-      border-left: 4px solid var(--accent);
-    }
-
-    .edu-card h4 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--accent);
-      margin-bottom: 0.4rem;
-    }
-
-    .edu-card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .edu-card p {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-    }
-
-    /* Kategori Keahlian */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .skill-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 1.4rem;
-      border-radius: 12px;
-    }
-
-    .skill-box h3 {
-      font-size: 1.08rem;
-      margin-bottom: 0.75rem;
-      color: var(--accent);
-    }
-
-    .skill-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .tag {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 0.25rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.82rem;
-    }
-
-    /* Filter Proyek */
-    .filter-bar {
-      display: flex;
-      gap: 0.55rem;
-      margin-bottom: 1.6rem;
-      flex-wrap: wrap;
-    }
-
-    .filter-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Kartu Proyek */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.4rem;
-    }
-
-    .project-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .project-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      background: var(--bg-card-hover);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .category-label {
-      font-size: 0.78rem;
-      color: var(--accent);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .status-badge {
-      font-size: 0.74rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .status-live {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--badge-done);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .status-progress {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--badge-progress);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-
-    .status-planned {
-      background: rgba(148, 163, 184, 0.15);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-    }
-
-    .project-card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 0.65rem;
-    }
-
-    .project-card p {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .card-footer {
-      margin-top: auto;
-    }
-
-    .card-links {
-      display: flex;
-      gap: 1rem;
-      margin-top: 1.15rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .card-links a {
-      font-size: 0.88rem;
-      font-weight: 600;
-      text-decoration: none;
-      color: var(--accent);
-    }
-
-    .card-links a.disabled {
-      color: var(--text-secondary);
-      pointer-events: none;
-      opacity: 0.6;
-    }
-
-    /* Footer / Kontak */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2.5rem 5%;
-      text-align: center;
-      color: var(--text-secondary);
-      font-size: 0.88rem;
-    }
-
-    .social-links {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .social-links a {
-      color: var(--text-primary);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .social-links a:hover {
-      color: var(--accent);
-    }
-
-    /* Penyesuaian Khusus Layar Android / HP */
-    @media (max-width: 768px) {
-      nav {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 0.75rem 5%;
-        gap: 0.55rem;
-      }
-
-      .logo {
-        font-size: 1.1rem;
-      }
-
-      .nav-links {
-        width: 100%;
-        justify-content: space-between;
-        gap: 0.5rem;
-        padding-top: 0.45rem;
-        border-top: 1px solid rgba(51, 65, 85, 0.6);
-      }
-
-      .nav-links a {
-        font-size: 0.82rem;
-      }
-
-      .hero {
-        padding: 2.5rem 0 2.5rem;
-      }
-
-      .hero-tag {
-        font-size: 0.78rem;
-        margin-bottom: 1rem;
-      }
-
-      .hero p {
-        font-size: 0.95rem;
-      }
-
-      .btn-group {
-        flex-direction: column;
-        width: 100%;
-      }
-
-      .btn-group .btn {
-        width: 100%;
-      }
-
-      .about-grid {
-        grid-template-columns: 1fr;
-      }
-
-      section {
-        padding: 2.6rem 0;
-      }
-
-      .section-title {
-        font-size: 1.45rem;
-      }
-    }
-  </style>
+  <title>Khairul Azra — Sistem Informasi &amp; Desain Grafis</title>
+  <meta name="description" content="Portofolio Khairul Azra: sistem informasi berbasis data, WebGIS kebencanaan, otomasi konten, dan desain grafis." />
+  <meta name="theme-color" content="#050505" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
 
-  <!-- Navigasi -->
-  <nav>
-    <a href="#" class="logo">KHAIRUL<span>AZRA</span></a>
-    <ul class="nav-links">
-      <li><a href="#tentang">Tentang</a></li>
-      <li><a href="#keahlian">Keahlian</a></li>
-      <li><a href="#proyek">Proyek & Eksplorasi</a></li>
-      <li><a href="#kontak">Kontak</a></li>
-    </ul>
-  </nav>
+  <div class="page">
 
-  <div class="container">
-    <!-- Hero Section -->
-    <header class="hero">
-      <div class="hero-tag">Sistem Informasi &bull; Desain Grafis</div>
-      <h1>Halo, saya <span>Khairul Azra</span>.</h1>
-      <div class="hero-subtitle">Membangun sistem informasi, mengelola data, dan merancang visualnya.</div>
-      <p>
-        Saya mahasiswa Sistem Informasi di USTI yang mengerjakan dua hal yang saling melengkapi:
-        membangun aplikasi web berbasis data — dari WebGIS pemantauan bencana sampai otomasi konten —
-        dan merancang materi visualnya. Setiap proyek di bawah punya studi kasus yang menjelaskan
-        masalah, keputusan teknis, dan hasilnya.
+    <!-- ============ KOLOM KIRI: IDENTITAS ============ -->
+    <aside class="identity">
+      <div class="portrait">
+        <img src="assets/img/monogram.svg" alt="Monogram Khairul Azra — foto profil menyusul" width="124" height="124" />
+      </div>
+
+      <h1>Khairul Azra</h1>
+      <p class="role">Sistem Informasi &bull; Desain Grafis</p>
+
+      <p class="pitch">
+        Membangun sistem informasi berbasis data dan <strong>merancang visualnya</strong> —
+        dari WebGIS kebencanaan sampai otomasi konten.
       </p>
-      <div class="btn-group">
-        <a href="#proyek" class="btn btn-primary">Lihat Studi Kasus & Karya</a>
-        <a href="mailto:khairulazra469@gmail.com" class="btn btn-outline">Email Saya</a>
-        <span class="btn btn-outline is-pending" title="Berkas CV belum diunggah">CV &middot; <span class="konfirmasi">[konfirmasi]</span></span>
-      </div>
-      <a href="dashboard/" class="hero-dash">Buka dashboard pribadi &rarr;</a>
-    </header>
 
-    <!-- Tentang & Akademik Section -->
-    <section id="tentang">
-      <h2 class="section-title">Tentang Saya</h2>
-      <p class="section-subtitle">Latar belakang akademik dan fokus pengembangan diri.</p>
-      <div class="about-grid">
-        <div class="about-text">
+      <nav class="menu" aria-label="Navigasi utama">
+        <a href="#tentang" data-sec="tentang"><span class="num">01</span>Tentang<span class="line"></span></a>
+        <a href="#karya" data-sec="karya"><span class="num">02</span>Karya<span class="line"></span></a>
+        <a href="projects/galeri/"><span class="num">03</span>Galeri Desain<span class="line"></span></a>
+        <a href="#riwayat" data-sec="riwayat"><span class="num">04</span>Riwayat<span class="line"></span></a>
+        <a href="#kontak" data-sec="kontak"><span class="num">05</span>Kontak<span class="line"></span></a>
+      </nav>
+
+      <div class="socials">
+        <a href="https://github.com/khairulazra469-hash" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/khairul-azra-50085029a" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.instagram.com/kh.zraa_/" target="_blank" rel="noopener">Instagram</a>
+        <a href="mailto:khairulazra469@gmail.com">Email</a>
+      </div>
+
+      <span class="cv" aria-disabled="true" title="Berkas CV belum diunggah">
+        CV &middot; <span class="konfirmasi">[konfirmasi]</span>
+      </span>
+    </aside>
+
+    <!-- ============ KOLOM KANAN: KONTEN ============ -->
+    <main class="content">
+
+      <!-- Tentang -->
+      <section id="tentang" class="reveal">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2>Tentang</h2>
+          <span class="spacer"></span>
+          <span class="hint">Sistem Informasi &bull; USTI</span>
+        </div>
+
+        <div class="about">
           <p>
-            Sebagai mahasiswa Sistem Informasi, saya tertarik pada bagaimana teknologi informasi dapat menjembatani kebutuhan nyata di lapangan menjadi solusi digital yang terstruktur, efisien, dan mudah digunakan.
+            Saya mahasiswa <strong>Sistem Informasi</strong> di Universitas Sains dan Teknologi Indonesia.
+            Fokus saya adalah membuat data yang berserakan menjadi sistem yang bisa dipakai:
+            peta risiko bencana, otomasi produksi konten, dan basis data yang rapi.
           </p>
           <p>
-            Portofolio ini saya bangun secara bertahap sebagai wadah untuk mencatat setiap kompetensi baru yang saya pelajari—baik dari perkuliahan, proyek tim, maupun eksplorasi teknologi secara otodidak.
+            Di sisi lain saya mengerjakan <strong>desain grafis</strong> — poster, identitas visual,
+            dan materi kampanye. Dua kemampuan ini jarang bertemu di satu orang, dan itulah yang
+            saya bawa: sistem yang tidak hanya jalan, tapi juga enak dilihat dan dipahami.
           </p>
         </div>
-        <div class="edu-card">
-          <h4>Latar Belakang Pendidikan</h4>
-          <h3>S1 Sistem Informasi</h3>
-          <p>Universitas Sains dan Teknologi Indonesia (USTI)</p>
-        </div>
-      </div>
-    </section>
 
-    <!-- Keahlian Sistem Informasi Section -->
-    <section id="keahlian">
-      <h2 class="section-title">Bidang Keahlian & Eksplorasi</h2>
-      <p class="section-subtitle">Kombinasi kemampuan teknis dan visual yang saya kerjakan.</p>
-      <div class="skills-grid">
-        <div class="skill-box">
-          <h3>Pengembangan Web</h3>
-          <div class="skill-tags">
-            <span class="tag">HTML5</span>
-            <span class="tag">CSS3</span>
-            <span class="tag">JavaScript</span>
-            <span class="tag">Responsive UI</span>
-            <span class="tag">Git & GitHub</span>
+        <div class="facts">
+          <div class="fact"><b>Fokus</b><span>WebGIS &bull; Otomasi &bull; Desain</span></div>
+          <div class="fact"><b>Pendidikan</b><span>S1 Sistem Informasi</span></div>
+          <div class="fact"><b>Lokasi</b><span>Riau, Indonesia <span class="konfirmasi">[konfirmasi]</span></span></div>
+          <div class="fact"><b>Status</b><span>Terbuka untuk kolaborasi <span class="konfirmasi">[konfirmasi]</span></span></div>
+        </div>
+      </section>
+
+      <!-- Karya -->
+      <section id="karya" class="reveal">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2>Karya Terpilih</h2>
+          <span class="spacer"></span>
+          <span class="hint">3 proyek</span>
+        </div>
+
+        <div class="work">
+
+          <!-- 1 -->
+          <article class="card">
+            <div class="shot">
+              <span class="label">Screenshot menyusul &middot; <span class="konfirmasi">[konfirmasi]</span></span>
+              <div class="logos" aria-hidden="true">
+                <img class="logo" src="assets/img/logo/leaflet.svg" alt="" />
+                <img class="logo" src="assets/img/logo/javascript.svg" alt="" />
+                <img class="logo" src="assets/img/logo/supabase.svg" alt="" />
+                <img class="logo" src="assets/img/logo/github.svg" alt="" />
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="card-index">01 / WEBGIS</span>
+                <span class="card-role">Peran &middot; <span class="konfirmasi">[konfirmasi]</span></span>
+              </div>
+              <h3>Sistem Pemantauan Spasial Kebencanaan Se-Riau</h3>
+              <p>
+                Peta pemantauan bencana untuk 12 kabupaten/kota: titik panas satelit yang disinkronkan
+                tiap 15 menit, peringatan banjir, laporan warga dengan moderasi, dan ekspor laporan PDF.
+              </p>
+              <div class="tags">
+                <span class="tag">Leaflet</span>
+                <span class="tag">Turf.js</span>
+                <span class="tag">Supabase</span>
+                <span class="tag">GitHub Actions</span>
+              </div>
+              <div class="card-links">
+                <a href="projects/studi-kasus/peta-riau.html">Studi Kasus &rarr;</a>
+                <a class="muted" href="projects/peta-riau/index.html">Demo Live &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article class="card">
+            <div class="shot">
+              <span class="label">Screenshot menyusul &middot; <span class="konfirmasi">[konfirmasi]</span></span>
+              <div class="logos" aria-hidden="true">
+                <img class="logo" src="assets/img/logo/n8n.svg" alt="" />
+                <img class="logo" src="assets/img/logo/googleappsscript.svg" alt="" />
+                <img class="logo" src="assets/img/logo/google.svg" alt="" />
+                <img class="logo" src="assets/img/logo/javascript.svg" alt="" />
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="card-index">02 / OTOMASI &amp; AI</span>
+                <span class="card-role">Peran &middot; <span class="konfirmasi">[konfirmasi]</span></span>
+              </div>
+              <h3>Automated Social Media &amp; Campaign Generator</h3>
+              <p>
+                Satu form menghasilkan poster otomatis, tiga variasi caption, dan jadwal publikasi —
+                dengan dua mode: mesin demo di browser atau webhook n8n / Apps Script.
+              </p>
+              <div class="tags">
+                <span class="tag">Canvas</span>
+                <span class="tag">Gemini API</span>
+                <span class="tag">n8n</span>
+                <span class="tag">Google Apps Script</span>
+              </div>
+              <div class="card-links">
+                <a href="projects/studi-kasus/content-automator.html">Studi Kasus &rarr;</a>
+                <a class="muted" href="projects/content-automator/index.html">Demo Live &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article class="card">
+            <div class="shot">
+              <span class="label">Galeri karya &middot; gambar menyusul</span>
+              <div class="logos" aria-hidden="true">
+                <img class="logo" src="assets/img/logo/figma.svg" alt="" />
+                <img class="logo" src="assets/img/logo/adobephotoshop.svg" alt="" />
+                <img class="logo" src="assets/img/logo/canva.svg" alt="" />
+                <img class="logo" src="assets/img/logo/coreldraw.svg" alt="" />
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="card-index">03 / DESAIN GRAFIS</span>
+                <span class="card-role">Kurasi</span>
+              </div>
+              <h3>Galeri Desain Grafis</h3>
+              <p>
+                Kumpulan poster, logo, banner, dan materi kampanye. Halaman galeri statis yang ringan —
+                tanpa database, tanpa login, bisa dibuka cepat dari HP.
+              </p>
+              <div class="tags">
+                <span class="tag">Canva</span>
+                <span class="tag">Photoshop</span>
+                <span class="tag">CorelDRAW</span>
+                <span class="tag">Figma</span>
+                <span class="tag">Inkscape</span>
+              </div>
+              <div class="card-links">
+                <a href="projects/galeri/">Buka Galeri &rarr;</a>
+                <a class="muted" href="projects/studi-kasus/galeri.html">Studi Kasus &rarr;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Riwayat -->
+      <section id="riwayat" class="reveal">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2>Riwayat</h2>
+          <span class="spacer"></span>
+          <span class="hint">Pendidikan &amp; proyek</span>
+        </div>
+
+        <div class="history">
+          <div class="item">
+            <span class="year"><span class="konfirmasi">[konfirmasi]</span></span>
+            <div>
+              <h4>S1 Sistem Informasi — USTI</h4>
+              <p>Universitas Sains dan Teknologi Indonesia. Fokus analisis sistem, basis data, dan sistem informasi geografis.</p>
+            </div>
+          </div>
+          <div class="item">
+            <span class="year"><span class="konfirmasi">[konfirmasi]</span></span>
+            <div>
+              <h4>WebGIS Pemantauan Kebencanaan Riau</h4>
+              <p>Proyek mandiri: integrasi data satelit, laporan warga, dan pelaporan PDF.</p>
+            </div>
+          </div>
+          <div class="item">
+            <span class="year"><span class="konfirmasi">[konfirmasi]</span></span>
+            <div>
+              <h4>Otomasi Produksi Konten Kampanye</h4>
+              <p>Poster otomatis, caption AI, dan penjadwalan via n8n serta Apps Script.</p>
+            </div>
+          </div>
+          <div class="item">
+            <span class="year"><span class="konfirmasi">[konfirmasi]</span></span>
+            <div>
+              <h4>Desain Grafis — Poster &amp; Identitas Visual</h4>
+              <p>Materi kampanye, poster kegiatan, dan eksplorasi tipografi.</p>
+            </div>
           </div>
         </div>
-        <div class="skill-box">
-          <h3>Basis Data & Analisis Sistem</h3>
-          <div class="skill-tags">
-            <span class="tag">SQL / MySQL</span>
-            <span class="tag">Perancangan ERD</span>
-            <span class="tag">Pemodelan Proses Bisnis</span>
-            <span class="tag">Manajemen Data</span>
+      </section>
+
+      <!-- Kontak -->
+      <section id="kontak" class="reveal">
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <h2>Kontak</h2>
+          <span class="spacer"></span>
+          <span class="hint">Terbuka untuk peluang</span>
+        </div>
+
+        <div class="contact">
+          <p>
+            Tertarik bekerja sama, butuh sistem informasi, atau ingin materi visual untuk
+            kegiatanmu? Kirim email — saya membaca semuanya.
+          </p>
+          <a class="mail" href="mailto:khairulazra469@gmail.com">khairulazra469@gmail.com</a>
+
+          <div class="socials">
+            <a href="https://github.com/khairulazra469-hash" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/khairul-azra-50085029a" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://www.instagram.com/kh.zraa_/" target="_blank" rel="noopener">Instagram</a>
           </div>
         </div>
-        <div class="skill-box">
-          <h3>Otomasi & Integrasi API</h3>
-          <div class="skill-tags">
-            <span class="tag">Python Dasar</span>
-            <span class="tag">REST API</span>
-            <span class="tag">JSON / GeoJSON</span>
-            <span class="tag">GitHub Actions</span>
-            <span class="tag">Google Apps Script</span>
-          </div>
-        </div>
-        <div class="skill-box">
-          <h3>Sistem Informasi Geografis</h3>
-          <div class="skill-tags">
-            <span class="tag">WebGIS</span>
-            <span class="tag">Leaflet.js</span>
-            <span class="tag">QGIS</span>
-            <span class="tag">Data Spasial</span>
-          </div>
-        </div>
-        <div class="skill-box">
-          <h3>Desain Grafis</h3>
-          <div class="skill-tags">
-            <span class="tag">Canva</span>
-            <span class="tag">Adobe Photoshop</span>
-            <span class="tag">CorelDRAW</span>
-            <span class="tag">Figma</span>
-            <span class="tag">Inkscape</span>
-            <span class="tag">Affinity</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Proyek / Etalase Pembelajaran Section -->
-    <section id="proyek">
-      <h2 class="section-title">Etalase Proyek & Pembelajaran</h2>
-      <p class="section-subtitle">Kumpulan studi kasus dari berbagai topik teknologi yang telah dan sedang dikerjakan.</p>
-
-      <!-- Tombol Filter Multi-Topik Sistem Informasi -->
-      <div class="filter-bar">
-        <button class="filter-btn active" onclick="filterProyek('semua', this)">Semua</button>
-        <button class="filter-btn" onclick="filterProyek('web', this)">Web & Aplikasi</button>
-        <button class="filter-btn" onclick="filterProyek('data', this)">Data & Sistem</button>
-        <button class="filter-btn" onclick="filterProyek('otomasi', this)">Otomasi & API</button>
-        <button class="filter-btn" onclick="filterProyek('gis', this)">WebGIS</button>
-        <button class="filter-btn" onclick="filterProyek('desain', this)">Desain</button>
-      </div>
-
-      <div class="projects-grid">
-        <!-- Proyek 1: Salah satu eksplorasi (WebGIS & API) -->
-        <article class="project-card" data-kategori="gis otomasi web data">
-          <div>
-            <div class="card-header">
-              <span class="category-label">WebGIS, Otomasi Cloud &amp; Real-Time Data</span>
-              <span class="status-badge status-live">Live Demo</span>
-            </div>
-            <h3>Sistem Pemantauan Spasial Kebencanaan Se-Riau</h3>
-            <p>
-              Platform WebGIS pemantauan bencana multi-sumber se-Provinsi Riau yang mengintegrasikan titik panas satelit (NASA FIRMS), peringatan banjir (GDACS), dan curah hujan real-time (Open-Meteo). Dilengkapi pelaporan lapangan berbasis database dengan moderasi admin, analisis radius dampak spasial, filter kabupaten/arsip, serta ekspor laporan PDF.
-            </p>
-          </div>
-          <div class="card-footer">
-            <div class="skill-tags">
-              <span class="tag">Leaflet.js</span>
-              <span class="tag">Turf.js</span>
-              <span class="tag">Supabase</span>
-              <span class="tag">GitHub Actions</span>
-              <span class="tag">REST API</span>
-              <span class="tag">jsPDF</span>
-            </div>
-            <div class="card-links">
-              <a href="projects/studi-kasus/peta-riau.html">Studi Kasus &rarr;</a>
-              <a href="projects/peta-riau/index.html">Demo Live &rarr;</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Proyek 2: Dashboard pribadi & galeri desain (Supabase) -->
-        <article class="project-card" data-kategori="web data desain">
-          <div>
-            <div class="card-header">
-              <span class="category-label">Web &bull; Supabase &bull; Desain</span>
-              <span class="status-badge status-live">Live</span>
-            </div>
-            <h3>Dashboard Pribadi &amp; Galeri Desain</h3>
-            <p>
-              Galeri karya desain yang bisa dilihat siapa saja, tetapi hanya bisa diisi pemiliknya.
-              Dibangun tanpa framework di atas GitHub Pages, dengan Supabase Auth, Storage, dan Row Level Security.
-            </p>
-          </div>
-          <div class="card-footer">
-            <div class="skill-tags">
-              <span class="tag">Supabase RLS</span>
-              <span class="tag">Storage</span>
-              <span class="tag">Auth</span>
-              <span class="tag">Vanilla JS</span>
-            </div>
-            <div class="card-links">
-              <a href="projects/studi-kasus/dashboard-galeri.html">Studi Kasus &rarr;</a>
-              <a href="dashboard/galeri/">Buka Galeri &rarr;</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Proyek 3: Automated Social Media & Campaign Generator -->
-        <article class="project-card" data-kategori="otomasi web data">
-          <div>
-            <div class="card-header">
-              <span class="category-label">Otomasi Alur Kerja &amp; AI Integration</span>
-              <span class="status-badge" style="background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3);">Live Demo</span>
-            </div>
-            <h3>Automated Social Media &amp; Campaign Generator</h3>
-            <p>
-              Sistem produksi konten kampanye end-to-end yang mengintegrasikan generator poster otomatis (HTML5 Canvas &amp; Google Slides API), AI copywriting 3 variasi caption (Gemini API), serta kalender penjadwalan publikasi terpadu dengan dukungan webhook n8n dan Google Apps Script.
-            </p>
-          </div>
-          <div class="card-footer">
-            <div class="skill-tags">
-              <span class="tag">n8n Workflow</span>
-              <span class="tag">Gemini API</span>
-              <span class="tag">Google Apps Script</span>
-              <span class="tag">HTML5 Canvas</span>
-              <span class="tag">REST Webhook</span>
-            </div>
-            <div class="card-links">
-              <a href="projects/studi-kasus/content-automator.html">Studi Kasus &rarr;</a>
-              <a href="projects/content-automator/index.html">Demo Live &rarr;</a>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
+        <footer class="foot">
+          <span>&copy; <span id="tahun">2026</span> Khairul Azra</span>
+          <span>Dibangun tanpa framework &middot; GitHub Pages</span>
+        </footer>
+      </section>
+    </main>
   </div>
 
-  <!-- Kontak / Footer -->
-  <footer id="kontak">
-    <div class="social-links">
-      <a href="https://github.com/khairulazra469-hash" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/khairul-azra-50085029a" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://www.instagram.com/kh.zraa_/" target="_blank" rel="noopener">Instagram</a>
-      <a href="mailto:khairulazra469@gmail.com">Email</a>
-    </div>
-    <p>&copy; 2026 Khairul Azra. Hak Cipta Dilindungi Undang-Undang.</p>
-    <p style="font-size: 0.8rem; margin-top: 0.35rem; opacity: 0.8;">
-      Sistem Informasi &bull; Universitas Sains dan Teknologi Indonesia (USTI)
-    </p>
-  </footer>
-
-  <!-- Script Filter Kategori Proyek -->
-  <script>
-    function filterProyek(kategori, tombol) {
-      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-      tombol.classList.add('active');
-
-      const kartu = document.querySelectorAll('.project-card');
-      kartu.forEach(item => {
-        const daftarKategori = item.getAttribute('data-kategori');
-        if (kategori === 'semua' || daftarKategori.includes(kategori)) {
-          item.style.display = 'flex';
-        } else {
-          item.style.display = 'none';
-        }
-      });
-    }
-  </script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>
