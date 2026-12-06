@@ -549,6 +549,24 @@ section { scroll-margin-top: 2rem; }
   vertical-align: middle;
 }
 
+/* Penanda isian pemilik (lebih tegas dari .konfirmasi) */
+.todo {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.61rem;
+  letter-spacing: 0.04em;
+  color: #cfe2ff;
+  border: 1px dashed #4a6d99;
+  border-radius: 4px;
+  padding: 0 0.3rem;
+  white-space: nowrap;
+  vertical-align: middle;
+  background: rgba(90, 140, 210, 0.08);
+}
+
+.item .year .todo { font-size: 0.56rem; }
+
+
 /* Footer */
 .foot {
   display: flex;
