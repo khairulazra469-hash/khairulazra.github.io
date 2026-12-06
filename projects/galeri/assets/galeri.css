@@ -43,6 +43,8 @@
   color: var(--dim-2);
 }
 
+.galeri-meta b { color: var(--text); font-weight: 400; }
+
 .galeri-head { margin-bottom: 1.6rem; }
 
 .galeri-head .kicker {

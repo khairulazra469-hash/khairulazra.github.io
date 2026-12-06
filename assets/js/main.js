@@ -41,7 +41,7 @@
         if (!e.isIntersecting) return;
         tautanMenu.forEach(function (a) { a.removeAttribute("aria-current"); });
         var cocok = seksi.filter(function (s) { return s.el === e.target; })[0];
-        if (cocok) cocok.link.setAttribute("aria-current", "true");
+        if (cocok) cocok.link.setAttribute("aria-current", "location");
       });
     }, { rootMargin: "-40% 0px -50% 0px" });
 
