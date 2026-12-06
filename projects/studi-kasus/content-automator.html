@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studi Kasus: Generator Konten Kampanye Otomatis | Khairul Azra</title>
+  <meta name="description" content="Studi kasus sistem produksi konten kampanye end-to-end: poster otomatis, caption AI, dan kalender penjadwalan via n8n dan Apps Script." />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <nav>
+        <a href="peta-riau.html">Studi Kasus: WebGIS Riau</a>
+        <a href="dashboard-galeri.html">Studi Kasus: Galeri Desain</a>
+      </nav>
+    </header>
+
+    <span class="kicker">Studi Kasus • Otomasi &amp; AI</span>
+    <h1>Automated Social Media &amp; Campaign Generator</h1>
+    <p class="lead">
+      Alur produksi konten kampanye dari satu form: poster dibuat otomatis, caption ditulis
+      dalam tiga variasi, lalu jadwal publikasinya tersusun — tanpa berpindah aplikasi.
+    </p>
+
+    <dl class="meta">
+      <div><dt>Peran</dt><dd>Perancang &amp; pengembang <span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Periode</dt><dd><span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Status</dt><dd>Live (mode demo + mode API)</dd></div>
+      <div><dt>Stack</dt><dd>Canvas, Gemini API, n8n, Apps Script</dd></div>
+    </dl>
+
+    <div class="note">
+      Bagian bertanda <span class="konfirmasi">[konfirmasi]</span> menunggu data dari pemilik
+      proyek. Detail teknis di bawah diambil dari kode di repositori ini.
+    </div>
+
+    <section>
+      <h2>Masalah</h2>
+      <p>
+        Membuat materi promosi kecil berulang-ulang memakan waktu: desain poster, menulis caption,
+        dan menentukan jadwal unggah. Untuk kebutuhan rutin, pekerjaan ini sebenarnya bisa
+        diotomasi — <strong>masalahnya bukan kreativitas, tapi pengulangan</strong>.
+      </p>
+      <p>
+        Tantangan berikutnya: otomasi tidak boleh bergantung pada satu layanan berbayar agar tetap
+        bisa didemokan. Situs harus tetap berfungsi saat tidak ada API key.
+      </p>
+    </section>
+
+    <section>
+      <h2>Peran &amp; keputusan teknis</h2>
+      <ul>
+        <li>
+          <strong>Poster digambar di browser dengan Canvas.</strong> Parameter kampanye (judul,
+          subjudul, warna, kontak) langsung dirender menjadi gambar, sehingga pengguna melihat
+          hasilnya seketika tanpa menunggu server.
+        </li>
+        <li>
+          <strong>Dua mode mesin: demo dan live.</strong> Mode demo memakai mesin caption di sisi
+          klien; mode live mengirim data ke webhook n8n atau Google Apps Script. Peralihan mode
+          dilakukan dari satu dropdown, dan endpoint disimpan di pengaturan.
+        </li>
+        <li>
+          <strong>Caption dibuat tiga variasi.</strong> Tujuannya memberi pilihan nada, bukan satu
+          teks final — pengguna tetap yang memutuskan.
+        </li>
+        <li>
+          <strong>Penjadwalan terpisah dari generasi konten.</strong> Kalender publikasi menyimpan
+          rencana unggah; kegagalan jadwal tidak mematikan pembuatan konten.
+        </li>
+        <li>
+          <strong>Backend disiapkan sebagai artefak.</strong> Workflow n8n dan skrip Apps Script
+          disimpan di repositori, jadi alurnya bisa dipasang ulang tanpa menebak konfigurasi.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Alur sistem</h2>
+      <div class="alur">
+        <div><strong>Input</strong>Form parameter kampanye: produk, judul promo, warna, kontak.</div>
+        <div><strong>Poster</strong>Canvas merender poster dan menyiapkan unduhan gambar.</div>
+        <div><strong>Caption</strong>Mesin demo lokal atau Gemini lewat webhook n8n.</div>
+        <div><strong>Jadwal</strong>Kalender publikasi menyimpan tanggal dan kanal.</div>
+        <div><strong>Distribusi</strong>Webhook meneruskan konten ke alur otomasi.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tampilan</h2>
+      <p>Tangkapan layar asli akan diisi di sini <span class="konfirmasi">[konfirmasi]</span>.</p>
+      <div class="shots">
+        <div class="shot">Form parameter kampanye<span>[konfirmasi]</span></div>
+        <div class="shot">Poster hasil generator<span>[konfirmasi]</span></div>
+        <div class="shot">Tiga variasi caption<span>[konfirmasi]</span></div>
+        <div class="shot">Kalender penjadwalan<span>[konfirmasi]</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hasil &amp; metrik</h2>
+      <ul>
+        <li>Waktu membuat satu set materi (poster + caption): <span class="konfirmasi">[konfirmasi]</span></li>
+        <li>Jumlah kampanye yang pernah dibuat lewat sistem ini: <span class="konfirmasi">[konfirmasi]</span></li>
+        <li>Variasi caption per kampanye: 3 (dari implementasi <code>caption-engine.js</code>).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Yang saya pelajari</h2>
+      <p>
+        Otomasi yang berguna harus punya jalan mundur: kalau API mati atau kunci belum diisi,
+        pengguna tetap bisa bekerja. Itu sebabnya mode demo bukan sekadar hiasan, tapi bagian dari
+        desain sistem.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../content-automator/index.html">Buka demo live &rarr;</a>
+        <a class="btn" href="../../index.html#proyek">&larr; Semua proyek</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Khairul Azra</span>
+      <nav>
+        <a href="../../index.html">Portofolio</a>
+        <a href="peta-riau.html">WebGIS Riau</a>
+        <a href="dashboard-galeri.html">Galeri Desain</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

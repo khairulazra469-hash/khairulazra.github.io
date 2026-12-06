@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studi Kasus: Pemantauan Spasial Kebencanaan Se-Riau | Khairul Azra</title>
+  <meta name="description" content="Studi kasus platform WebGIS pemantauan bencana se-Provinsi Riau: hotspot satelit, peringatan banjir, laporan warga, dan ekspor laporan." />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <nav>
+        <a href="content-automator.html">Studi Kasus: Content Automator</a>
+        <a href="dashboard-galeri.html">Studi Kasus: Galeri Desain</a>
+      </nav>
+    </header>
+
+    <span class="kicker">Studi Kasus • WebGIS</span>
+    <h1>Sistem Pemantauan Spasial Kebencanaan Se-Riau</h1>
+    <p class="lead">
+      Platform pemantauan bencana multi-sumber untuk 12 kabupaten/kota di Provinsi Riau:
+      titik panas satelit, peringatan banjir, curah hujan, sampai laporan warga yang
+      dimoderasi — semuanya dalam satu peta.
+    </p>
+
+    <dl class="meta">
+      <div><dt>Peran</dt><dd>Perancang &amp; pengembang <span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Periode</dt><dd><span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Status</dt><dd>Live (demo publik)</dd></div>
+      <div><dt>Stack</dt><dd>Leaflet, Turf.js, Supabase</dd></div>
+    </dl>
+
+    <div class="note">
+      Bagian bertanda <span class="konfirmasi">[konfirmasi]</span> menunggu data dari pemilik
+      proyek (peran, tanggal, dan angka hasil). Isi teknis lainnya diambil langsung dari kode
+      di repositori ini.
+    </div>
+
+    <section>
+      <h2>Masalah</h2>
+      <p>
+        Informasi kebencanaan di Riau tersebar di banyak sumber: titik panas satelit dari NASA,
+        peringatan banjir regional, prakiraan cuaca, dan laporan warga di lapangan. Tidak ada satu
+        tempat yang menggabungkan semuanya dengan konteks wilayah, sehingga sulit menjawab
+        pertanyaan sederhana: <strong>di kabupaten mana risiko paling tinggi hari ini?</strong>
+      </p>
+      <p>
+        Tantangan teknisnya bukan hanya menampilkan peta, tetapi menyatukan sumber data yang
+        format, jadwal pembaruan, dan tingkat kepercayaannya berbeda — lalu menyajikannya cukup
+        cepat untuk dibuka di HP.
+      </p>
+    </section>
+
+    <section>
+      <h2>Peran &amp; keputusan teknis</h2>
+      <ul>
+        <li>
+          <strong>Data satelit disinkronkan lewat GitHub Actions.</strong> Workflow berjalan tiap
+          15 menit, menarik titik panas NASA FIRMS dengan kunci yang disimpan sebagai secret, lalu
+          menulis ulang GeoJSON di repositori. Dengan begitu situs tetap statis (tanpa server) tapi
+          datanya terus segar.
+        </li>
+        <li>
+          <strong>Data warga dipisahkan dari data otomatis.</strong> Laporan banjir dari pengguna
+          masuk ke Supabase, bukan ke file repositori, karena butuh moderasi dan penulisan
+          real-time. Laporan warga berstatus <code>pending</code> sampai disetujui admin, baru
+          tampil sebagai <code>approved</code>.
+        </li>
+        <li>
+          <strong>Penulisan laporan lewat RPC, bukan insert langsung.</strong> Laporan dikirim ke
+          fungsi <code>kirim_laporan_banjir_aman</code> sehingga validasi dan pembatasan bisa
+          dilakukan di sisi database.
+        </li>
+        <li>
+          <strong>Radius dampak dihitung di klien dengan Turf.js.</strong> Setiap kejadian punya
+          <code>radius_km</code> yang digambar sebagai lingkaran, supaya dampak terlihat relatif
+          terhadap batas kabupaten — bukan sekadar pin.
+        </li>
+        <li>
+          <strong>Navigasi per wilayah.</strong> Peta punya pusat, zoom, dan batas untuk tiap
+          kabupaten/kota, sehingga memilih wilayah langsung memfokuskan tampilan.
+        </li>
+        <li>
+          <strong>Ekspor PDF di sisi klien.</strong> Laporan ringkas dibuat dengan jsPDF, lengkap
+          dengan keterangan sumber data, agar bisa dibagikan tanpa server.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Alur sistem</h2>
+      <div class="alur">
+        <div><strong>Sumber data</strong>NASA FIRMS, GDACS, Open-Meteo, dan form laporan warga.</div>
+        <div><strong>Penyimpanan</strong>GeoJSON di repo untuk data otomatis; tabel Supabase untuk laporan warga.</div>
+        <div><strong>Moderasi</strong>Admin meninjau laporan pending, menyetujui atau menolak.</div>
+        <div><strong>Visualisasi</strong>Leaflet + Turf.js: pin, radius dampak, filter wilayah dan tanggal.</div>
+        <div><strong>Keluaran</strong>Peta live di HP/desktop dan laporan PDF.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tampilan</h2>
+      <p>Tangkapan layar asli akan diisi di sini <span class="konfirmasi">[konfirmasi]</span>.</p>
+      <div class="shots">
+        <div class="shot">Peta utama &amp; statistik<span>[konfirmasi]</span></div>
+        <div class="shot">Modal laporan warga<span>[konfirmasi]</span></div>
+        <div class="shot">Panel moderasi admin<span>[konfirmasi]</span></div>
+        <div class="shot">Hasil ekspor PDF<span>[konfirmasi]</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hasil &amp; metrik</h2>
+      <ul>
+        <li>Cakupan wilayah: 12 kabupaten/kota Provinsi Riau (dari data batas wilayah di repo).</li>
+        <li>Jadwal sinkronisasi hotspot: tiap 15 menit lewat GitHub Actions.</li>
+        <li>Jumlah laporan warga yang pernah masuk dan diverifikasi: <span class="konfirmasi">[konfirmasi]</span></li>
+        <li>Waktu muat awal peta di jaringan seluler: <span class="konfirmasi">[konfirmasi]</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Yang saya pelajari</h2>
+      <p>
+        Data yang “hidup” menuntut keputusan arsitektur, bukan hanya kode tampilan: memilih mana
+        yang disimpan sebagai file, mana yang masuk database, dan mana yang dihitung di klien
+        menentukan seberapa sederhana sistem ini dirawat.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../peta-riau/index.html">Buka demo live &rarr;</a>
+        <a class="btn" href="../../index.html#proyek">&larr; Semua proyek</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Khairul Azra</span>
+      <nav>
+        <a href="../../index.html">Portofolio</a>
+        <a href="content-automator.html">Content Automator</a>
+        <a href="dashboard-galeri.html">Galeri Desain</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

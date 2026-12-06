@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studi Kasus: Dashboard Pribadi &amp; Galeri Desain | Khairul Azra</title>
+  <meta name="description" content="Studi kasus galeri desain dengan upload tertutup: static hosting, Supabase Auth, Storage, dan Row Level Security tanpa framework." />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <nav>
+        <a href="peta-riau.html">Studi Kasus: WebGIS Riau</a>
+        <a href="content-automator.html">Studi Kasus: Content Automator</a>
+      </nav>
+    </header>
+
+    <span class="kicker">Studi Kasus • Web &amp; Desain</span>
+    <h1>Dashboard Pribadi &amp; Galeri Desain</h1>
+    <p class="lead">
+      Galeri karya desain yang bisa dilihat siapa saja, tapi hanya bisa diisi oleh pemiliknya.
+      Tanpa framework, tanpa server sendiri — dan tanpa kunci rahasia di dalam kode.
+    </p>
+
+    <dl class="meta">
+      <div><dt>Peran</dt><dd>Perancang &amp; pengembang <span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Periode</dt><dd><span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Status</dt><dd>Live, upload menunggu migrasi <span class="konfirmasi">[konfirmasi]</span></dd></div>
+      <div><dt>Stack</dt><dd>HTML/CSS/JS, Supabase Auth + Storage + Postgres</dd></div>
+    </dl>
+
+    <div class="note">
+      Bagian bertanda <span class="konfirmasi">[konfirmasi]</span> menunggu data dari pemilik
+      proyek atau proses yang belum dijalankan (migrasi database).
+    </div>
+
+    <section>
+      <h2>Masalah</h2>
+      <p>
+        Portofolio desain butuh gambar, tapi halaman portofolio hanya hosting statis — tidak ada
+        tempat menyimpan file unggahan. Pilihan cepatnya adalah menaruh kunci rahasia di JavaScript
+        atau memakai formulir pihak ketiga; keduanya membuat siapa pun bisa mengunggah, atau
+        kunci bisa dicuri dari browser.
+      </p>
+      <p>
+        Kebutuhannya jelas: <strong>pengunjung hanya boleh membaca, pemilik boleh menulis</strong>
+        — dan aturan itu harus ditegakkan di server, bukan sekadar dengan menyembunyikan tombol.
+      </p>
+    </section>
+
+    <section>
+      <h2>Peran &amp; keputusan teknis</h2>
+      <ul>
+        <li>
+          <strong>Hak tulis dijaga Row Level Security.</strong> Tabel <code>desain</code> memberi
+          <code>SELECT</code> untuk publik, sedangkan <code>INSERT</code>, <code>UPDATE</code>, dan
+          <code>DELETE</code> hanya untuk akun dengan email pemilik. Policy yang sama dipasang pada
+          objek di bucket <code>desain</code>.
+        </li>
+        <li>
+          <strong>Hanya kunci publik yang ada di browser.</strong> Situs memakai kunci
+          <em>publishable</em>; tidak ada service key di klien. Keamanan sepenuhnya bergantung pada
+          policy database, bukan pada kode JavaScript.
+        </li>
+        <li>
+          <strong>Login admin memakai Supabase Auth.</strong> Token disimpan di
+          <code>sessionStorage</code> dan diperpanjang otomatis sebelum kedaluwarsa; tombol unggah
+          hanya dirender setelah login.
+        </li>
+        <li>
+          <strong>Tanpa SDK, tanpa build step.</strong> Semua panggilan REST, Auth, dan Storage
+          memakai <code>fetch</code>. Tidak ada dependensi yang perlu di-install atau di-bundle —
+          cocok untuk hosting statis.
+        </li>
+        <li>
+          <strong>Gambar diperkecil sebelum diunggah.</strong> Resize di sisi klien ke maksimal
+          1600px dan batas 5 MB per berkas, supaya kuota penyimpanan tidak cepat habis dan unggahan
+          tetap wajar di jaringan seluler.
+        </li>
+        <li>
+          <strong>Migrasi idempotent dan berpenjaga.</strong> Satu file SQL membuat tabel, bucket,
+          dan policy; sebelum berjalan, file itu memeriksa apakah email pemilik benar-benar ada di
+          <code>auth.users</code> — kalau tidak, migrasi dibatalkan agar kegagalan RLS tidak muncul
+          belakangan sebagai error upload yang membingungkan.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Alur sistem</h2>
+      <div class="alur">
+        <div><strong>Login</strong>Email + password ke Supabase Auth, token di sessionStorage.</div>
+        <div><strong>Unggah</strong>Resize di klien, kirim ke bucket <code>desain</code> dengan token pemilik.</div>
+        <div><strong>Metadata</strong>Judul, deskripsi, kategori, dan tools disimpan di tabel.</div>
+        <div><strong>Publikasi</strong>Pengunjung membaca daftar dan gambar dari URL publik.</div>
+        <div><strong>Kurasi</strong>Pemilik bisa mengedit atau menghapus karya kapan saja.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tampilan</h2>
+      <p>Tangkapan layar asli akan diisi di sini <span class="konfirmasi">[konfirmasi]</span>.</p>
+      <div class="shots">
+        <div class="shot">Dashboard ringkas<span>[konfirmasi]</span></div>
+        <div class="shot">Galeri mode pengunjung<span>[konfirmasi]</span></div>
+        <div class="shot">Form upload desain<span>[konfirmasi]</span></div>
+        <div class="shot">Status admin setelah login<span>[konfirmasi]</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hasil &amp; metrik</h2>
+      <ul>
+        <li>Halaman statis: 2 (dashboard dan galeri), 0 dependensi pihak ketiga.</li>
+        <li>Policy RLS: 7 (3 pada tabel, 4 pada storage).</li>
+        <li>Batas berkas: 5 MB, format JPG/PNG/WebP, resize maksimal 1600px.</li>
+        <li>Jumlah karya desain yang terunggah: <span class="konfirmasi">[konfirmasi]</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Yang saya pelajari</h2>
+      <p>
+        Menyembunyikan tombol bukan keamanan. Yang membuat sistem ini benar adalah aturan di
+        database: kalau seseorang memanggil API langsung tanpa akun pemilik, permintaannya tetap
+        ditolak. Menulis policy lebih dulu, lalu menyesuaikan UI, membuat urutan kerjanya lebih
+        aman.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../../dashboard/galeri/">Buka galeri &rarr;</a>
+        <a class="btn" href="../../dashboard/">Buka dashboard &rarr;</a>
+        <a class="btn" href="../../index.html#proyek">&larr; Semua proyek</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Khairul Azra</span>
+      <nav>
+        <a href="../../index.html">Portofolio</a>
+        <a href="peta-riau.html">WebGIS Riau</a>
+        <a href="content-automator.html">Content Automator</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

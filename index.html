@@ -189,6 +189,30 @@
       border-color: var(--accent);
     }
 
+    .is-pending {
+      border-style: dashed;
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    .is-pending:hover {
+      border-color: var(--border);
+      color: var(--text-secondary);
+      transform: none;
+    }
+
+    .konfirmasi {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--badge-progress);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 5px;
+      padding: 0 0.32rem;
+      white-space: nowrap;
+    }
+
     /* Section Umum */
     section {
       padding: 3.5rem 0;
@@ -512,15 +536,19 @@
   <div class="container">
     <!-- Hero Section -->
     <header class="hero">
-      <div class="hero-tag">Mahasiswa Sistem Informasi • USTI</div>
+      <div class="hero-tag">Sistem Informasi &bull; Desain Grafis</div>
       <h1>Halo, saya <span>Khairul Azra</span>.</h1>
-      <div class="hero-subtitle">Merancang Sistem, Mengelola Data, dan Mengeksplorasi Teknologi.</div>
+      <div class="hero-subtitle">Membangun sistem informasi, mengelola data, dan merancang visualnya.</div>
       <p>
-        Selamat datang di portofolio digital saya. Website ini merupakan ruang dokumentasi perjalanan akademik dan eksperimen mandiri saya di bidang Sistem Informasi—mulai dari pengembangan aplikasi web, perancangan basis data, integrasi API, hingga sistem informasi geografis.
+        Saya mahasiswa Sistem Informasi di USTI yang mengerjakan dua hal yang saling melengkapi:
+        membangun aplikasi web berbasis data — dari WebGIS pemantauan bencana sampai otomasi konten —
+        dan merancang materi visualnya. Setiap proyek di bawah punya studi kasus yang menjelaskan
+        masalah, keputusan teknis, dan hasilnya.
       </p>
       <div class="btn-group">
-        <a href="#proyek" class="btn btn-primary">Jelajahi Karya & Proyek</a>
-        <a href="#tentang" class="btn btn-outline">Profil Singkat</a>
+        <a href="#proyek" class="btn btn-primary">Lihat Studi Kasus & Karya</a>
+        <a href="mailto:khairulazra469@gmail.com" class="btn btn-outline">Email Saya</a>
+        <span class="btn btn-outline is-pending" title="Berkas CV belum diunggah">CV &middot; <span class="konfirmasi">[konfirmasi]</span></span>
       </div>
       <a href="dashboard/" class="hero-dash">Buka dashboard pribadi &rarr;</a>
     </header>
@@ -549,7 +577,7 @@
     <!-- Keahlian Sistem Informasi Section -->
     <section id="keahlian">
       <h2 class="section-title">Bidang Keahlian & Eksplorasi</h2>
-      <p class="section-subtitle">Spektrum teknologi dan konsep Sistem Informasi yang sedang saya pelajari.</p>
+      <p class="section-subtitle">Kombinasi kemampuan teknis dan visual yang saya kerjakan.</p>
       <div class="skills-grid">
         <div class="skill-box">
           <h3>Pengembangan Web</h3>
@@ -589,6 +617,17 @@
             <span class="tag">Data Spasial</span>
           </div>
         </div>
+        <div class="skill-box">
+          <h3>Desain Grafis</h3>
+          <div class="skill-tags">
+            <span class="tag">Canva</span>
+            <span class="tag">Adobe Photoshop</span>
+            <span class="tag">CorelDRAW</span>
+            <span class="tag">Figma</span>
+            <span class="tag">Inkscape</span>
+            <span class="tag">Affinity</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -604,6 +643,7 @@
         <button class="filter-btn" onclick="filterProyek('data', this)">Data & Sistem</button>
         <button class="filter-btn" onclick="filterProyek('otomasi', this)">Otomasi & API</button>
         <button class="filter-btn" onclick="filterProyek('gis', this)">WebGIS</button>
+        <button class="filter-btn" onclick="filterProyek('desain', this)">Desain</button>
       </div>
 
       <div class="projects-grid">
@@ -629,31 +669,35 @@
               <span class="tag">jsPDF</span>
             </div>
             <div class="card-links">
-              <a href="projects/peta-riau/index.html">Buka Demo Sistem Live &rarr;</a>
+              <a href="projects/studi-kasus/peta-riau.html">Studi Kasus &rarr;</a>
+              <a href="projects/peta-riau/index.html">Demo Live &rarr;</a>
             </div>
           </div>
         </article>
 
-        <!-- Proyek 2: Ruang untuk proyek Sistem Informasi / Web / Database -->
-        <article class="project-card" data-kategori="web data">
+        <!-- Proyek 2: Dashboard pribadi & galeri desain (Supabase) -->
+        <article class="project-card" data-kategori="web data desain">
           <div>
             <div class="card-header">
-              <span class="category-label">Web & Basis Data</span>
-              <span class="status-badge status-planned">Slot Eksplorasi #2</span>
+              <span class="category-label">Web &bull; Supabase &bull; Desain</span>
+              <span class="status-badge status-live">Live</span>
             </div>
-            <h3>Sistem Informasi Manajemen & Dashboard Data</h3>
+            <h3>Dashboard Pribadi &amp; Galeri Desain</h3>
             <p>
-              Ruang untuk mendokumentasikan proyek pengembangan sistem informasi berbasis web, perancangan basis data relasional, atau dashboard analitik dari studi kasus perkuliahan dan mandiri.
+              Galeri karya desain yang bisa dilihat siapa saja, tetapi hanya bisa diisi pemiliknya.
+              Dibangun tanpa framework di atas GitHub Pages, dengan Supabase Auth, Storage, dan Row Level Security.
             </p>
           </div>
           <div class="card-footer">
             <div class="skill-tags">
-              <span class="tag">Web App</span>
-              <span class="tag">Database</span>
-              <span class="tag">UI/UX</span>
+              <span class="tag">Supabase RLS</span>
+              <span class="tag">Storage</span>
+              <span class="tag">Auth</span>
+              <span class="tag">Vanilla JS</span>
             </div>
             <div class="card-links">
-              <a href="#proyek" class="disabled">Segera Ditambahkan</a>
+              <a href="projects/studi-kasus/dashboard-galeri.html">Studi Kasus &rarr;</a>
+              <a href="dashboard/galeri/">Buka Galeri &rarr;</a>
             </div>
           </div>
         </article>
@@ -679,7 +723,8 @@
               <span class="tag">REST Webhook</span>
             </div>
             <div class="card-links">
-              <a href="projects/content-automator/index.html">Buka Demo Sistem Live &rarr;</a>
+              <a href="projects/studi-kasus/content-automator.html">Studi Kasus &rarr;</a>
+              <a href="projects/content-automator/index.html">Demo Live &rarr;</a>
             </div>
           </div>
         </article>
@@ -690,10 +735,10 @@
   <!-- Kontak / Footer -->
   <footer id="kontak">
     <div class="social-links">
-      <a href="https://github.com/khairulazra469-hash" target="_blank">GitHub</a>
+      <a href="https://github.com/khairulazra469-hash" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/khairul-azra-50085029a" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/kh.zraa_/" target="_blank" rel="noopener">Instagram</a>
       <a href="mailto:khairulazra469@gmail.com">Email</a>
-      <a href="#" target="_blank">LinkedIn</a>
-      <a href="#" target="_blank">Instagram</a>
     </div>
     <p>&copy; 2026 Khairul Azra. Hak Cipta Dilindungi Undang-Undang.</p>
     <p style="font-size: 0.8rem; margin-top: 0.35rem; opacity: 0.8;">
