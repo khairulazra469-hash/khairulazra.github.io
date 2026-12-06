@@ -172,6 +172,23 @@
       color: var(--accent);
     }
 
+    .hero-dash {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .hero-dash:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
     /* Section Umum */
     section {
       padding: 3.5rem 0;
@@ -505,6 +522,7 @@
         <a href="#proyek" class="btn btn-primary">Jelajahi Karya & Proyek</a>
         <a href="#tentang" class="btn btn-outline">Profil Singkat</a>
       </div>
+      <a href="dashboard/" class="hero-dash">Buka dashboard pribadi &rarr;</a>
     </header>
 
     <!-- Tentang & Akademik Section -->
