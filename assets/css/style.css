@@ -389,6 +389,74 @@ section { scroll-margin-top: 2rem; }
 .card--compact .shot { z-index: 0; }
 .card--compact::after { z-index: 1; }
 
+/* Kartu Galeri: cover image + deretan badge software sebagai hero */
+.card--galeri .shot > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card--galeri .shot-tools {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.7rem;
+}
+
+.card--galeri .shot-tools::before {
+  content: "";
+  position: absolute;
+  width: 62%;
+  height: 46%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent 78%);
+  pointer-events: none;
+}
+
+.card--galeri .shot-tools .badge {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 56%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  flex: 0 0 auto;
+}
+
+.card--galeri .shot-tools .badge img {
+  width: 29px;
+  height: 29px;
+  filter: invert(1) brightness(1.7);
+  opacity: 0.92;
+  display: block;
+}
+
+.card--galeri .shot-tools .badge:nth-child(1) { transform: translateY(15px); }
+.card--galeri .shot-tools .badge:nth-child(2) { transform: translateY(5px); }
+.card--galeri .shot-tools .badge:nth-child(3) { transform: translateY(0); }
+.card--galeri .shot-tools .badge:nth-child(4) { transform: translateY(5px); }
+.card--galeri .shot-tools .badge:nth-child(5) { transform: translateY(15px); }
+
+@media (max-width: 560px) {
+  .card--galeri .shot-tools { gap: 0.85rem; }
+  .card--galeri .shot-tools .badge { width: 42px; height: 42px; }
+  .card--galeri .shot-tools .badge img { width: 20px; height: 20px; }
+  .card--galeri .shot-tools .badge:nth-child(1) { transform: translateY(10px); }
+  .card--galeri .shot-tools .badge:nth-child(2) { transform: translateY(3px); }
+  .card--galeri .shot-tools .badge:nth-child(4) { transform: translateY(3px); }
+  .card--galeri .shot-tools .badge:nth-child(5) { transform: translateY(10px); }
+}
+
 .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.75rem; }
 
 .tag {
