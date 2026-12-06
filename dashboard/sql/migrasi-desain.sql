@@ -11,6 +11,19 @@
 
 begin;
 
+-- 0) Pengaman: pastikan email pemilik benar-benar ada di auth.users.
+--    Kalau tidak cocok, migrasi dibatalkan supaya upload tidak ditolak RLS
+--    tanpa penjelasan. Blok ini hanya membaca auth.users.
+do $cek$
+declare
+  v_email text := 'khairulazra469@gmail.com';
+begin
+  if not exists (select 1 from auth.users where lower(email) = lower(v_email)) then
+    raise exception 'Migrasi dibatalkan: email % tidak ada di auth.users. Sesuaikan email di file ini.', v_email;
+  end if;
+end
+$cek$;
+
 -- 1) Tabel metadata desain -----------------------------------
 create table if not exists public.desain (
   id          uuid primary key default gen_random_uuid(),
@@ -47,20 +60,20 @@ create policy "desain_tambah_pemilik"
   on public.desain
   for insert
   to authenticated
-  with check ((auth.jwt() ->> 'email') = 'khairulazra469@gmail.com');
+  with check (lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com'));
 
 create policy "desain_ubah_pemilik"
   on public.desain
   for update
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'khairulazra469@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'khairulazra469@gmail.com');
+  using (lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com'))
+  with check (lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com'));
 
 create policy "desain_hapus_pemilik"
   on public.desain
   for delete
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'khairulazra469@gmail.com');
+  using (lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com'));
 
 -- 3) Bucket storage 'desain' ---------------------------------
 -- public = true agar gambar bisa tampil di galeri publik.
@@ -90,7 +103,7 @@ create policy "desain_objek_unggah_pemilik"
   to authenticated
   with check (
     bucket_id = 'desain'
-    and (auth.jwt() ->> 'email') = 'khairulazra469@gmail.com'
+    and lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com')
   );
 
 create policy "desain_objek_ubah_pemilik"
@@ -99,11 +112,11 @@ create policy "desain_objek_ubah_pemilik"
   to authenticated
   using (
     bucket_id = 'desain'
-    and (auth.jwt() ->> 'email') = 'khairulazra469@gmail.com'
+    and lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com')
   )
   with check (
     bucket_id = 'desain'
-    and (auth.jwt() ->> 'email') = 'khairulazra469@gmail.com'
+    and lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com')
   );
 
 create policy "desain_objek_hapus_pemilik"
@@ -112,7 +125,7 @@ create policy "desain_objek_hapus_pemilik"
   to authenticated
   using (
     bucket_id = 'desain'
-    and (auth.jwt() ->> 'email') = 'khairulazra469@gmail.com'
+    and lower(auth.jwt() ->> 'email') = lower('khairulazra469@gmail.com')
   );
 
 commit;
