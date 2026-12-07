@@ -328,13 +328,6 @@
     document.querySelectorAll(".ai-source-image-field").forEach((el) => {
       el.style.display = showImage ? "" : "none";
     });
-    // Baris "Sumber Gambar Poster" lama selalu disembunyikan: mode yang mengatur.
-    const posterModeEl = document.getElementById("aiPosterMode");
-    if (posterModeEl && posterModeEl.closest) {
-      const wrap = posterModeEl.closest(".form-group");
-      if (wrap) wrap.style.display = "none";
-    }
-
     const details = document.getElementById("aiSettingsDetails");
     if (details) {
       details.style.display = showText ? "" : "none";
@@ -372,6 +365,8 @@
 
     const webllmCard = document.getElementById("webllmCard");
     if (webllmCard) webllmCard.hidden = mode !== "webllm";
+    const imageActions = document.getElementById("aiImageActions");
+    if (imageActions) imageActions.style.display = showImage ? "" : "none";
     const hint = document.getElementById("aiModeHint");
     if (hint) hint.textContent = MODE_HINTS[mode] || MODE_HINTS.demo;
 
@@ -393,21 +388,115 @@
     });
   }
 
-  function updateAiDirtyStatus() {
-    const el = document.getElementById("aiDirtyStatus");
-    if (!el || !window.ContentAIProvider) return false;
-    let dirty = false;
-    try {
-      dirty = aiCredentialSignature(collectAiSettingsFromForm(false)) !== aiCredentialSignature(aiSettings);
-    } catch (_) {
-      dirty = false;
-    }
-    el.textContent = dirty
-      ? "● Ada perubahan yang belum disimpan. Klik Simpan AI Provider — Generate memakai konfigurasi yang sudah tersimpan."
-      : "Konfigurasi tersimpan di perangkat ini.";
-    el.classList.toggle("is-dirty", dirty);
-    return dirty;
+  function aiTextSignature(normalized) {
+    const p = normalized.providers || {};
+    const pick = (prov) => ({
+      apiKey: prov.apiKey || "",
+      textModel: prov.textModel || "",
+      presetId: prov.presetId || undefined,
+      baseUrl: prov.baseUrl || undefined
+    });
+    return JSON.stringify({ a: normalized.activeProviderId, gemini: pick(p.gemini || {}), openai: pick(p.openai || {}) });
   }
+
+  function aiImageSignature(normalized) {
+    const p = normalized.providers || {};
+    return JSON.stringify({
+      i: normalized.imageProviderId,
+      al: normalized.allowImageGeneration,
+      geminiImageModel: (p.gemini || {}).imageModel || "",
+      openaiImageModel: (p.openai || {}).imageModel || "",
+      ip: normalized.imageProviders || {}
+    });
+  }
+
+  function setDirtyLabel(id, dirty, dirtyText) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = dirty ? dirtyText : "Konfigurasi tersimpan di perangkat ini.";
+    el.classList.toggle("is-dirty", dirty);
+  }
+
+  function updateAiDirtyStatus() {
+    if (!window.ContentAIProvider) return false;
+    const hasLabel =
+      document.getElementById("aiDirtyTextStatus") || document.getElementById("aiDirtyImageStatus");
+    if (!hasLabel) return false;
+    let textDirty = false;
+    let imageDirty = false;
+    try {
+      const draft = window.ContentAIProvider.normalizeSettings(collectAiSettingsFromForm(false));
+      const saved = window.ContentAIProvider.normalizeSettings(aiSettings);
+      textDirty = aiTextSignature(draft) !== aiTextSignature(saved);
+      imageDirty = aiImageSignature(draft) !== aiImageSignature(saved);
+    } catch (_) {
+      textDirty = false;
+      imageDirty = false;
+    }
+    setDirtyLabel(
+      "aiDirtyTextStatus",
+      textDirty,
+      "● Perubahan AI Text belum disimpan. Klik Simpan AI Text."
+    );
+    setDirtyLabel(
+      "aiDirtyImageStatus",
+      imageDirty,
+      "● Perubahan AI Image belum disimpan. Klik Simpan AI Image."
+    );
+    return textDirty || imageDirty;
+  }
+
+  // Simpan hanya domain AI Text (provider teks aktif + kredensial/model teks).
+  window.simpanAiText = function () {
+    if (!window.ContentAIProvider) return;
+    const draft = collectAiSettingsFromForm(false);
+    const saved = JSON.parse(JSON.stringify(aiSettings || window.ContentAIProvider.loadSettings()));
+    saved.activeProviderId = draft.activeProviderId;
+    saved.providers = saved.providers || {};
+    ["gemini", "openai"].forEach((id) => {
+      const from = (draft.providers || {})[id] || {};
+      const to = Object.assign({}, saved.providers[id] || {}, {
+        apiKey: from.apiKey || "",
+        textModel: from.textModel || ""
+      });
+      if (id === "openai") {
+        to.presetId = from.presetId || "custom";
+        to.baseUrl = from.baseUrl || "";
+      }
+      saved.providers[id] = to;
+    });
+    aiSettings = window.ContentAIProvider.saveSettings(saved);
+    if (aiSettings.posterMode === "local") {
+      aiBackgroundSource = null;
+      aiBrief = null;
+      aiPosterMeta = null;
+    }
+    refreshModeStatus();
+    updateAiDirtyStatus();
+    perbaruiPratinjauPrompt();
+    showToast("Konfigurasi AI Text tersimpan hanya di perangkat ini.");
+  };
+
+  // Simpan hanya domain AI Image (provider gambar, kredensial/model gambar, izin).
+  window.simpanAiImage = function () {
+    if (!window.ContentAIProvider) return;
+    const draft = collectAiSettingsFromForm(false);
+    const saved = JSON.parse(JSON.stringify(aiSettings || window.ContentAIProvider.loadSettings()));
+    saved.imageProviderId = draft.imageProviderId;
+    saved.allowImageGeneration = draft.allowImageGeneration;
+    saved.imageProviders = JSON.parse(JSON.stringify(draft.imageProviders || {}));
+    saved.providers = saved.providers || {};
+    saved.providers.gemini = Object.assign({}, saved.providers.gemini || {}, {
+      imageModel: ((draft.providers || {}).gemini || {}).imageModel || ""
+    });
+    saved.providers.openai = Object.assign({}, saved.providers.openai || {}, {
+      imageModel: ((draft.providers || {}).openai || {}).imageModel || ""
+    });
+    aiSettings = window.ContentAIProvider.saveSettings(saved);
+    refreshModeStatus();
+    updateAiDirtyStatus();
+    showToast("Konfigurasi AI Image tersimpan hanya di perangkat ini.");
+  };
 
   window.ubahModePenggunaan = function (mode) {
     if (!window.ContentAIProvider) return;
@@ -424,7 +513,6 @@
     const sel = document.getElementById("aiModeSelect");
     if (sel) sel.value = mode;
     setelNilaiInput("aiSourceMode", aiSettings.sourceMode);
-    setelNilaiInput("aiPosterMode", aiSettings.posterMode);
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
     if (aiSettings.posterMode === "local") {
@@ -633,7 +721,6 @@
     setelNilaiInput("inpOpenAiApiKey", openai.apiKey || "");
     aturDropdownModel("openai", "text", openai.textModel || "");
     aturDropdownModel("openai", "image", openai.imageModel || "");
-    setelNilaiInput("aiPosterMode", aiSettings.posterMode || "visual");
     setelNilaiInput("aiImageProviderSelect", aiSettings.imageProviderId || "inherit");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
@@ -802,6 +889,58 @@
     showToast("API key provider aktif dihapus dari perangkat ini.");
   };
 
+  window.hapusKunciGambarAI = function () {
+    if (!window.ContentAIProvider) return;
+    const draft = collectAiSettingsFromForm(false);
+    const next = JSON.parse(JSON.stringify(draft));
+    const ip = next.imageProviders || (next.imageProviders = {});
+    if (next.imageProviderId === "inherit") {
+      // Gambar mengikuti provider teks: kunci teks tetap dipertahankan,
+      // hanya model gambarnya yang dikosongkan.
+      const active = next.providers[next.activeProviderId] || {};
+      active.imageModel = "";
+      next.providers[next.activeProviderId] = active;
+    } else if (next.imageProviderId === "gemini") {
+      (ip.gemini = ip.gemini || {}).apiKey = "";
+    } else if (next.imageProviderId === "openai") {
+      (ip.openai = ip.openai || {}).apiKey = "";
+    } else if (next.imageProviderId === "cloudflare") {
+      (ip.cloudflare = ip.cloudflare || {}).apiToken = "";
+    } else if (next.imageProviderId === "huggingface") {
+      (ip.huggingface = ip.huggingface || {}).apiToken = "";
+    } else if (next.imageProviderId === "nvidia") {
+      (ip.nvidia = ip.nvidia || {}).apiKey = "";
+    }
+    aiSettings = window.ContentAIProvider.saveSettings(next);
+    applyAiSettingsToForm();
+    showToast("Kredensial AI Image provider ini dihapus dari perangkat ini.");
+  };
+
+  // Tes kesiapan AI Image tanpa memanggil generate (tidak memakai kuota):
+  // memeriksa kelengkapan kredensial, model, dan izin gambar dari isian form.
+  window.tesKesiapanAiImage = function () {
+    if (!window.ContentAIProvider) return;
+    const draft = collectAiSettingsFromForm(false);
+    const desc = window.ContentAIProvider.describeSettings(draft);
+    const imgCfg = window.ContentAIProvider.getImageConfig(draft);
+    if (desc.readyImage) {
+      showToast(
+        `AI Image siap: ${desc.imageProviderLabel} (${desc.imageModel}). Tes ini tidak memanggil generate gambar.` +
+          (aiCredentialSignature(draft) !== aiCredentialSignature(aiSettings)
+            ? " Klik Simpan AI Image untuk menyimpannya."
+            : "")
+      );
+      return;
+    }
+    const missing = [];
+    if (!draft.allowImageGeneration) missing.push("centang izin generate gambar");
+    if (!desc.hasImageApiKey) missing.push("kredensial gambar belum diisi");
+    if (!desc.imageModel) missing.push("model gambar kosong");
+    if (imgCfg.id === "openai" && !imgCfg.baseUrl) missing.push("base URL gambar kosong");
+    if (imgCfg.id === "cloudflare" && !imgCfg.accountId) missing.push("Account ID Cloudflare kosong");
+    showToast(`AI Image belum siap: ${missing.length ? missing.join(", ") : "konfigurasi belum lengkap"}.`);
+  };
+
   window.tesKoneksiAI = async function () {
     const btn = document.getElementById("btnTestAi");
     if (!window.ContentAIProvider) return;
@@ -819,7 +958,7 @@
       const needsSave = aiCredentialSignature(draft) !== aiCredentialSignature(aiSettings);
       const result = await window.ContentAIProvider.testConnection(draft);
       refreshModeStatus();
-      showToast(result.message + (needsSave ? " Pengujian memakai isian saat ini — klik Simpan AI Provider untuk menyimpannya." : ""));
+      showToast(result.message + (needsSave ? " Pengujian memakai isian saat ini — klik Simpan AI Text untuk menyimpannya." : ""));
     } catch (err) {
       showToast(err.userMessage || err.message || "Tes koneksi gagal.");
     } finally {

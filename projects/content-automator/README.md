@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.18
+# Content Automator — Trial Publik v2.19
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -16,7 +16,8 @@ mencakup **Fase A–D dari roadmap v3.0** di [`V3.md`](V3.md):
 Tanpa API key, sistem memakai engine lokal atau WebLLM. Dengan provider BYOK
 yang siap, panggilan AI dilakukan langsung dari browser pengguna menggunakan
 kunci pengguna sendiri. API key hanya disimpan di perangkat pengguna dan baru
-dipakai setelah tombol **Simpan AI Provider** ditekan.
+dipakai setelah tombol **Simpan AI Text** / **Simpan AI Image** ditekan
+(masing-masing hanya menyimpan domainnya).
 
 ## Status fitur
 
@@ -24,7 +25,8 @@ dipakai setelah tombol **Simpan AI Provider** ditekan.
 |---|---|
 | Navigasi sidebar multi-halaman (Studio, Brand Kit, Mode, Jadwal, Akun, Tentang & Privasi) | Aktif |
 | Dropdown Mode: DEMO / WebLLM / AI Text / AI Text + Image / FULL AI | Aktif, langsung berlaku |
-| Simpan AI Provider (simpan kredensial/model secara eksplisit) | Aktif |
+| Simpan AI Text / Simpan AI Image (simpan kredensial/model per domain) | Aktif |
+| Tes Koneksi Text (jaringan) dan Tes Kesiapan Image (tanpa kuota) | Aktif |
 | Poster template lokal dan live preview | Aktif |
 | 6 varian poster dengan pemilihan layout otomatis + rotasi anti-berulang | Aktif |
 | Rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16 (1080×1920) | Aktif |
@@ -75,8 +77,8 @@ form kampanye; keduanya dikelola dari halaman masing-masing.
    (AI lokal bawaan; pilih model 1,5B/3B lalu Muat Model sekali), **AI Text
    Generate** (hanya form teks), **AI Text + Image Generate** atau **FULL AI**
    (form teks dan gambar). Dropdown langsung berlaku; kredensial/model baru
-   dipakai setelah **Simpan AI Provider** ditekan (ada penanda perubahan
-   yang belum disimpan). Untuk BYOK: pilih Gemini atau OpenAI-compatible,
+   dipakai setelah **Simpan AI Text** / **Simpan AI Image** ditekan (ada
+   penanda perubahan yang belum disimpan per grup). Untuk BYOK: pilih Gemini atau OpenAI-compatible,
    isi API key dan model teks, lalu gunakan **Tes Koneksi**.
 8. **AI Gambar dalam mode Text + Image / FULL AI:** pilih provider gambar
    secara independen — mengikuti provider teks, Gemini/OpenAI-compatible
@@ -106,7 +108,10 @@ tidak mengubah warna poster.
 Pengaturan AI berada pada halaman **Mode**. Satu dropdown memilih mode
 (DEMO, WebLLM, AI Text Generate, AI Text + Image Generate, FULL AI) dan
 langsung berlaku; form konfigurasi hanya tampil pada mode yang memerlukannya.
-Kredensial dan model disimpan secara eksplisit lewat **Simpan AI Provider**.
+Kredensial dan model disimpan secara eksplisit lewat **Simpan AI Text** /
+**Simpan AI Image**; masing-masing grup juga punya tes (koneksi jaringan
+untuk teks, kesiapan konfigurasi tanpa kuota untuk gambar) dan hapus kunci
+sendiri.
 
 - **Gemini** adalah provider default. Isi API key Gemini, model teks, dan
   model gambar opsional.
@@ -148,7 +153,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.18).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.19).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -192,10 +197,10 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.18 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
+v2.19 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
 atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.18
+## Batasan Trial Publik v2.19
 
 - Poster tersedia dalam rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16
   (1080×1920). Rasio 9:16 menyusun desain 4:5 di atas latar blur yang sama
@@ -264,6 +269,12 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.19 — Tombol AI dipisah per domain:** grup tombol Simpan/Tes/Hapus
+  menjadi dua — **AI Text** (Simpan AI Text, Tes Koneksi Text, Hapus Kunci
+  Text) dan **AI Image** (Simpan AI Image, Tes Kesiapan Image tanpa kuota,
+  Hapus Kunci Image) — masing-masing dengan penanda perubahan belum
+  tersimpan sendiri. Dropdown “Sumber Gambar Poster” dihapus karena
+  pilihan poster lokal/visual/penuh sudah ditentukan dropdown Mode.
 - **v2.18 — Fase D: menu Mode + WebLLM + otomatisasi poster:** halaman
   AI Provider menjadi **Mode** dengan satu dropdown (DEMO, WebLLM,
   AI Text Generate, AI Text + Image Generate, FULL AI) yang langsung

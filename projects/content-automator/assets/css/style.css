@@ -1971,6 +1971,14 @@ button:disabled {
   transition: width 0.25s ease;
 }
 
+.ai-actions-group {
+  margin-top: 14px;
+}
+
+.ai-actions-group .settings-subhead {
+  margin-bottom: 6px;
+}
+
 .ai-dirty-status.is-dirty {
   color: var(--accent-strong, #fbbf24);
   font-weight: 600;
