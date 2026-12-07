@@ -1,95 +1,119 @@
-# Content Automator — Trial Publik v2.2
+# Content Automator — Trial Publik v2.3
 
-Generator konten media sosial **static web app** (HTML/CSS/JS murni, tanpa build,
-tanpa login, tanpa server): isi brief kampanye → sistem membuat beberapa varian
-poster Instagram feed → pilih desain → 3 variasi caption → simpan ke kalender
-lokal. Sistem ini adalah bagian dari portofolio Khairul Azra di
-`khairulazra.github.io`.
+Content Automator adalah halaman ujicoba publik untuk membuat poster media
+sosial, caption, dan antrean konten langsung dari browser. Versi ini merupakan
+**Fase A dari roadmap v3.0** di [`V3.md`](V3.md): permukaan publik dibersihkan
+dari fitur setengah jadi sebelum pengembangan AI dan akun database dimulai.
 
-## Cara mencoba (tanpa setup)
+Pada versi ini, poster dan caption dibuat oleh engine lokal di browser. Jadwal
+trial disimpan di `localStorage` perangkat pengguna. Belum ada akun cloud,
+AI provider, WebLLM, maupun auto-posting yang aktif di halaman ini.
 
-1. Buka `index.html` (atau salinan halamannya di GitHub Pages).
-2. Ubah **Nama Produk** dan **Harga** — poster langsung berubah (*live preview*).
-   Tambahkan **Nama Brand/Kota** dan **foto produk** bila ada (foto diproses
-   lokal di perangkat Anda, tidak pernah diunggah).
-3. Sistem menampilkan 6 varian desain; klik varian yang disukai.
-4. Pilih platform, nada bahasa, dan palet warna awal.
-5. Atur **Tanggal Tayang** dan **PIC**, lalu klik **Generate Poster, Caption & Jadwalkan**.
-6. **Unduh PNG** untuk poster, atau klik **Salin** pada caption yang dipilih.
-7. Konten tersimpan di kalender browser — tandai *Sudah Tayang* saat benar-benar
-   diposting manual, ekspor JSON sebagai cadangan, atau **Reset Demo** untuk
-   kembali ke data contoh.
+## Status fitur
 
-Tombol ☀/☾ di header mengganti tema terang/gelap halaman. Pilihan Anda tersimpan
-di browser; pengunjung baru mengikuti setelan sistemnya (`prefers-color-scheme`).
-Tema halaman **tidak** mengubah warna poster yang dihasilkan.
+| Fitur | Status |
+|---|---|
+| Poster template lokal dan live preview | Aktif |
+| 6 varian poster dengan rotasi layout | Aktif |
+| Foto produk lokal yang opsional | Aktif |
+| 3 variasi caption template lokal | Aktif |
+| Kalender dan antrean lokal di browser | Aktif |
+| Unduh PNG dan ekspor jadwal JSON | Aktif |
+| AI provider milik pengguna (BYOK) | Roadmap Fase B — belum aktif |
+| Akun database Supabase | Roadmap Fase C — belum aktif |
+| WebLLM sebagai caption + direktur desain | Roadmap Fase D — belum aktif |
+| Auto-posting ke media sosial | Belum tersedia |
 
-> Seluruh data (jadwal, varian terakhir, pilihan tema) tersimpan hanya di
-> browser pengunjung (`localStorage`). Tidak ada data yang dikirim ke server.
+## Cara mencoba
+
+1. Buka `index.html` atau salinan halamannya di GitHub Pages.
+2. Ubah **Nama Produk**, **Harga**, **Brand**, **Kota**, dan audiens. Poster
+   berubah melalui live preview.
+3. Tambahkan foto produk bila diperlukan. Pada versi ini foto hanya diproses
+   di perangkat dan tidak diunggah.
+4. Pilih satu dari enam varian desain yang ditampilkan.
+5. Pilih platform, nada bahasa, dan palet warna awal.
+6. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
+   Jadwalkan**.
+7. Unduh poster sebagai PNG atau salin caption yang dipilih.
+8. Tandai konten *Sudah Tayang* setelah benar-benar diposting manual. Jadwal
+   juga dapat diekspor sebagai JSON atau dikembalikan ke data demo dengan
+   **Reset Demo**.
+
+Tombol tema di header mengganti tema terang/gelap halaman. Pilihan tema
+tersimpan di browser; pengunjung baru mengikuti setelan sistem. Tema halaman
+tidak mengubah warna poster.
+
+## Privasi dan penyimpanan data versi ini
+
+- Tidak ada login atau database cloud pada Trial Publik v2.3.
+- Jadwal demo, tema, status onboarding, dan riwayat layout terakhir disimpan
+  di `localStorage` browser perangkat ini.
+- Foto produk diproses lokal dan tidak disimpan setelah halaman ditutup.
+- Tidak ada auto-posting. Pengguna mengunduh hasil lalu mempostingnya secara
+  manual.
+- Roadmap v3.0 merencanakan API key hanya disimpan di perangkat pengguna dan
+  data proyek hanya disimpan permanen bagi pengguna akun database.
 
 ## Struktur file
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Halaman utama (form, galeri varian, kalender, toggle tema) |
-| `assets/js/config.js` | Palet bawaan, jadwal contoh, kunci `localStorage`, tautan masukan |
-| `assets/js/poster-engine.js` | Engine poster multi-layout: palet bergradasi, glow & grain, 12 resep layout, rotasi varian, dukungan foto/duotone |
-| `assets/js/caption-engine.js` | 3 template caption lokal per platform & nada, hashtag generik per brand/kota |
-| `assets/js/scheduler.js` | Kalender + antrean + status tayang (localStorage) |
-| `assets/js/app.js` | Orkestrasi: live preview, galeri varian, foto produk, unduhan, ekspor JSON, tema |
-| `assets/css/style.css` | Tampilan mengikuti tema portofolio (dark/light), responsif HP |
-| `backend/apps-script.js` | Backend Live opsional (pemilik): Gemini + Google Slides→PNG + Sheets |
-| `backend/n8n-workflow.json` | Template workflow n8n (perlu penyesuaian — lihat catatan di bawah) |
+| `index.html` | Halaman utama, status trial, form, galeri varian, kalender, dan informasi privasi |
+| `assets/js/config.js` | Versi aplikasi, palet bawaan, jadwal contoh, kunci `localStorage`, dan tautan masukan |
+| `assets/js/poster-engine.js` | Engine poster lokal: 12 layout, palet bergradasi, glow/grain, rotasi varian, dan dukungan foto |
+| `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, dan kota |
+| `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, dan status tayang |
+| `assets/js/app.js` | Orkestrasi live preview, galeri varian, foto lokal, unduhan, ekspor JSON, tema, dan kalender |
+| `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.3 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.3 |
 
-## Mode Live (khusus pemilik, belum bagian dari trial publik)
+## Backend eksperimen (arsip)
 
-Mode Live menghubungkan form ke **Google Apps Script** (Gemini AI caption,
-Google Slides poster PNG, Google Sheets kalender) melalui menu
-**Pengaturan Lanjutan → Endpoint API**. Pengguna trial publik tidak
-membutuhkannya; Mode Demo di browser sudah berfungsi penuh.
+Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
+tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
+tidak boleh dianggap sebagai fitur trial yang siap pakai. Jalur webhook
+publik telah dihapus dari UI dan JavaScript Trial v2.3 agar pengunjung tidak
+mengisi endpoint atau menerima klaim integrasi yang belum menjadi bagian
+produk publik.
 
-Langkah menyiapkan `backend/apps-script.js`:
+Pengembangan integrasi publik berikutnya mengikuti roadmap v3.0: AI provider
+milik pengguna secara BYOK, kemudian akun database, bukan webhook pemilik
+yang terekspos ke pengunjung.
 
-1. Buat Google Sheet bernama `Kalender_Konten` dengan header kolom:
-   `Timestamp | Tanggal Tayang | Platform | Produk | Harga | PIC | Caption | Link Poster | ID Jadwal`
-2. Buat template Google Slides berisi placeholder:
-   `{{judul}}`, `{{harga}}`, `{{tanggal}}`, `{{audiens}}`
-3. Isi `CONFIG` di `apps-script.js` (API key Gemini, ID template Slides, ID
-   folder Drive output, ID Spreadsheet). **Jangan commit API key asli** —
-   lebih aman simpan di *Script Properties* pada proyek Apps Script.
-4. Deploy sebagai **Web app** (*Execute as: Me*, *Who has access: Anyone*),
-   lalu tempel URL `/exec` ke halaman ini lewat menu Pengaturan Lanjutan.
+## Batasan Trial Publik v2.3
 
-Jika webhook gagal/tidak merespons (timeout 45 detik), halaman tetap menyimpan
-poster, caption cadangan, dan jadwal **secara lokal** serta menampilkan banner
-penjelasan — tidak ada hasil kerja yang hilang diam-diam.
+- Poster difokuskan pada format Instagram feed 1080×1350.
+- Caption masih template lokal; hasil belum dibuat khusus oleh model AI.
+- Jadwal hanya tersimpan per browser dan perangkat.
+- Tidak ada sinkronisasi akun, cloud storage, atau auto-posting.
+- Pengguna harus memeriksa kembali nama produk, harga, periode, dan CTA
+  sebelum mempublikasikan konten.
 
-Catatan: `backend/n8n-workflow.json` adalah kerangka alternatif. Sebelum
-dipakai produksi, workflow tersebut masih perlu node *Merge* sebelum Sheets
-dan node *Respond to Webhook* agar format responsnya sama dengan Apps Script
-(`captions`, `posterBase64`, `posterDriveUrl`, `pngFileId`, `slideFileId`),
-serta kredensial/ID Google yang diganti dengan milik sendiri.
+## Roadmap
 
-## Batasan versi trial ini
+Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
-- Fokus **Instagram feed 1080×1350** (Story/Reels dan video direncanakan berikutnya).
-- Penjadwalan = kalender lokal + pengingat di dalam halaman (belum auto-posting
-  ke Instagram/Facebook/TikTok).
-- Data jadwal tersimpan per-browser (`localStorage`); gunakan **Ekspor JSON**
-  sebagai cadangan. Akun pengguna, sinkronisasi, dan Brand Kit tersimpan di
-  server adalah pengembangan lanjutan.
-- Foto produk diproses lokal (maks. 8 MB, diturunkan kualitasnya di perangkat)
-  dan tidak disimpan setelah halaman ditutup.
+1. Fase A — Kredibilitas dan pembersihan permukaan publik.
+2. Fase B — AI caption dan poster BYOK.
+3. Fase C — Akun database Supabase.
+4. Fase D — Otomatisasi poster dan WebLLM.
+5. Fase E — QA, keamanan, dokumentasi, dan rilis v3.0.
 
 ## Riwayat versi
 
+- **v2.3 — Fondasi v3.0 Fase A:** UI Mode Live/Webhook dan modal endpoint
+  dihapus dari permukaan publik, klaim Drive/Slides/Sheets yang tidak aktif
+  dibersihkan, status Demo Lokal dan roadmap ditampilkan jujur, lalu bagian
+  Tentang/Privasi ditambahkan.
 - **v2.2 — Poles Profesional:** metadata jadwal dihapus dari artwork poster,
-  CTA memakai panah →, pemilih foto custom, label form gaya editorial,
-  teks permukaan yang jujur (tanpa klaim Drive AI yang belum aktif).
+  CTA memakai panah →, pemilih foto custom, label form gaya editorial, dan
+  teks permukaan yang lebih jujur.
 - **v2.1 — Template Modern:** palet bergradasi tiga warna, efek glow/grain,
   kartu kaca ber-shadow, stiker starburst, layout Duotone & Neo-Brutalism.
-- **v2.0 — Trial Publik:** tema portofolio dark/light, 6 varian poster
+- **v2.0 — Trial Publik:** tema portofolio dark/light, enam varian poster
   multi-layout dengan rotasi, foto produk lokal, caption generik per
-  brand/kota, ekspor JSON, tombol masukan.
+  brand/kota, ekspor JSON, dan tombol masukan.
 - **v1.1 — Beta Demo:** live preview, tanggal dinamis, kalender bernavigasi,
-  fallback webhook aman, onboarding + reset demo, perbaikan URL Apps Script.
+  onboarding, reset demo, dan perbaikan URL backend eksperimen.

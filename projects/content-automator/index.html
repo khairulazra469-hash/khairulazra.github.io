@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.2): buat poster Instagram modern, 3 variasi caption, dan jadwal konten langsung dari browser — tanpa setup, tanpa login."
+    content="Content Automator (Trial Publik v2.3): ujicoba publik untuk membuat poster lokal, caption template, dan kalender konten di browser. AI BYOK, WebLLM, dan akun cloud tersedia pada roadmap v3.0."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -45,11 +45,11 @@
       <div class="brand-mark" aria-hidden="true">&#9889;</div>
       <div>
         <h1>Automated Social Media &amp; Campaign Generator</h1>
-        <span class="subtitle">Poster Otomatis, Caption Siap Pakai &amp; Penjadwalan Konten</span>
+        <span class="subtitle">Trial publik di browser: poster lokal, caption template &amp; kalender lokal</span>
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.2</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.3</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -60,21 +60,6 @@
       >
         &#9788;
       </button>
-      <!-- Mode Live disembunyikan di balik Pengaturan Lanjutan agar pengunjung
-           publik langsung diarahkan ke Mode Demo yang siap pakai. -->
-      <details class="advanced-settings">
-        <summary class="btn-config" title="Pengaturan khusus pemilik sistem">&#9881; Pengaturan Lanjutan</summary>
-        <div class="advanced-body">
-          <div class="mode-switch" title="Pilih sumber pemrosesan data">
-            <span class="mode-dot" id="modeDot"></span>
-            <select id="engineMode" onchange="ubahModeEngine(this.value)">
-              <option value="demo">Mode Demo Publik (Client Engine)</option>
-              <option value="webhook">Mode Live API — Pemilik (perlu setup endpoint)</option>
-            </select>
-          </div>
-          <button type="button" class="btn-config" onclick="bukaModalWebhook()">&#9881; Endpoint API</button>
-        </div>
-      </details>
     </div>
   </header>
 
@@ -87,9 +72,18 @@
       <button type="button" class="btn-mini" onclick="tutupOnboarding()">Mengerti &times;</button>
     </div>
 
-    <div class="error-banner" id="webhookErrorBanner" role="alert" style="display:none">
-      <span id="webhookErrorMsg"></span>
-      <button type="button" class="btn-mini" onclick="tutupBannerError()">&times;</button>
+    <div class="trial-status" aria-label="Status pengembangan">
+      <div class="trial-status-text">
+        <strong>Mode aktif: Demo Lokal</strong>
+        <span>Poster dan caption dibuat di browser ini. Jadwal trial tersimpan lokal per perangkat; belum ada akun cloud atau auto-posting pada versi ini.</span>
+      </div>
+      <div class="status-pills" aria-label="Status fitur roadmap">
+        <span class="status-pill is-active">Demo Lokal • Aktif</span>
+        <span class="status-pill">AI BYOK • Fase B</span>
+        <span class="status-pill">Akun Cloud • Fase C</span>
+        <span class="status-pill">WebLLM • Fase D</span>
+        <a class="status-pill status-link" href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0 →</a>
+      </div>
     </div>
 
     <!-- KOLOM 1: INPUT DATA KAMPANYE -->
@@ -211,14 +205,13 @@
           </div>
           <div class="canvas-wrapper">
             <canvas id="posterCanvas" width="540" height="675"></canvas>
-            <img id="slidesPosterPreview" alt="Poster Google Slides" style="display:none;width:100%;height:auto;" />
           </div>
           <div class="variant-head">
             <span>Pilih varian desain</span>
             <span class="variant-name" id="variantCount">6 varian Instagram feed</span>
           </div>
           <div class="variant-grid" id="posterVariantGrid"></div>
-          <div class="drive-link-bar" id="driveLinkBar">
+          <div class="poster-status-bar" id="posterStatusBar" aria-live="polite">
             <span>Siap diunduh sebagai PNG.</span>
           </div>
         </div>
@@ -230,7 +223,7 @@
             <span class="selected-pill" id="selectedCaptionPill">Opsi A Terpilih</span>
           </div>
           <div class="caption-list" id="captionList">
-            <!-- Diisi otomatis oleh caption-engine.js / Gemini API -->
+            <!-- Diisi otomatis oleh caption-engine.js -->
           </div>
         </div>
       </div>
@@ -279,39 +272,46 @@
         </div>
       </div>
     </section>
+
+    <!-- INFORMASI TRIAL -->
+    <section class="panel info-panel" id="tentangTrial">
+      <div class="panel-head">
+        <span class="step-badge">i</span>
+        <h2>Tentang Trial Ini</h2>
+      </div>
+      <div class="info-grid">
+        <article class="info-card">
+          <h3>Apa yang sedang Anda coba?</h3>
+          <p>Halaman ini adalah ruang ujicoba publik. Poster dibuat dari template lokal, caption masih memakai template, lalu pengguna mengunduh PNG dan mempostingnya secara manual.</p>
+          <p>Belum ada auto-posting ke Instagram, Facebook, atau TikTok pada versi ini.</p>
+        </article>
+        <article class="info-card">
+          <h3>Privasi &amp; data</h3>
+          <p>Versi ini tidak memiliki akun cloud. Jadwal demo, tema, dan riwayat layout terakhir disimpan di <code>localStorage</code> browser perangkat ini.</p>
+          <p>Foto produk diproses di perangkat dan tidak diunggah pada versi ini. Tautan masukan hanya membuka aplikasi email bila Anda memilihnya.</p>
+        </article>
+        <article class="info-card">
+          <h3>Roadmap pengembangan</h3>
+          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi. Tahap berikutnya adalah AI BYOK, akun database Supabase, lalu otomatisasi poster dan WebLLM.</p>
+          <p><a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Baca roadmap v3.0 →</a></p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="feedback-footer">
     <div class="feedback-inner">
       <span>Sudah mencoba? Masukan Anda membantu mengembangkan sistem ini untuk pengguna berikutnya.</span>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.0" target="_blank" rel="noopener noreferrer">
+      <nav class="footer-links" aria-label="Informasi sistem">
+        <a href="#tentangTrial">Tentang &amp; Privasi</a>
+        <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
+        <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
+      </nav>
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.3" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>
   </footer>
-
-  <!-- Modal Pengaturan Endpoint Webhook -->
-  <div class="modal-backdrop" id="modalWebhook">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Konfigurasi Integrasi Webhook (n8n / Apps Script)</h3>
-        <button type="button" class="close-btn" onclick="tutupModalWebhook()">&times;</button>
-      </div>
-      <p class="modal-desc">
-        Khusus pemilik sistem: tempelkan URL Webhook dari <strong>Google Apps Script Web App</strong> (lihat
-        <code>backend/apps-script.js</code>) untuk menghubungkan form ini ke Google Slides, Gemini API, dan Google Sheets.
-        Pengunjung publik tidak perlu mengisi ini — Mode Demo sudah berfungsi penuh tanpa endpoint.
-      </p>
-      <div class="form-group">
-        <label for="inpWebhookUrl">URL Webhook POST</label>
-        <input type="url" id="inpWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-mini" onclick="tutupModalWebhook()">Batal</button>
-        <button type="button" class="btn-generate" style="width:auto;padding:0.45rem 1rem;" onclick="simpanWebhookUrl()">Simpan Endpoint</button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast-container" id="toastContainer"></div>
 

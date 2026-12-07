@@ -17,24 +17,9 @@
     return "SCH-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
   }
 
-  function tampilkanBannerError(pesan) {
-    const banner = document.getElementById("webhookErrorBanner");
-    const msgEl = document.getElementById("webhookErrorMsg");
-    if (!banner) return;
-    if (msgEl) msgEl.textContent = pesan;
-    banner.style.display = "flex";
-  }
-
-  function sembunyikanBannerError() {
-    const banner = document.getElementById("webhookErrorBanner");
-    if (banner) banner.style.display = "none";
-  }
-  window.tutupBannerError = sembunyikanBannerError;
-
   let currentCaptions = [];
   let selectedCaptionIndex = 0;
   let activeScheduleId = null;
-  let livePosterBase64 = "";
   let currentVariants = [];
   let selectedVariantId = null;
   let posterPhotoSource = null;
@@ -50,32 +35,6 @@
     setTimeout(() => el.remove(), 4200);
   }
   window.showAppToast = showToast;
-
-  function tampilkanPosterCanvas() {
-    livePosterBase64 = "";
-    const canvas = document.getElementById("posterCanvas");
-    const img = document.getElementById("slidesPosterPreview");
-    if (canvas) canvas.style.display = "block";
-    if (img) {
-      img.style.display = "none";
-      img.src = "";
-    }
-  }
-
-  function tampilkanPosterGoogleSlides(base64DataUrl) {
-    if (!base64DataUrl) {
-      tampilkanPosterCanvas();
-      return;
-    }
-    livePosterBase64 = base64DataUrl;
-    const canvas = document.getElementById("posterCanvas");
-    const img = document.getElementById("slidesPosterPreview");
-    if (canvas) canvas.style.display = "none";
-    if (img) {
-      img.src = base64DataUrl;
-      img.style.display = "block";
-    }
-  }
 
   function bacaInputForm() {
     const brandEl = document.getElementById("inpBrand");
@@ -115,7 +74,6 @@
   }
 
   function renderMainPoster(data, spec) {
-    tampilkanPosterCanvas();
     const useSpec = spec || (getSelectedVariant() && getSelectedVariant().spec) || window.PosterEngine.defaultSpec(data);
     window.PosterEngine.renderVariant(data, useSpec);
   }
@@ -272,20 +230,15 @@
     formData.id = newId;
     formData.action = "generate";
 
-    const mode = document.getElementById("engineMode").value;
-    const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
-    const driveBar = document.getElementById("driveLinkBar");
-
-    sembunyikanBannerError();
+    const statusBar = document.getElementById("posterStatusBar");
 
     if (btn) {
       btn.disabled = true;
-      btn.textContent =
-        mode === "webhook" ? "Memproses Google Slides & Gemini AI..." : "Membuat poster, caption & jadwal...";
+      btn.textContent = "Membuat poster lokal, caption & jadwal...";
     }
 
     try {
-      // Poster Canvas lokal selalu digambar lebih dulu, apa pun mode-nya.
+      // Versi publik v2.3 berjalan lokal di browser.
       // Setiap klik Generate menghasilkan set varian baru (dengan rotasi layout).
       renderVarianPoster(formData);
       const selectedVariant = getSelectedVariant();
@@ -294,65 +247,7 @@
         formData.variantPalette = selectedVariant.paletteName;
       }
 
-      let captionsResult = null;
-      let driveUrl = "";
-      let pngFileId = "";
-      let slideFileId = "";
-      let isFromGemini = false;
-      let webhookError = "";
-
-      if (mode === "webhook" && webhookUrl.startsWith("http")) {
-        // Mode Live bersifat opsional: kegagalannya tidak boleh menggagalkan
-        // seluruh proses. Caption, poster, dan jadwal tetap disimpan lokal.
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
-        try {
-          const payloadData = Object.assign({}, formData);
-          delete payloadData.photoSource;
-          const res = await fetch(webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payloadData),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const json = await res.json();
-
-          if (json.status === "error") {
-            throw new Error(json.message || "Error dari server Apps Script");
-          }
-
-          if (json.posterBase64) {
-            tampilkanPosterGoogleSlides(json.posterBase64);
-          }
-
-          if (Array.isArray(json.captions) && json.captions.length > 0) {
-            captionsResult = json.captions;
-            isFromGemini = true;
-          } else if (json.geminiError) {
-            showToast(`Peringatan Gemini API: ${json.geminiError}`);
-          }
-
-          driveUrl = json.posterDriveUrl || "";
-          pngFileId = json.pngFileId || "";
-          slideFileId = json.slideFileId || "";
-        } catch (err) {
-          clearTimeout(timeoutId);
-          webhookError =
-            err.name === "AbortError"
-              ? "timeout setelah 45 detik (Apps Script dingin / endpoint tidak merespons)"
-              : err.message;
-          console.error(err);
-          tampilkanBannerError(
-            `Mode Live gagal (${webhookError}). Poster, caption cadangan, dan jadwal tetap disimpan lokal di browser ini. Periksa kembali URL endpoint di Pengaturan Lanjutan.`
-          );
-        }
-      }
-
-      if (!captionsResult) {
-        captionsResult = window.CaptionEngine.generateLocalCaptions(formData);
-      }
+      const captionsResult = window.CaptionEngine.generateLocalCaptions(formData);
 
       selectedCaptionIndex = 0;
       renderKartuCaption(captionsResult);
@@ -360,7 +255,7 @@
       const chosen = captionsResult[0];
       activeScheduleId = newId;
 
-      // Jadwal SELALU disimpan lokal — juga saat webhook gagal.
+      // Jadwal trial disimpan lokal di browser perangkat ini.
       window.ContentScheduler.addOrUpdateSchedule({
         id: newId,
         tanggal: formData.tanggalTayang,
@@ -372,40 +267,15 @@
         varianPalet: formData.variantPalette || "",
         pic: formData.pic,
         caption: `${chosen.teks}\n\n${chosen.hashtags}`,
-        posterDriveUrl: driveUrl,
-        pngFileId: pngFileId,
-        slideFileId: slideFileId,
         status: "scheduled"
       });
       window.ContentScheduler.renderAllScheduler(formData.tanggalTayang);
 
-      if (driveBar) {
-        driveBar.textContent = "";
-        if (driveUrl && /^https?:\/\//i.test(driveUrl)) {
-          driveBar.appendChild(document.createTextNode("Google Slides & Drive: "));
-          const link = document.createElement("a");
-          link.href = driveUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Buka File Poster PNG Asli →";
-          driveBar.appendChild(link);
-        } else {
-          const em = document.createElement("em");
-          em.textContent = `Poster lokal siap diunduh & tercatat di antrean ${formData.tanggalTayang}`;
-          driveBar.appendChild(document.createTextNode("Status Arsip: "));
-          driveBar.appendChild(em);
-        }
+      if (statusBar) {
+        statusBar.textContent = `Poster lokal siap diunduh • Jadwal tersimpan di kalender browser untuk ${formData.tanggalTayang}.`;
       }
 
-      if (webhookError) {
-        showToast("Webhook gagal — poster, caption & jadwal tetap disimpan lokal.");
-      } else if (mode === "webhook" && isFromGemini) {
-        showToast("Sukses Live! Poster Google Slides, Caption Gemini AI & Google Sheets terupdate.");
-      } else if (mode === "webhook") {
-        showToast("Poster Google Slides & Sheets sukses! (Caption memakai cadangan lokal).");
-      } else {
-        showToast("Berhasil! Poster, 3 variasi caption & jadwal kalender telah dibuat.");
-      }
+      showToast("Berhasil! Poster lokal, 3 variasi caption & jadwal kalender browser telah dibuat.");
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -420,13 +290,6 @@
       .replace(/[^a-z0-9]+/g, "-");
     const link = document.createElement("a");
     link.download = `poster-${produk}.png`;
-
-    if (livePosterBase64) {
-      link.href = livePosterBase64;
-      link.click();
-      showToast("File poster asli Google Slides (PNG) berhasil diunduh.");
-      return;
-    }
 
     const canvas = document.getElementById("posterCanvas");
     if (!canvas) return;
@@ -480,40 +343,6 @@
     selectedCaptionIndex = 0;
     activeScheduleId = null;
     showToast("Data demo berhasil di-reset. Kalender kembali ke jadwal contoh.");
-  };
-
-  window.ubahModeEngine = function (val) {
-    localStorage.setItem(cfg.STORAGE_MODE_KEY, val);
-    const dot = document.getElementById("modeDot");
-    if (dot) dot.classList.toggle("live", val === "webhook");
-    if (val === "webhook" && !(localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "").startsWith("http")) {
-      window.bukaModalWebhook();
-    } else {
-      showToast(val === "webhook" ? "Mode Live Webhook aktif." : "Mode Demo Publik aktif.");
-    }
-  };
-
-  window.bukaModalWebhook = function () {
-    const modal = document.getElementById("modalWebhook");
-    const inp = document.getElementById("inpWebhookUrl");
-    if (inp) inp.value = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
-    if (modal) modal.classList.add("active");
-  };
-
-  window.tutupModalWebhook = function () {
-    const modal = document.getElementById("modalWebhook");
-    if (modal) modal.classList.remove("active");
-  };
-
-  window.simpanWebhookUrl = function () {
-    const url = (document.getElementById("inpWebhookUrl").value || "").trim();
-    if (url && !/^https:\/\//i.test(url)) {
-      showToast("URL tidak valid — endpoint harus diawali https://");
-      return;
-    }
-    localStorage.setItem(cfg.STORAGE_WEBHOOK_KEY, url);
-    window.tutupModalWebhook();
-    showToast(url ? "Endpoint Webhook berhasil disimpan." : "Endpoint Webhook dikosongkan.");
   };
 
   // --- Tema gelap/terang ---------------------------------------------------
@@ -638,12 +467,6 @@
       if (bar) bar.style.display = "none";
     }
   } catch (_) {}
-
-  const savedMode = localStorage.getItem(cfg.STORAGE_MODE_KEY) || "demo";
-  const modeSel = document.getElementById("engineMode");
-  if (modeSel) modeSel.value = savedMode;
-  const dot = document.getElementById("modeDot");
-  if (dot) dot.classList.toggle("live", savedMode === "webhook");
 
   if (cfg.APP_VERSION) {
     const pill = document.getElementById("versionPill");

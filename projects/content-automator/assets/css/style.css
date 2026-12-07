@@ -157,27 +157,6 @@ header {
   flex-wrap: wrap;
 }
 
-.mode-switch {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  padding: 0.25rem 0.6rem;
-  border-radius: 7px;
-}
-
-.mode-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.mode-dot.live {
-  background: var(--success);
-}
-
 select, input, button {
   background: var(--input-bg);
   color: var(--text-main);
@@ -185,13 +164,6 @@ select, input, button {
   border-radius: 10px;
   padding: 0.62rem 0.8rem;
   font-size: 0.86rem;
-}
-
-.mode-switch select {
-  border: none;
-  padding: 0.2rem;
-  font-size: 0.8rem;
-  font-weight: 600;
 }
 
 button {
@@ -390,7 +362,7 @@ button {
   display: block;
 }
 
-.drive-link-bar {
+.poster-status-bar {
   margin-top: 0.6rem;
   font-size: 0.74rem;
   color: var(--text-muted);
@@ -400,7 +372,7 @@ button {
   word-break: break-all;
 }
 
-.drive-link-bar a {
+.poster-status-bar a {
   color: var(--accent);
   text-decoration: none;
   font-weight: 600;
@@ -658,7 +630,7 @@ button {
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
-/* Header: versi, Pengaturan Lanjutan, onboarding & banner error */
+/* Header: versi, status trial, onboarding, dan panel informasi */
 .version-pill {
   font-size: 0.72rem;
   font-weight: 700;
@@ -670,50 +642,69 @@ button {
   white-space: nowrap;
 }
 
-.advanced-settings {
-  position: relative;
-}
-
-.advanced-settings summary {
-  list-style: none;
-  cursor: pointer;
-  background: var(--bg-main);
-  color: var(--text-main);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 0.48rem 0.7rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.advanced-settings summary::-webkit-details-marker {
-  display: none;
-}
-
-.advanced-settings summary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.advanced-body {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.4rem);
-  z-index: 200;
+.trial-status {
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  min-width: 330px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 0.7rem;
-  box-shadow: var(--shadow);
+  padding: 0.8rem 0.95rem;
 }
 
-.onboarding-bar,
-.error-banner {
+.trial-status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 720px;
+  font-size: 0.84rem;
+}
+
+.trial-status-text span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.status-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.status-pill {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg-main);
+  white-space: nowrap;
+}
+
+.status-pill.is-active {
+  color: var(--success-bright);
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgb(var(--success-rgb) / 0.12);
+}
+
+a.status-pill {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a.status-pill:hover {
+  border-color: var(--accent);
+}
+
+.onboarding-bar {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -723,9 +714,6 @@ button {
   padding: 0.7rem 0.95rem;
   font-size: 0.82rem;
   line-height: 1.5;
-}
-
-.onboarding-bar {
   background: var(--accent-soft);
   border: 1px solid rgb(var(--accent-rgb) / 0.45);
 }
@@ -734,10 +722,62 @@ button {
   margin: 0;
 }
 
-.error-banner {
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(248, 113, 113, 0.55);
-  color: var(--danger-text);
+.info-panel {
+  grid-column: 1 / -1;
+  scroll-margin-top: 96px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.info-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.info-card h3 {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  margin-bottom: 0.55rem;
+}
+
+.info-card p {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin-bottom: 0.6rem;
+}
+
+.info-card p:last-child {
+  margin-bottom: 0;
+}
+
+.info-card a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.footer-links a {
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
 }
 
 /* Elemen v2: toggle tema, galeri varian poster, foto produk, masukan */
@@ -883,58 +923,7 @@ button {
   color: var(--text-muted);
 }
 
-/* Modal & Toast */
-.modal-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(2, 6, 23, 0.8);
-  z-index: 1000;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
-}
-
-.modal-backdrop.active {
-  display: flex;
-}
-
-.modal-box {
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  max-width: 460px;
-  width: 100%;
-  padding: 1.2rem;
-}
-
-.modal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.65rem;
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 1.3rem;
-  color: var(--text-muted);
-}
-
-.modal-desc {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin-bottom: 0.85rem;
-  line-height: 1.45;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
+/* Toast */
 .toast-container {
   position: fixed;
   bottom: 18px;
@@ -958,7 +947,7 @@ button {
   .workspace {
     grid-template-columns: 1fr;
   }
-  .output-grid, .schedule-layout {
+  .output-grid, .schedule-layout, .info-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -977,9 +966,6 @@ button {
   .onboarding-bar {
     flex-direction: column;
     align-items: flex-start;
-  }
-  .advanced-body {
-    min-width: min(330px, 92vw);
   }
   .cal-day {
     min-height: 40px;

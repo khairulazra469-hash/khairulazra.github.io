@@ -108,35 +108,13 @@
     renderAllScheduler();
   }
 
-  async function deleteSchedule(id) {
-    const target = schedules.find((s) => s.id === id);
+  function deleteSchedule(id) {
     schedules = schedules.filter((s) => s.id !== id);
     saveSchedules();
     renderAllScheduler();
-
-    const mode = localStorage.getItem(cfg.STORAGE_MODE_KEY) || "demo";
-    const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
-    if (mode === "webhook" && webhookUrl.startsWith("http") && target) {
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "delete",
-            id: target.id,
-            posterDriveUrl: target.posterDriveUrl || "",
-            pngFileId: target.pngFileId || "",
-            slideFileId: target.slideFileId || ""
-          })
-        });
-        if (window.showAppToast) {
-          window.showAppToast("Data jadwal & file poster di Google Drive/Sheets ikut dihapus.");
-        }
-      } catch (_) {
-        if (window.showAppToast) {
-          window.showAppToast("Terhapus di lokal, namun gagal sinkron hapus ke cloud.");
-        }
-      }
+    if (selectedDateFilter && !schedules.some((s) => s.tanggal === selectedDateFilter)) {
+      selectedDateFilter = "";
+      renderAllScheduler();
     }
   }
 
