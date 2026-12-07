@@ -10,38 +10,38 @@
   const PALETTES = [
     {
       id: "crimson", name: "Crimson Promo", badgeLabel: "PROMO SPESIAL",
-      bgTop: "#7f1d1d", bgBottom: "#0f172a", accent: "#f87171", onAccent: "#111827",
-      badgeBg: "#ef4444", badgeText: "#ffffff", cardBg: "rgba(15, 23, 42, 0.78)",
+      bgTop: "#450a0a", bgMid: "#991b1b", bgBottom: "#0b1120", accent: "#fb7185", accent2: "#fb923c", onAccent: "#1c0a10",
+      badgeBg: "#ef4444", badgeText: "#ffffff", cardBg: "rgba(15, 23, 42, 0.72)",
       text: "#f8fafc", sub: "#cbd5e1", muted: "#94a3b8", pillBg: "rgba(248, 250, 252, 0.12)", pillText: "#f8fafc"
     },
     {
       id: "slate", name: "Slate-Blue Tech", badgeLabel: "LAYANAN DIGITAL & FIBER",
-      bgTop: "#0c4a6e", bgBottom: "#0f172a", accent: "#38bdf8", onAccent: "#082f49",
-      badgeBg: "#0284c7", badgeText: "#ffffff", cardBg: "rgba(15, 23, 42, 0.8)",
+      bgTop: "#082f49", bgMid: "#0369a1", bgBottom: "#020617", accent: "#38bdf8", accent2: "#818cf8", onAccent: "#082f49",
+      badgeBg: "#0284c7", badgeText: "#ffffff", cardBg: "rgba(2, 6, 23, 0.72)",
       text: "#f8fafc", sub: "#cbd5e1", muted: "#94a3b8", pillBg: "rgba(248, 250, 252, 0.12)", pillText: "#f8fafc"
     },
     {
       id: "emerald", name: "Emerald Corporate", badgeLabel: "INFO & PENGUMUMAN",
-      bgTop: "#064e3b", bgBottom: "#0f172a", accent: "#34d399", onAccent: "#052e16",
-      badgeBg: "#10b981", badgeText: "#052e16", cardBg: "rgba(15, 23, 42, 0.8)",
+      bgTop: "#022c22", bgMid: "#065f46", bgBottom: "#020617", accent: "#34d399", accent2: "#a3e635", onAccent: "#052e16",
+      badgeBg: "#10b981", badgeText: "#052e16", cardBg: "rgba(2, 6, 23, 0.72)",
       text: "#f8fafc", sub: "#cbd5e1", muted: "#94a3b8", pillBg: "rgba(248, 250, 252, 0.12)", pillText: "#f8fafc"
     },
     {
       id: "mono", name: "Mono Editorial", badgeLabel: "PROMO SPESIAL",
-      bgTop: "#26262b", bgBottom: "#050505", accent: "#f4f4f5", onAccent: "#111113",
+      bgTop: "#27272a", bgMid: "#18181b", bgBottom: "#09090b", accent: "#fafafa", accent2: "#a1a1aa", onAccent: "#111113",
       badgeBg: "#f4f4f5", badgeText: "#111113", cardBg: "rgba(255, 255, 255, 0.08)",
       text: "#f4f4f5", sub: "#d4d4d8", muted: "#8b8b92", pillBg: "rgba(255, 255, 255, 0.1)", pillText: "#f4f4f5"
     },
     {
       id: "amber", name: "Warm Amber", badgeLabel: "PENAWARAN TERBAIK",
-      bgTop: "#451a03", bgBottom: "#11100e", accent: "#f59e0b", onAccent: "#1c1005",
+      bgTop: "#451a03", bgMid: "#92400e", bgBottom: "#11100e", accent: "#fbbf24", accent2: "#f97316", onAccent: "#1c1005",
       badgeBg: "#f59e0b", badgeText: "#1c1005", cardBg: "rgba(0, 0, 0, 0.45)",
       text: "#fff7ed", sub: "#fed7aa", muted: "#fdba74", pillBg: "rgba(255, 247, 237, 0.12)", pillText: "#fff7ed"
     },
     {
       id: "light", name: "Light Editorial", badgeLabel: "INFO & PENGUMUMAN",
-      bgTop: "#faf9f6", bgBottom: "#e9e6de", accent: "#111827", onAccent: "#ffffff",
-      badgeBg: "#111827", badgeText: "#ffffff", cardBg: "rgba(255, 255, 255, 0.88)",
+      bgTop: "#ffffff", bgMid: "#f5efe6", bgBottom: "#e7e2d9", accent: "#111827", accent2: "#57534e", onAccent: "#ffffff",
+      badgeBg: "#111827", badgeText: "#ffffff", cardBg: "rgba(255, 255, 255, 0.85)",
       text: "#171717", sub: "#44403c", muted: "#78716c", pillBg: "rgba(23, 23, 23, 0.08)", pillText: "#171717"
     }
   ];
@@ -62,7 +62,9 @@
     { id: "kutipan", name: "Tipografi Kutipan" },
     { id: "stiker", name: "Stiker Promo" },
     { id: "kartu-bawah", name: "Kartu Bawah" },
-    { id: "geometris", name: "Geometri Modern" }
+    { id: "geometris", name: "Geometri Modern" },
+    { id: "duotone", name: "Foto Duotone Berani", photo: true },
+    { id: "brutalis", name: "Neo-Brutalism" }
   ];
 
   function getPalette(id) {
@@ -152,22 +154,112 @@
       ? ctx.createLinearGradient(0, 0, W, H)
       : ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, pal.bgTop);
+    grad.addColorStop(0.55, pal.bgMid || pal.bgTop);
     grad.addColorStop(1, pal.bgBottom);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
   }
 
-  function decorCircles(ctx, pal) {
+  function accentGradient(ctx, x, y, w, pal) {
+    const grad = ctx.createLinearGradient(x, y, x + Math.max(w, 1), y);
+    grad.addColorStop(0, pal.accent);
+    grad.addColorStop(1, pal.accent2 || pal.accent);
+    return grad;
+  }
+
+  // Bola cahaya lembut (blur) — ciri khas poster modern, tanpa aset eksternal.
+  function drawGlow(ctx, x, y, r, color, alpha) {
     ctx.save();
-    ctx.globalAlpha = 0.14;
+    try {
+      ctx.filter = "blur(70px)";
+    } catch (_) {}
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    try {
+      ctx.filter = "none";
+    } catch (_) {}
+    ctx.restore();
+  }
+
+  function decorCircles(ctx, pal) {
+    drawGlow(ctx, 940, 170, 300, pal.accent2 || pal.accent, 0.5);
+    drawGlow(ctx, 120, 1230, 260, pal.accent, 0.4);
+    ctx.save();
+    ctx.globalAlpha = 0.16;
     ctx.fillStyle = pal.accent;
     ctx.beginPath();
-    ctx.arc(960, 180, 320, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(110, 1220, 260, 0, Math.PI * 2);
+    ctx.arc(960, 180, 150, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+  }
+
+  // Tekstur grain halus (dibuat sekali, diulang sebagai pola) agar hasil
+  // cetak/digital terasa premium dan tidak datar.
+  let grainPattern = null;
+  function drawGrain(ctx) {
+    try {
+      if (!grainPattern) {
+        const c = document.createElement("canvas");
+        c.width = 140;
+        c.height = 140;
+        const g = c.getContext("2d");
+        const imgData = g.createImageData(140, 140);
+        let seed = 987654321;
+        const rnd = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < imgData.data.length; i += 4) {
+          const v = Math.floor(rnd() * 255);
+          imgData.data[i] = v;
+          imgData.data[i + 1] = v;
+          imgData.data[i + 2] = v;
+          imgData.data[i + 3] = Math.floor(rnd() * 255);
+        }
+        g.putImageData(imgData, 0, 0);
+        grainPattern = ctx.createPattern(c, "repeat");
+      }
+      if (!grainPattern) return;
+      ctx.save();
+      ctx.globalAlpha = 0.05;
+      ctx.fillStyle = grainPattern;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    } catch (_) {}
+  }
+
+  function drawStarburst(ctx, cx, cy, outerR, innerR, points, fill) {
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (Math.PI * i) / points - Math.PI / 2;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  // Foto duotone: hitam-putih kontras ditimpa warna aksen — fallback gradasi
+  // dengan pola yang sama bila tidak ada foto.
+  function drawPhotoDuotone(ctx, img, pal) {
+    if (img && drawPhotoCover(ctx, img, 0, 0, W, H, "grayscale(1) contrast(1.15) brightness(0.92)")) {
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      return true;
+    }
+    gradientBg(ctx, pal, false);
+    decorCircles(ctx, pal);
+    return false;
   }
 
   function drawFrame(ctx, pal) {
@@ -223,7 +315,7 @@
     drawPlatformPill(ctx, data, pal, 760, 105, 230);
   }
 
-  function drawPhotoCover(ctx, img, x, y, w, h) {
+  function drawPhotoCover(ctx, img, x, y, w, h, filterValue) {
     if (!img) return false;
     const sw = img.naturalWidth || img.width;
     const sh = img.naturalHeight || img.height;
@@ -234,18 +326,41 @@
     ctx.save();
     roundRectPath(ctx, x, y, w, h, 0);
     ctx.clip();
+    if (filterValue) {
+      try {
+        ctx.filter = filterValue;
+      } catch (_) {}
+    }
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    try {
+      ctx.filter = "none";
+    } catch (_) {}
     ctx.restore();
     return true;
   }
 
   function drawPriceCard(ctx, data, pal, x, y, w, h, compact) {
-    fillRoundRect(ctx, x, y, w, h, 28, pal.cardBg);
+    // Kartu kaca: bayangan lembut + isi translusen + garis sorot di tepi atas.
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 18;
+    roundRectPath(ctx, x, y, w, h, 28);
+    ctx.fillStyle = pal.cardBg;
+    ctx.fill();
+    ctx.restore();
     ctx.save();
     ctx.globalAlpha = 0.9;
     ctx.strokeStyle = pal.accent;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     roundRectPath(ctx, x, y, w, h, 28);
+    ctx.stroke();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = pal.text;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 34, y + 3);
+    ctx.lineTo(x + w - 34, y + 3);
     ctx.stroke();
     ctx.restore();
 
@@ -257,7 +372,7 @@
     const harga = String(data.harga || "Hubungi Kami");
     const hs = fitFont(ctx, harga, w - 100, compact ? 56 : 76, 30, "800", HEAD_FONT);
     setFont(ctx, "800", hs, HEAD_FONT);
-    ctx.fillStyle = pal.text;
+    ctx.fillStyle = accentGradient(ctx, x + 50, y, w - 100, pal);
     ctx.fillText(harga, x + 50, y + (compact ? 116 : 158));
 
     const periode = `Berlaku: ${data.periode || "Periode Terbatas"}`;
@@ -268,7 +383,7 @@
   }
 
   function drawCTA(ctx, pal, x, y, w, label) {
-    fillRoundRect(ctx, x, y, w, 78, 18, pal.accent);
+    fillRoundRect(ctx, x, y, w, 78, 39, accentGradient(ctx, x, y, w, pal));
     const text = label || "DAFTAR / INFO LEBIH LANJUT ->";
     const size = fitFont(ctx, text, w - 60, 30, 19, "800", BODY_FONT);
     setFont(ctx, "800", size, BODY_FONT);
@@ -306,7 +421,9 @@
       gradientBg(ctx, pal, false);
       decorCircles(ctx, pal);
       drawTopBadges(ctx, data, pal);
-      const after = titleAndAudience(ctx, data, pal, 90, 275, 900, 68, 40, 32);
+      ctx.fillStyle = accentGradient(ctx, 90, 232, 84, pal);
+      ctx.fillRect(90, 232, 84, 9);
+      const after = titleAndAudience(ctx, data, pal, 90, 285, 900, 78, 42, 32);
       let boxY = Math.max(640, after + 28);
       if (boxY > 720) boxY = 720;
       drawPriceCard(ctx, data, pal, 90, boxY, 900, 270, false);
@@ -323,11 +440,20 @@
       ctx.arc(W / 2, 430, 340, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Teks raksasa ber-outline di latar (watermark kata kunci promo).
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 2;
+      setFont(ctx, "800", 168, HEAD_FONT);
+      ctx.textAlign = "center";
+      ctx.strokeText((data.brand || data.platform || "PROMO").toUpperCase(), W / 2, 1248);
+      ctx.restore();
       drawTopBadges(ctx, data, pal);
       const harga = String(data.harga || "Hubungi Kami");
-      const hs = fitFont(ctx, harga, 900, 92, 40, "800", HEAD_FONT);
+      const hs = fitFont(ctx, harga, 900, 98, 40, "800", HEAD_FONT);
       setFont(ctx, "800", hs, HEAD_FONT);
-      ctx.fillStyle = pal.accent;
+      ctx.fillStyle = accentGradient(ctx, 90, 452, 900, pal);
       ctx.textAlign = "center";
       ctx.fillText(harga, W / 2, 452);
       ctx.fillStyle = pal.accent;
@@ -354,6 +480,24 @@
       if (data.photoSource && drawPhotoCover(ctx, data.photoSource, panelX, 0, W - panelX, H)) {
         ctx.fillStyle = pal.accent;
         ctx.fillRect(panelX - 6, 0, 6, H);
+        // Chip kaca melayang di atas foto.
+        fillRoundRect(ctx, 660, 1085, 380, 148, 24, "rgba(0, 0, 0, 0.48)");
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, 660, 1085, 380, 148, 24);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.accent;
+        setFont(ctx, "bold", 22, BODY_FONT);
+        ctx.textAlign = "left";
+        ctx.fillText("HARGA", 700, 1132);
+        const chipHarga = String(data.harga || "Hubungi Kami");
+        const cs = fitFont(ctx, chipHarga, 300, 42, 22, "800", HEAD_FONT);
+        setFont(ctx, "800", cs, HEAD_FONT);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(chipHarga, 700, 1188);
       } else {
         const grad = ctx.createLinearGradient(panelX, 0, W, H);
         grad.addColorStop(0, pal.accent);
@@ -413,9 +557,17 @@
       const harga = String(data.harga || "Hubungi Kami");
       const hs = fitFont(ctx, harga, 620, 40, 24, "800", HEAD_FONT);
       const pillW = Math.min(760, ctx.measureText(harga).width + 72);
-      fillRoundRect(ctx, 90, pillY, pillW, 76, 38, pal.accent);
+      // Pil kaca gelap di atas foto, tepi terang tipis.
+      fillRoundRect(ctx, 90, pillY, pillW, 76, 38, "rgba(0, 0, 0, 0.48)");
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, 90, pillY, pillW, 76, 38);
+      ctx.stroke();
+      ctx.restore();
       setFont(ctx, "800", hs, HEAD_FONT);
-      ctx.fillStyle = pal.onAccent;
+      ctx.fillStyle = "#ffffff";
       ctx.fillText(harga, 126, pillY + 52);
       setFont(ctx, "600", 25, BODY_FONT);
       ctx.fillStyle = "#e5e5e5";
@@ -437,6 +589,24 @@
       gradFade.addColorStop(1, pal.bgBottom);
       ctx.fillStyle = gradFade;
       ctx.fillRect(0, 380, W, 180);
+      // Chip kaca “berlaku” melayang di pertemuan foto dan teks.
+      fillRoundRect(ctx, 618, 462, 372, 116, 24, "rgba(0, 0, 0, 0.48)");
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, 618, 462, 372, 116, 24);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = pal.accent;
+      setFont(ctx, "bold", 20, BODY_FONT);
+      ctx.textAlign = "left";
+      ctx.fillText("BERLAKU", 654, 505);
+      const chipPeriode = String(data.periode || "Periode Terbatas");
+      const cps = fitFont(ctx, chipPeriode, 300, 30, 18, "700", HEAD_FONT);
+      setFont(ctx, "700", cps, HEAD_FONT);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(chipPeriode, 654, 548);
       drawPlatformPill(ctx, data, pal, 760, 100, 230);
       drawBadge(ctx, data, pal, 90, 505, 460);
       const after = titleAndAudience(ctx, data, pal, 90, 665, 900, 58, 34, 30);
@@ -460,6 +630,16 @@
       ctx.textAlign = "left";
       ctx.fillStyle = pal.accent;
       ctx.fillRect(90, 185, 120, 7);
+      // Angka raksasa ber-outline di kanan bawah (di luar jalur teks).
+      ctx.save();
+      ctx.globalAlpha = 0.13;
+      ctx.strokeStyle = pal.text;
+      ctx.lineWidth = 2;
+      setFont(ctx, "800", 185, HEAD_FONT);
+      ctx.textAlign = "right";
+      ctx.strokeText("01", W - 70, 1115);
+      ctx.restore();
+      ctx.textAlign = "left";
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 90, 350, 900, {
         size: 74, minSize: 40, weight: "600", color: pal.text, family: HEAD_FONT, lineHeight: 1.12, maxLines: 3
       });
@@ -467,10 +647,10 @@
         size: 32, minSize: 22, weight: "400", color: pal.sub, family: BODY_FONT, lineHeight: 1.4, maxLines: 2
       });
       const harga = String(data.harga || "Hubungi Kami");
-      const hs = fitFont(ctx, harga, 900, 88, 38, "800", HEAD_FONT);
+      const hs = fitFont(ctx, harga, 900, 92, 38, "800", HEAD_FONT);
       setFont(ctx, "800", hs, HEAD_FONT);
-      ctx.fillStyle = pal.accent;
       const priceY = Math.min(afterAud + 110, 1030);
+      ctx.fillStyle = accentGradient(ctx, 90, priceY, 700, pal);
       ctx.fillText(harga, 90, priceY);
       setFont(ctx, "500", 28, BODY_FONT);
       ctx.fillStyle = pal.muted;
@@ -486,11 +666,11 @@
       decorCircles(ctx, pal);
       drawBadgeCentered(ctx, data, pal, W / 2, 120);
       ctx.save();
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = 0.32;
       ctx.fillStyle = pal.accent;
-      setFont(ctx, "800", 220, HEAD_FONT);
+      ctx.font = "800 300px 'Arial Black', 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("“", W / 2, 430);
+      ctx.fillText("“", W / 2, 470);
       ctx.restore();
       ctx.textAlign = "left";
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", W / 2, 560, 860, {
@@ -502,9 +682,10 @@
       ctx.fillStyle = pal.accent;
       ctx.fillRect(W / 2 - 60, afterAud + 26, 120, 5);
       const harga = String(data.harga || "Hubungi Kami");
-      const hs = fitFont(ctx, harga, 860, 74, 36, "800", HEAD_FONT);
+      const hs = fitFont(ctx, harga, 860, 78, 36, "800", HEAD_FONT);
       setFont(ctx, "800", hs, HEAD_FONT);
-      ctx.fillStyle = pal.text;
+      const hargaW = ctx.measureText(harga).width;
+      ctx.fillStyle = accentGradient(ctx, W / 2 - hargaW / 2, afterAud + 140, hargaW, pal);
       ctx.textAlign = "center";
       ctx.fillText(harga, W / 2, afterAud + 140);
       setFont(ctx, "600", 26, BODY_FONT);
@@ -535,10 +716,7 @@
       ctx.save();
       ctx.translate(810, 905);
       ctx.rotate(-0.16);
-      ctx.fillStyle = pal.accent;
-      ctx.beginPath();
-      ctx.arc(0, 0, 175, 0, Math.PI * 2);
-      ctx.fill();
+      drawStarburst(ctx, 0, 0, 192, 158, 14, accentGradient(ctx, -190, 0, 380, pal));
       ctx.fillStyle = pal.onAccent;
       ctx.textAlign = "center";
       setFont(ctx, "bold", 24, BODY_FONT);
@@ -560,7 +738,16 @@
       gradientBg(ctx, pal, false);
       decorCircles(ctx, pal);
       drawTopBadges(ctx, data, pal);
-      if (data.photoSource) drawPhotoCover(ctx, data.photoSource, 770, 220, 220, 340);
+      if (data.photoSource) {
+        // Foto sebagai polaroid miring tipis di kanan atas.
+        ctx.save();
+        ctx.translate(880, 392);
+        ctx.rotate(-0.05);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-118, -178, 236, 374);
+        drawPhotoCover(ctx, data.photoSource, -108, -168, 216, 354);
+        ctx.restore();
+      }
       titleAndAudience(ctx, data, pal, 90, 285, data.photoSource ? 620 : 900, 64, 38, 32);
       // Kartu bawah besar berisi harga + CTA.
       fillRoundRect(ctx, 70, 760, 940, 430, 32, pal.cardBg);
@@ -575,9 +762,9 @@
       setFont(ctx, "bold", 27, BODY_FONT);
       ctx.fillText("PENAWARAN TERBAIK", 125, 845);
       const harga = String(data.harga || "Hubungi Kami");
-      const hs = fitFont(ctx, harga, 830, 80, 36, "800", HEAD_FONT);
+      const hs = fitFont(ctx, harga, 830, 84, 36, "800", HEAD_FONT);
       setFont(ctx, "800", hs, HEAD_FONT);
-      ctx.fillStyle = pal.text;
+      ctx.fillStyle = accentGradient(ctx, 125, 955, 700, pal);
       ctx.fillText(harga, 125, 955);
       setFont(ctx, "600", 28, BODY_FONT);
       ctx.fillStyle = pal.muted;
@@ -601,6 +788,17 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(975, 150, 215, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(975, 150, 150, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
       drawTopBadges(ctx, data, pal);
       const after = titleAndAudience(ctx, data, pal, 90, 300, 830, 66, 38, 31);
       let boxY = after + 30;
@@ -608,6 +806,130 @@
       drawPriceCard(ctx, data, pal, 90, boxY, 780, 260, false);
       drawCTA(ctx, pal, 470, 1065, 520);
       drawFooter(ctx, data, pal, 90, 1235);
+    },
+
+    duotone(ctx, data, pal) {
+      drawPhotoDuotone(ctx, data.photoSource, pal);
+      const scrim = ctx.createLinearGradient(0, 480, 0, H);
+      scrim.addColorStop(0, "rgba(0, 0, 0, 0)");
+      scrim.addColorStop(1, "rgba(0, 0, 0, 0.88)");
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 480, W, H - 480);
+      drawTopBadges(ctx, data, pal);
+      const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 90, 815, 900, {
+        size: 68, minSize: 36, weight: "800", color: "#ffffff", family: HEAD_FONT, lineHeight: 1.14, maxLines: 2
+      });
+      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, 90, afterTitle + 24, 860, {
+        size: 29, minSize: 21, weight: "500", color: "#e7e5e4", family: BODY_FONT, lineHeight: 1.3, maxLines: 2
+      });
+      const hargaY = afterAud + 66;
+      // Titik aksen + harga besar.
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.arc(108, hargaY - 14, 13, 0, Math.PI * 2);
+      ctx.fill();
+      const harga = String(data.harga || "Hubungi Kami");
+      const hs = fitFont(ctx, harga, 780, 56, 28, "800", HEAD_FONT);
+      setFont(ctx, "800", hs, HEAD_FONT);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(harga, 140, hargaY);
+      setFont(ctx, "600", 25, BODY_FONT);
+      ctx.fillStyle = "#d6d3d1";
+      const periodeY = hargaY + 44;
+      ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 140, periodeY);
+      if (periodeY < 1080) drawCTA(ctx, pal, 90, periodeY + 30, 520);
+    },
+
+    brutalis(ctx, data, pal) {
+      // Neo-brutalism: kertas terang, tinta hitam, blok warna, bayangan keras.
+      ctx.fillStyle = "#f6f1e7";
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = "#111111";
+      for (let gx = 760; gx <= 1020; gx += 52) {
+        for (let gy = 70; gy <= 230; gy += 52) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      const ink = "#111111";
+      const label = badgeLabel(data, pal);
+      const ls = fitFont(ctx, label, 380, 25, 14, "800", BODY_FONT);
+      const lw = Math.min(460, ctx.measureText(label).width + 56);
+      ctx.fillStyle = ink;
+      ctx.fillRect(70, 85, lw, 58);
+      setFont(ctx, "800", ls, BODY_FONT);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.fillText(label, 98, 124);
+      ctx.textAlign = "right";
+      ctx.fillStyle = ink;
+      const ps2 = fitFont(ctx, String(data.platform || "INSTAGRAM").toUpperCase(), 240, 24, 14, "800", BODY_FONT);
+      setFont(ctx, "800", ps2, BODY_FONT);
+      ctx.fillText(String(data.platform || "INSTAGRAM").toUpperCase(), W - 70, 124);
+      ctx.textAlign = "left";
+
+      const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 70, 330, 940, {
+        size: 78, minSize: 40, weight: "800", color: ink, family: HEAD_FONT, lineHeight: 1.06, maxLines: 3
+      });
+      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, 70, afterTitle + 32, 880, {
+        size: 31, minSize: 21, weight: "500", color: "#44403c", family: BODY_FONT, lineHeight: 1.35, maxLines: 2
+      });
+
+      let blockY = afterAud + 44;
+      if (blockY > 820) blockY = 820;
+      const blockW = 640;
+      const blockH = 210;
+      ctx.fillStyle = ink;
+      ctx.fillRect(70 + 14, blockY + 14, blockW, blockH);
+      ctx.fillStyle = accentGradient(ctx, 70, blockY, blockW, pal);
+      ctx.fillRect(70, blockY, blockW, blockH);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(70, blockY, blockW, blockH);
+      ctx.fillStyle = pal.onAccent;
+      setFont(ctx, "800", 24, BODY_FONT);
+      ctx.fillText("HARGA PROMO", 106, blockY + 52);
+      const harga = String(data.harga || "Hubungi Kami");
+      const hs = fitFont(ctx, harga, blockW - 72, 62, 30, "800", HEAD_FONT);
+      setFont(ctx, "800", hs, HEAD_FONT);
+      ctx.fillText(harga, 106, blockY + 126);
+      setFont(ctx, "600", 25, BODY_FONT);
+      ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 106, blockY + 170);
+
+      // Label miring di sisi blok harga.
+      ctx.save();
+      ctx.translate(860, blockY + 105);
+      ctx.rotate(0.16);
+      ctx.fillStyle = ink;
+      ctx.fillRect(-160, -54, 320, 108);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      setFont(ctx, "800", 26, BODY_FONT);
+      ctx.fillText("PROMO", 0, -8);
+      setFont(ctx, "600", 21, BODY_FONT);
+      ctx.fillText(String(data.periode || "Terbatas"), 0, 28);
+      ctx.restore();
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = ink;
+      ctx.fillRect(84, 1093, 520, 78);
+      ctx.fillStyle = accentGradient(ctx, 70, 1079, 520, pal);
+      ctx.fillRect(70, 1079, 520, 78);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(70, 1079, 520, 78);
+      const cta = "DAFTAR / INFO LEBIH LANJUT ->";
+      const cs = fitFont(ctx, cta, 460, 29, 19, "800", BODY_FONT);
+      setFont(ctx, "800", cs, BODY_FONT);
+      ctx.fillStyle = pal.onAccent;
+      ctx.fillText(cta, 104, 1130);
+      setFont(ctx, "500", 23, BODY_FONT);
+      ctx.fillStyle = "#57534e";
+      ctx.fillText(footerText(data), 70, 1245);
     }
   };
 
@@ -634,7 +956,8 @@
     const layoutId = (spec && spec.layoutId) || "hero";
     const fn = LAYOUT_FNS[layoutId] || LAYOUT_FNS.hero;
     fn(ctx, data || {}, pal);
-    if (layoutId !== "foto-penuh") drawFrame(ctx, pal);
+    drawGrain(ctx);
+    if (layoutId !== "foto-penuh" && layoutId !== "brutalis") drawFrame(ctx, pal);
     return target.toDataURL("image/png");
   }
 

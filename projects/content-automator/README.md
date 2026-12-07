@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.0
+# Content Automator — Trial Publik v2.1
 
 Generator konten media sosial **static web app** (HTML/CSS/JS murni, tanpa build,
 tanpa login, tanpa server): isi brief kampanye → sistem membuat beberapa varian
@@ -33,7 +33,7 @@ Tema halaman **tidak** mengubah warna poster yang dihasilkan.
 |---|---|
 | `index.html` | Halaman utama (form, galeri varian, kalender, toggle tema) |
 | `assets/js/config.js` | Palet bawaan, jadwal contoh, kunci `localStorage`, tautan masukan |
-| `assets/js/poster-engine.js` | Engine poster multi-layout: palet, 10 resep layout, rotasi varian, dukungan foto |
+| `assets/js/poster-engine.js` | Engine poster multi-layout: palet bergradasi, glow & grain, 12 resep layout, rotasi varian, dukungan foto/duotone |
 | `assets/js/caption-engine.js` | 3 template caption lokal per platform & nada, hashtag generik per brand/kota |
 | `assets/js/scheduler.js` | Kalender + antrean + status tayang (localStorage) |
 | `assets/js/app.js` | Orkestrasi: live preview, galeri varian, foto produk, unduhan, ekspor JSON, tema |
@@ -83,6 +83,8 @@ serta kredensial/ID Google yang diganti dengan milik sendiri.
 
 ## Riwayat versi
 
+- **v2.1 — Template Modern:** palet bergradasi tiga warna, efek glow/grain,
+  kartu kaca ber-shadow, stiker starburst, layout Duotone & Neo-Brutalism.
 - **v2.0 — Trial Publik:** tema portofolio dark/light, 6 varian poster
   multi-layout dengan rotasi, foto produk lokal, caption generik per
   brand/kota, ekspor JSON, tombol masukan.
