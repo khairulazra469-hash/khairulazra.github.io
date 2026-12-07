@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.6
+# Content Automator — Trial Publik v2.7
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -95,7 +95,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.6.
+- Tidak ada login atau database cloud pada Trial Publik v2.7.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -124,15 +124,15 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.6 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.6 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.7 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.7 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.6 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.7 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Batasan Trial Publik v2.4
@@ -162,6 +162,10 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.7 — Panel terpisah yang lebih ramah pengguna:** Brand Kit dan AI
+  Provider (BYOK) dipindahkan keluar dari form kampanye menjadi panel
+  mandiri di kolom kiri, sehingga alur brief, identitas brand, dan kunci AI
+  lebih jelas dipahami.
 - **v2.6 — Perbaikan tombol foto & model Gemini:** pemilih foto dibuat
   terlihat sebagai tombol penuh dengan ikon kamera SVG; katalog Gemini
   menempatkan `gemini-3.5-flash-lite` sebagai default/pilihan pertama.

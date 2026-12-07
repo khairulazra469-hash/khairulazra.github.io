@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.6): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.7): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.6</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.7</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -87,6 +87,7 @@
     </div>
 
     <!-- KOLOM 1: INPUT DATA KAMPANYE -->
+    <div class="left-column">
     <section class="panel input-panel">
       <div class="panel-head">
         <span class="step-badge">1</span>
@@ -172,8 +173,36 @@
           <span class="foto-status" id="fotoStatus">Tanpa foto, poster memakai tipografi dan gradasi.</span>
         </div>
 
-        <details class="settings-details" id="brandKitDetails">
-          <summary>Brand Kit Lanjutan <span class="settings-summary-note">dipakai mode AI &amp; demo</span></summary>
+        <hr class="divider" />
+
+        <div class="sub-head">
+          <h3>Tanggal Tayang &amp; Penanggung Jawab</h3>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inpTanggalTayang">Tanggal Publikasi *</label>
+            <input type="date" id="inpTanggalTayang" required />
+          </div>
+          <div class="form-group">
+            <label for="inpPic">Penanggung Jawab (PIC)</label>
+            <input type="text" id="inpPic" placeholder="Nama PIC / tim Anda" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-generate" id="btnGenerate">
+          &#9889; Generate Poster, Caption &amp; Jadwalkan
+        </button>
+      </form>
+    </section>
+    <section class="panel side-panel" id="brandKitPanel">
+      <div class="panel-head">
+        <span class="step-badge">B</span>
+        <h2>Brand Kit</h2>
+      </div>
+      <p class="side-panel-desc">Identitas bisnis/instansi yang menjadi konteks AI dan mode demo agar hasil tidak mengarang. Bagian ini opsional dan terpisah dari brief kampanye.</p>
+      <details class="settings-details" id="brandKitDetails">
+          <summary>Identitas &amp; gaya bahasa <span class="settings-summary-note">opsional</span></summary>
           <div class="settings-body">
             <div class="form-group">
               <label for="inpKategori">Kategori Bisnis / Instansi</label>
@@ -214,8 +243,15 @@
             <p class="ai-note">Nama bisnis, kota, audiens, nada, palet awal, CTA, kontak, warna, contoh gaya, dan larangan di atas menjadi konteks prompt dan pengarah engine lokal.</p>
           </div>
         </details>
+    </section>
 
-        <div class="form-group">
+    <section class="panel side-panel" id="aiProviderPanel">
+      <div class="panel-head">
+        <span class="step-badge">C</span>
+        <h2>AI Provider (BYOK)</h2>
+      </div>
+      <p class="side-panel-desc">Opsional. Gunakan API key milik Anda sendiri untuk caption, design brief, dan latar AI. Tanpa kunci, Demo Lokal tetap berfungsi penuh.</p>
+      <div class="form-group">
           <label for="aiSourceMode">Sumber Generate</label>
           <select id="aiSourceMode" onchange="ubahSumberGenerate(this.value)">
             <option value="demo">Demo Lokal — template di browser, tanpa kunci</option>
@@ -224,7 +260,7 @@
         </div>
 
         <details class="settings-details" id="aiSettingsDetails">
-          <summary>Pengaturan AI Provider (BYOK) <span class="settings-summary-note" id="aiSettingsSummary">belum dikonfigurasi</span></summary>
+          <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
           <div class="settings-body">
             <div class="form-group">
               <label for="aiProviderSelect">Provider Aktif</label>
@@ -327,29 +363,8 @@
             </details>
           </div>
         </details>
-
-        <hr class="divider" />
-
-        <div class="sub-head">
-          <h3>Tanggal Tayang &amp; Penanggung Jawab</h3>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="inpTanggalTayang">Tanggal Publikasi *</label>
-            <input type="date" id="inpTanggalTayang" required />
-          </div>
-          <div class="form-group">
-            <label for="inpPic">Penanggung Jawab (PIC)</label>
-            <input type="text" id="inpPic" placeholder="Nama PIC / tim Anda" />
-          </div>
-        </div>
-
-        <button type="submit" class="btn-generate" id="btnGenerate">
-          &#9889; Generate Poster, Caption &amp; Jadwalkan
-        </button>
-      </form>
     </section>
+    </div>
 
     <!-- KOLOM 2: HASIL POSTER (3.2) & VARIASI CAPTION (3.3) -->
     <section class="panel output-panel">
@@ -477,7 +492,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.6" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.7" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>

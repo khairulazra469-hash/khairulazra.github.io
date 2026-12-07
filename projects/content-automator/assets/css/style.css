@@ -199,6 +199,28 @@ button {
   grid-column: 1 / -1;
 }
 
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-width: 0;
+}
+
+.output-panel {
+  align-self: start;
+}
+
+.side-panel-desc {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 0.95rem;
+}
+
+.side-panel .settings-details {
+  margin-bottom: 0;
+}
+
 .panel-head {
   display: flex;
   align-items: center;
