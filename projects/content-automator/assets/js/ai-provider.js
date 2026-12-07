@@ -10,6 +10,95 @@
     github: { id: "github", label: "GitHub Models", baseUrl: "https://models.github.ai/inference" }
   };
 
+  // Katalog contoh model per provider/preset. Daftar ini sengaja dapat dipilih
+  // ulang ke opsi custom karena nama model & ketersediaan provider berubah.
+  const MODEL_CATALOG = {
+    gemini: {
+      text: [
+        { id: "gemini-2.5-flash", label: "gemini-2.5-flash" },
+        { id: "gemini-2.5-pro", label: "gemini-2.5-pro" },
+        { id: "gemini-2.5-flash-lite", label: "gemini-2.5-flash-lite" },
+        { id: "gemini-2.0-flash", label: "gemini-2.0-flash" },
+        { id: "gemini-2.0-flash-lite", label: "gemini-2.0-flash-lite" }
+      ],
+      image: [
+        { id: "gemini-2.5-flash-image", label: "gemini-2.5-flash-image" },
+        { id: "gemini-2.0-flash-preview-image-generation", label: "gemini-2.0-flash-preview-image-generation" },
+        { id: "imagen-4.0-generate-001", label: "imagen-4.0-generate-001" },
+        { id: "imagen-3.0-generate-002", label: "imagen-3.0-generate-002" }
+      ]
+    },
+    openai: {
+      groq: {
+        text: [
+          { id: "openai/gpt-oss-120b", label: "openai/gpt-oss-120b" },
+          { id: "openai/gpt-oss-20b", label: "openai/gpt-oss-20b" },
+          { id: "llama-3.3-70b-versatile", label: "llama-3.3-70b-versatile" },
+          { id: "llama-3.1-8b-instant", label: "llama-3.1-8b-instant" },
+          { id: "qwen-qwq-32b", label: "qwen-qwq-32b" }
+        ],
+        image: []
+      },
+      openrouter: {
+        text: [
+          { id: "openai/gpt-4o-mini", label: "openai/gpt-4o-mini" },
+          { id: "google/gemini-2.0-flash-001", label: "google/gemini-2.0-flash-001" },
+          { id: "meta-llama/llama-3.3-70b-instruct:free", label: "meta-llama/llama-3.3-70b-instruct:free" },
+          { id: "deepseek/deepseek-chat-v3-0324:free", label: "deepseek/deepseek-chat-v3-0324:free" },
+          { id: "anthropic/claude-sonnet-4", label: "anthropic/claude-sonnet-4" }
+        ],
+        image: [
+          { id: "google/gemini-2.0-flash-preview-image-generation", label: "google/gemini-2.0-flash-preview-image-generation" },
+          { id: "black-forest-labs/flux.1-schnell", label: "black-forest-labs/flux.1-schnell" }
+        ]
+      },
+      github: {
+        text: [
+          { id: "openai/gpt-4o-mini", label: "openai/gpt-4o-mini" },
+          { id: "openai/gpt-4o", label: "openai/gpt-4o" },
+          { id: "meta-llama/Llama-3.3-70B-Instruct", label: "meta-llama/Llama-3.3-70B-Instruct" },
+          { id: "microsoft/Phi-4", label: "microsoft/Phi-4" },
+          { id: "deepseek/DeepSeek-V3-0324", label: "deepseek/DeepSeek-V3-0324" }
+        ],
+        image: []
+      },
+      custom: {
+        text: [
+          { id: "gpt-4.1-mini", label: "gpt-4.1-mini" },
+          { id: "gpt-4o-mini", label: "gpt-4o-mini" },
+          { id: "gpt-4o", label: "gpt-4o" }
+        ],
+        image: [
+          { id: "gpt-image-1", label: "gpt-image-1" },
+          { id: "dall-e-3", label: "dall-e-3" }
+        ]
+      }
+    }
+  };
+
+  function getModelOptions(providerId, presetId, kind) {
+    const isImage = kind === "image";
+    let list = [];
+    if (providerId === "openai") {
+      const preset = OPENAI_PRESETS[presetId] ? presetId : "custom";
+      const bucket = MODEL_CATALOG.openai[preset] || MODEL_CATALOG.openai.custom;
+      list = bucket[isImage ? "image" : "text"] || [];
+    } else {
+      list = MODEL_CATALOG.gemini[isImage ? "image" : "text"] || [];
+    }
+    const seen = new Set();
+    const options = [];
+    if (isImage) options.push({ id: "", label: "Tanpa gambar AI — poster lokal" });
+    list.forEach((item) => {
+      const id = String(item.id || "").trim();
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      options.push({ id, label: String(item.label || id) });
+    });
+    options.push({ id: "__custom__", label: "Model lain / custom…" });
+    return options;
+  }
+
   function storage() {
     try {
       return window.localStorage || localStorage;
@@ -707,6 +796,8 @@
 
   window.ContentAIProvider = {
     OPENAI_PRESETS,
+    MODEL_CATALOG,
+    getModelOptions,
     defaultSettings,
     normalizeSettings,
     loadSettings,

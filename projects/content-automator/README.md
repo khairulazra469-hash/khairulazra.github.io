@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.4
+# Content Automator — Trial Publik v2.5
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -77,6 +77,9 @@ Pengaturan AI berada pada bagian **Pengaturan AI Provider (BYOK)**:
   API key, model teks, dan model gambar opsional bila didukung.
 - Beberapa provider boleh terdaftar dengan konfigurasi terpisah. Hanya satu
   provider yang aktif untuk satu operasi generate.
+- Model teks dan gambar dipilih dari dropdown yang disesuaikan dengan
+  provider/preset. Pilih **Model lain / custom** untuk mengetik nama model
+  manual bila model yang dipakai tidak ada di daftar.
 - Mode poster default adalah **AI Visual + Teks Akurat**: model teks membuat
   design brief dan caption, model gambar membuat latar/ilustrasi, lalu engine
   lokal menimpakan nama produk, harga, periode, brand, CTA, dan kontak persis
@@ -92,7 +95,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.4.
+- Tidak ada login atau database cloud pada Trial Publik v2.5.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -121,15 +124,15 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.4 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.4 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.5 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.5 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.4 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.5 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Batasan Trial Publik v2.4
@@ -159,6 +162,9 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.5 — Penyempurnaan BYOK:** model teks/gambar menjadi dropdown sesuai
+  provider/preset dengan opsi custom manual, dan nilai bawaan form kampanye
+  dihapus sehingga hanya placeholder redup yang tersisa.
 - **v2.4 — Fase B AI BYOK:** registri provider lokal multi-provider dengan
   satu aktif, Gemini dan OpenAI-compatible, API key hanya di perangkat,
   Brand Kit lanjutan, prompt builder + pratinjau prompt, caption dan design

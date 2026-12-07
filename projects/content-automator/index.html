@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.4): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.5): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.4</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.5</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -96,23 +96,23 @@
       <form id="campaignForm" onsubmit="jalankanGenerator(event)">
         <div class="form-group">
           <label for="inpProduk">Nama Produk / Judul Promo *</label>
-          <input type="text" id="inpProduk" required value="IndiHome Paket 50 Mbps" placeholder="Contoh: IndiHome Paket 50 Mbps" />
+          <input type="text" id="inpProduk" required placeholder="Contoh: Indibiz Paket 1 Gbps" />
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="inpHarga">Harga / Penawaran *</label>
-            <input type="text" id="inpHarga" required value="Rp299.000/bln" placeholder="Contoh: Rp299.000/bln" />
+            <input type="text" id="inpHarga" required placeholder="Contoh: Rp299.000/bln" />
           </div>
           <div class="form-group">
             <label for="inpPeriode">Periode / Label Info</label>
-            <input type="text" id="inpPeriode" value="Promo Desember 2026" placeholder="Contoh: s.d. 31 Des" />
+            <input type="text" id="inpPeriode" placeholder="Contoh: s.d. 31 Des" />
           </div>
         </div>
 
         <div class="form-group">
           <label for="inpAudiens">Target Audiens *</label>
-          <input type="text" id="inpAudiens" required value="Keluarga muda &amp; pekerja WFH" placeholder="Contoh: Mahasiswa, UMKM, Keluarga" />
+          <input type="text" id="inpAudiens" required placeholder="Contoh: Mahasiswa, UMKM, Keluarga" />
         </div>
 
         <div class="form-row">
@@ -237,12 +237,20 @@
                 </div>
               </div>
               <div class="form-group">
-                <label for="inpGeminiTextModel">Model Teks Gemini</label>
-                <input type="text" id="inpGeminiTextModel" placeholder="Contoh: gemini-2.0-flash" />
+                <label for="selGeminiTextModel">Model Teks Gemini</label>
+                <select id="selGeminiTextModel" onchange="ubahPilihanModel('gemini', 'text')"></select>
+              </div>
+              <div class="form-group" id="wrapGeminiTextCustom" style="display:none">
+                <label for="inpGeminiTextModel">Model Teks Gemini Custom</label>
+                <input type="text" id="inpGeminiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
               </div>
               <div class="form-group">
-                <label for="inpGeminiImageModel">Model Gambar Gemini (opsional)</label>
-                <input type="text" id="inpGeminiImageModel" placeholder="Isi bila ingin latar AI; kosong = poster lokal" />
+                <label for="selGeminiImageModel">Model Gambar Gemini (opsional)</label>
+                <select id="selGeminiImageModel" onchange="ubahPilihanModel('gemini', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapGeminiImageCustom" style="display:none">
+                <label for="inpGeminiImageModel">Model Gambar Gemini Custom</label>
+                <input type="text" id="inpGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
               </div>
             </div>
 
@@ -268,12 +276,20 @@
                 </div>
               </div>
               <div class="form-group">
-                <label for="inpOpenAiTextModel">Model Teks</label>
-                <input type="text" id="inpOpenAiTextModel" placeholder="Nama model sesuai provider Anda" />
+                <label for="selOpenAiTextModel">Model Teks</label>
+                <select id="selOpenAiTextModel" onchange="ubahPilihanModel('openai', 'text')"></select>
+              </div>
+              <div class="form-group" id="wrapOpenAiTextCustom" style="display:none">
+                <label for="inpOpenAiTextModel">Model Teks Custom</label>
+                <input type="text" id="inpOpenAiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
               </div>
               <div class="form-group">
-                <label for="inpOpenAiImageModel">Model Gambar (opsional)</label>
-                <input type="text" id="inpOpenAiImageModel" placeholder="Kosongkan bila provider hanya teks" />
+                <label for="selOpenAiImageModel">Model Gambar (opsional)</label>
+                <select id="selOpenAiImageModel" onchange="ubahPilihanModel('openai', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapOpenAiImageCustom" style="display:none">
+                <label for="inpOpenAiImageModel">Model Gambar Custom</label>
+                <input type="text" id="inpOpenAiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
               </div>
             </div>
 
@@ -319,7 +335,7 @@
           </div>
           <div class="form-group">
             <label for="inpPic">Penanggung Jawab (PIC)</label>
-            <input type="text" id="inpPic" value="Tim Konten OJT" placeholder="Nama PIC" />
+            <input type="text" id="inpPic" placeholder="Nama PIC / tim Anda" />
           </div>
         </div>
 
@@ -455,7 +471,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.4" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.5" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>

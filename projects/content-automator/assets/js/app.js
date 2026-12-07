@@ -173,6 +173,70 @@
     if (el) el.value = value == null ? "" : value;
   }
 
+  function modelFieldIds(provider, kind) {
+    if (provider === "openai") {
+      return kind === "image"
+        ? { select: "selOpenAiImageModel", input: "inpOpenAiImageModel", wrap: "wrapOpenAiImageCustom" }
+        : { select: "selOpenAiTextModel", input: "inpOpenAiTextModel", wrap: "wrapOpenAiTextCustom" };
+    }
+    return kind === "image"
+      ? { select: "selGeminiImageModel", input: "inpGeminiImageModel", wrap: "wrapGeminiImageCustom" }
+      : { select: "selGeminiTextModel", input: "inpGeminiTextModel", wrap: "wrapGeminiTextCustom" };
+  }
+
+  function aturDropdownModel(provider, kind, storedValue) {
+    if (!window.ContentAIProvider) return;
+    const ids = modelFieldIds(provider, kind);
+    const sel = document.getElementById(ids.select);
+    const inp = document.getElementById(ids.input);
+    const wrap = document.getElementById(ids.wrap);
+    if (!sel) return;
+    const preset = provider === "openai" ? ((aiSettings.providers.openai || {}).presetId || "custom") : null;
+    const options = window.ContentAIProvider.getModelOptions(provider, preset, kind);
+    sel.innerHTML = "";
+    options.forEach((option) => {
+      const opt = document.createElement("option");
+      opt.value = option.id;
+      opt.textContent = option.label;
+      opt.title = option.id || option.label;
+      sel.appendChild(opt);
+    });
+    const value = storedValue || "";
+    if (options.some((option) => option.id === value)) {
+      sel.value = value;
+      if (inp) inp.value = value;
+    } else if (value) {
+      sel.value = "__custom__";
+      if (inp) inp.value = value;
+    } else {
+      sel.value = kind === "image" ? "" : "__custom__";
+      if (inp) inp.value = "";
+    }
+    if (wrap) wrap.style.display = sel.value === "__custom__" ? "" : "none";
+  }
+
+  function nilaiModelDariForm(provider, kind) {
+    const ids = modelFieldIds(provider, kind);
+    const sel = document.getElementById(ids.select);
+    if (sel && sel.value === "__custom__") return nilaiInput(ids.input);
+    if (sel) return sel.value;
+    return nilaiInput(ids.input);
+  }
+
+  window.ubahPilihanModel = function (provider, kind) {
+    const ids = modelFieldIds(provider, kind);
+    const sel = document.getElementById(ids.select);
+    const wrap = document.getElementById(ids.wrap);
+    if (wrap) wrap.style.display = sel && sel.value === "__custom__" ? "" : "none";
+    if (sel && sel.value === "__custom__") {
+      const inp = document.getElementById(ids.input);
+      if (inp) inp.focus();
+    }
+    aiSettings = collectAiSettingsFromForm();
+    refreshModeStatus();
+    perbaruiPratinjauPrompt();
+  };
+
   function applyAiSettingsToForm() {
     if (!aiSettings || !window.ContentAIProvider) return;
     setelNilaiInput("aiSourceMode", aiSettings.sourceMode);
@@ -180,13 +244,13 @@
     const gemini = aiSettings.providers.gemini || {};
     const openai = aiSettings.providers.openai || {};
     setelNilaiInput("inpGeminiApiKey", gemini.apiKey || "");
-    setelNilaiInput("inpGeminiTextModel", gemini.textModel || "");
-    setelNilaiInput("inpGeminiImageModel", gemini.imageModel || "");
+    aturDropdownModel("gemini", "text", gemini.textModel || "");
+    aturDropdownModel("gemini", "image", gemini.imageModel || "");
     setelNilaiInput("inpAiPreset", openai.presetId || "custom");
     setelNilaiInput("inpOpenAiBaseUrl", openai.baseUrl || "");
     setelNilaiInput("inpOpenAiApiKey", openai.apiKey || "");
-    setelNilaiInput("inpOpenAiTextModel", openai.textModel || "");
-    setelNilaiInput("inpOpenAiImageModel", openai.imageModel || "");
+    aturDropdownModel("openai", "text", openai.textModel || "");
+    aturDropdownModel("openai", "image", openai.imageModel || "");
     setelNilaiInput("aiPosterMode", aiSettings.posterMode || "visual");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
@@ -210,15 +274,15 @@
     next.providers = next.providers || {};
     next.providers.gemini = Object.assign({}, current.providers.gemini || {}, {
       apiKey: nilaiInput("inpGeminiApiKey"),
-      textModel: nilaiInput("inpGeminiTextModel"),
-      imageModel: nilaiInput("inpGeminiImageModel")
+      textModel: nilaiModelDariForm("gemini", "text"),
+      imageModel: nilaiModelDariForm("gemini", "image")
     });
     next.providers.openai = Object.assign({}, current.providers.openai || {}, {
       presetId: nilaiInput("inpAiPreset") || "custom",
       baseUrl: nilaiInput("inpOpenAiBaseUrl"),
       apiKey: nilaiInput("inpOpenAiApiKey"),
-      textModel: nilaiInput("inpOpenAiTextModel"),
-      imageModel: nilaiInput("inpOpenAiImageModel")
+      textModel: nilaiModelDariForm("openai", "text"),
+      imageModel: nilaiModelDariForm("openai", "image")
     });
     aiSettings = window.ContentAIProvider.saveSettings(next);
     return aiSettings;
