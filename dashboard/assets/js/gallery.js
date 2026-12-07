@@ -3,7 +3,7 @@
   "use strict";
 
   var KATEGORI = ["Poster", "Logo", "Banner/Feed", "Ilustrasi", "Kemasan", "Lainnya"];
-  var TOOLS = ["Canva", "Adobe Photoshop", "CorelDRAW", "Figma", "Inkscape", "Affinity"];
+  var TOOLS = ["Canva", "Adobe Photoshop", "CorelDRAW", "Figma", "Affinity"];
   var MAKS_BERKAS = 5 * 1024 * 1024;
   var MAKS_PIKSEL = 1600;
 
