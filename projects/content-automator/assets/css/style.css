@@ -964,10 +964,42 @@ button:disabled {
   pointer-events: none;
 }
 
-.file-picker-label {
+.photo-field .file-picker-label {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 1 1 190px;
+  min-height: 42px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
+  user-select: none;
+  transition: border-color 0.18s, background 0.18s, transform 0.18s;
+}
+
+.photo-field .file-picker-label svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.photo-field .file-picker-label:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.photo-field .file-picker-label:active {
+  transform: translateY(0);
 }
 
 .visually-hidden:focus-visible + .file-picker-label {
@@ -1041,9 +1073,13 @@ button:disabled {
 
 .photo-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 0.55rem;
   flex-wrap: wrap;
+}
+
+.photo-row .btn-mini {
+  min-height: 42px;
 }
 
 .foto-status {

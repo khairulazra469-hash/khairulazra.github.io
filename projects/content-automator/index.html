@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.5): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.6): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.5</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.6</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -158,7 +158,13 @@
           <label for="inpFoto">Foto Produk (opsional, diproses di perangkat Anda)</label>
           <div class="photo-row">
             <input type="file" id="inpFoto" class="visually-hidden" accept="image/*" onchange="tanganiFotoProduk(this)" />
-            <label for="inpFoto" class="btn-mini file-picker-label">&#128247; Pilih Foto Produk</label>
+            <label for="inpFoto" class="btn-mini file-picker-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+                <circle cx="12" cy="13.5" r="3.5" />
+              </svg>
+              <span>Pilih Foto Produk</span>
+            </label>
             <button type="button" class="btn-mini" id="btnHapusFoto" style="display:none" onclick="hapusFotoProduk()">
               Hapus Foto
             </button>
@@ -471,7 +477,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.5" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.6" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>

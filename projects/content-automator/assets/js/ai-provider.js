@@ -1,7 +1,7 @@
 (function () {
   const cfg = window.ContentAutomatorConfig || {};
   const STORAGE_KEY = cfg.STORAGE_AI_SETTINGS_KEY || "ca_ai_settings_v1";
-  const DEFAULT_GEMINI_TEXT_MODEL = "gemini-2.0-flash";
+  const DEFAULT_GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 
   const OPENAI_PRESETS = {
     custom: { id: "custom", label: "OpenAI-compatible (custom)", baseUrl: "" },
@@ -15,17 +15,16 @@
   const MODEL_CATALOG = {
     gemini: {
       text: [
-        { id: "gemini-2.5-flash", label: "gemini-2.5-flash" },
-        { id: "gemini-2.5-pro", label: "gemini-2.5-pro" },
+        { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite" },
+        { id: "gemini-3.5-flash", label: "gemini-3.5-flash" },
+        { id: "gemini-3.5-pro", label: "gemini-3.5-pro" },
         { id: "gemini-2.5-flash-lite", label: "gemini-2.5-flash-lite" },
-        { id: "gemini-2.0-flash", label: "gemini-2.0-flash" },
-        { id: "gemini-2.0-flash-lite", label: "gemini-2.0-flash-lite" }
+        { id: "gemini-2.5-flash", label: "gemini-2.5-flash" }
       ],
       image: [
+        { id: "gemini-3.5-flash-image", label: "gemini-3.5-flash-image" },
         { id: "gemini-2.5-flash-image", label: "gemini-2.5-flash-image" },
-        { id: "gemini-2.0-flash-preview-image-generation", label: "gemini-2.0-flash-preview-image-generation" },
-        { id: "imagen-4.0-generate-001", label: "imagen-4.0-generate-001" },
-        { id: "imagen-3.0-generate-002", label: "imagen-3.0-generate-002" }
+        { id: "imagen-4.0-generate-001", label: "imagen-4.0-generate-001" }
       ]
     },
     openai: {
