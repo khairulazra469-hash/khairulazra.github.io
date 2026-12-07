@@ -1345,6 +1345,35 @@
   window.pindahHalaman = tampilkanHalamanAplikasi;
   window.halamanDariHashAplikasi = halamanDariHashAplikasi;
 
+  function perbaruiTombolSidebar() {
+    const ciut = document.documentElement.getAttribute("data-sidebar") === "collapsed";
+    const btn = document.getElementById("btnSidebarToggle");
+    const icon = document.getElementById("sidebarToggleIcon");
+    if (icon) icon.textContent = ciut ? "›" : "‹";
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(!ciut));
+      btn.title = ciut ? "Tampilkan label navigasi" : "Ciutkan navigasi (ikon saja)";
+      btn.setAttribute("aria-label", ciut ? "Tampilkan label navigasi" : "Ciutkan navigasi (ikon saja)");
+    }
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      const label = JUDUL_HALAMAN[link.getAttribute("data-nav")];
+      if (label) {
+        link.title = label;
+        link.setAttribute("aria-label", label);
+      }
+    });
+  }
+
+  window.gantiSidebarCiut = function () {
+    const berikut = document.documentElement.getAttribute("data-sidebar") === "collapsed" ? "expanded" : "collapsed";
+    document.documentElement.setAttribute("data-sidebar", berikut);
+    try {
+      localStorage.setItem(cfg.STORAGE_SIDEBAR_KEY || "ca_sidebar_collapsed_v1", berikut === "collapsed" ? "1" : "0");
+    } catch (_) {}
+    perbaruiTombolSidebar();
+    showToast(berikut === "collapsed" ? "Navigasi diciutkan — ikon saja." : "Label navigasi ditampilkan lagi.");
+  };
+
   window.bukaSidebarMobile = function () {
     const shell = document.querySelector(".app-shell");
     if (shell) shell.classList.add("sidebar-open");
@@ -1412,6 +1441,7 @@
   perbaruiTombolTema();
   applyAiSettingsToForm();
   tampilkanHalamanAplikasi(halamanDariHashAplikasi(), false);
+  perbaruiTombolSidebar();
   perbaruiPratinjauBrand();
 
   window.ContentScheduler.loadSchedules();
