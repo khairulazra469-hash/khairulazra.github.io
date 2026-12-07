@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.9
+# Content Automator — Trial Publik v2.10
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -112,7 +112,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.9.
+- Tidak ada login atau database cloud pada Trial Publik v2.10.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -141,15 +141,15 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.9 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.9 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.10 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.10 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.9 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.10 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Batasan Trial Publik v2.4
@@ -179,6 +179,9 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.10 — Pengelompokan AI Gambar:** Sumber Gambar, Provider Gambar, dan
+  Model Gambar (termasuk mode ikuti provider teks) kini berada bersama dalam
+  subbagian AI Gambar Poster, bukan terpisah di atas dan di blok teks.
 - **v2.9 — Panel AI disederhanakan:** pengguna cukup menyalakan sakelar
   AI Caption & Brief dan/atau AI Gambar Poster. Field provider yang tidak
   relevan disembunyikan secara progresif; pengguna tidak perlu mengisi

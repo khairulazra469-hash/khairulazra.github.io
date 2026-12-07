@@ -19,11 +19,11 @@
     STORAGE_THEME_KEY: "ca_theme_v1",
     STORAGE_RECENT_LAYOUTS_KEY: "ca_recent_layouts_v1",
     STORAGE_AI_SETTINGS_KEY: "ca_ai_settings_v1",
-    APP_VERSION: "Trial Publik v2.9",
+    APP_VERSION: "Trial Publik v2.10",
     // Tautan masukan penguji. Ganti baris ini dengan URL Google Form Anda
     // bila sudah dibuat; untuk sekarang mengarah ke email pemilik.
     FEEDBACK_URL:
-      "mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.9&body=Halo%2C%20saya%20sudah%20mencoba%20Content%20Automator.%20Masukan%20saya%3A%0A%0A",
+      "mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.10&body=Halo%2C%20saya%20sudah%20mencoba%20Content%20Automator.%20Masukan%20saya%3A%0A%0A",
 
     POSTER_THEMES: {
       "telkom-red": {

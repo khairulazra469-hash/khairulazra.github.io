@@ -275,6 +275,14 @@
       if (el.id && el.id.indexOf("wrap") === 0) return;
       el.style.display = imageOn && imageProvider === "inherit" ? "" : "none";
     });
+    const inheritGeminiFields = document.getElementById("inheritGeminiImageFields");
+    if (inheritGeminiFields) {
+      inheritGeminiFields.style.display = imageOn && imageProvider === "inherit" && activeTextId !== "openai" ? "" : "none";
+    }
+    const inheritOpenAiFields = document.getElementById("inheritOpenAiImageFields");
+    if (inheritOpenAiFields) {
+      inheritOpenAiFields.style.display = imageOn && imageProvider === "inherit" && activeTextId === "openai" ? "" : "none";
+    }
 
     perbaruiVisibilityProviderGambar();
     const quickStatus = document.getElementById("aiQuickStatus");

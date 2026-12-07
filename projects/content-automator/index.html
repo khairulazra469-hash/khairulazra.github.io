@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.9): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.10): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.9</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.10</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -271,26 +271,6 @@
             <option value="provider">AI Teks BYOK — pakai API key Anda</option>
           </select>
         </div>
-        <div class="form-group ai-source-image-field">
-          <label for="aiPosterMode">Sumber Gambar Poster (AI Gambar)</label>
-          <select id="aiPosterMode" onchange="simpanPengaturanAI()">
-            <option value="local">Poster Lokal — tanpa gambar AI</option>
-            <option value="visual">AI Visual + Teks Akurat</option>
-            <option value="full">AI Penuh — eksperimental, teks gambar bisa salah</option>
-          </select>
-        </div>
-        <div class="form-group ai-source-image-field">
-          <label for="aiImageProviderSelect">Provider Gambar</label>
-          <select id="aiImageProviderSelect" onchange="ubahProviderGambarAI(this.value)">
-            <option value="inherit">Ikuti provider teks aktif</option>
-            <option value="gemini">Gemini khusus gambar</option>
-            <option value="openai">OpenAI-compatible khusus gambar</option>
-            <option value="cloudflare">Cloudflare Workers AI</option>
-            <option value="huggingface">Hugging Face Inference</option>
-            <option value="nvidia">NVIDIA NIM</option>
-          </select>
-        </div>
-
         <details class="settings-details" id="aiSettingsDetails">
           <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
           <div class="settings-body">
@@ -318,14 +298,6 @@
               <div class="form-group" id="wrapGeminiTextCustom" style="display:none">
                 <label for="inpGeminiTextModel">Model Teks Gemini Custom</label>
                 <input type="text" id="inpGeminiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
-              </div>
-              <div class="form-group inherit-image-field">
-                <label for="selGeminiImageModel">Model Gambar Gemini (bila gambar mengikuti teks)</label>
-                <select id="selGeminiImageModel" onchange="ubahPilihanModel('gemini', 'image')"></select>
-              </div>
-              <div class="form-group inherit-image-field" id="wrapGeminiImageCustom" style="display:none">
-                <label for="inpGeminiImageModel">Model Gambar Gemini Custom</label>
-                <input type="text" id="inpGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
               </div>
             </div>
 
@@ -358,6 +330,47 @@
                 <label for="inpOpenAiTextModel">Model Teks Custom</label>
                 <input type="text" id="inpOpenAiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
               </div>
+            </div>
+
+            <label class="check-row allow-image-row" for="inpAllowImageGeneration">
+              <input type="checkbox" id="inpAllowImageGeneration" onchange="simpanPengaturanAI()" />
+              <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
+            </label>
+
+            <h3 class="settings-subhead image-subhead">AI Gambar Poster</h3>
+            <div class="form-group ai-source-image-field">
+              <label for="aiPosterMode">Sumber Gambar Poster (AI Gambar)</label>
+              <select id="aiPosterMode" onchange="simpanPengaturanAI()">
+                <option value="local">Poster Lokal — tanpa gambar AI</option>
+                <option value="visual">AI Visual + Teks Akurat</option>
+                <option value="full">AI Penuh — eksperimental, teks gambar bisa salah</option>
+              </select>
+            </div>
+            <div class="form-group ai-source-image-field">
+              <label for="aiImageProviderSelect">Provider Gambar</label>
+              <select id="aiImageProviderSelect" onchange="ubahProviderGambarAI(this.value)">
+                <option value="inherit">Ikuti provider teks aktif</option>
+                <option value="gemini">Gemini khusus gambar</option>
+                <option value="openai">OpenAI-compatible khusus gambar</option>
+                <option value="cloudflare">Cloudflare Workers AI</option>
+                <option value="huggingface">Hugging Face Inference</option>
+                <option value="nvidia">NVIDIA NIM</option>
+              </select>
+            </div>
+            <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: pakai kredensial provider teks aktif — pilih model gambarnya di bawah ini. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
+
+            <div id="inheritGeminiImageFields" style="display:none">
+              <div class="form-group inherit-image-field">
+                <label for="selGeminiImageModel">Model Gambar Gemini (bila gambar mengikuti teks)</label>
+                <select id="selGeminiImageModel" onchange="ubahPilihanModel('gemini', 'image')"></select>
+              </div>
+              <div class="form-group inherit-image-field" id="wrapGeminiImageCustom" style="display:none">
+                <label for="inpGeminiImageModel">Model Gambar Gemini Custom</label>
+                <input type="text" id="inpGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
+              </div>
+            </div>
+
+            <div id="inheritOpenAiImageFields" style="display:none">
               <div class="form-group inherit-image-field">
                 <label for="selOpenAiImageModel">Model Gambar (bila gambar mengikuti teks)</label>
                 <select id="selOpenAiImageModel" onchange="ubahPilihanModel('openai', 'image')"></select>
@@ -367,14 +380,6 @@
                 <input type="text" id="inpOpenAiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
               </div>
             </div>
-
-            <label class="check-row allow-image-row" for="inpAllowImageGeneration">
-              <input type="checkbox" id="inpAllowImageGeneration" onchange="simpanPengaturanAI()" />
-              <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
-            </label>
-
-            <h3 class="settings-subhead image-subhead">AI Gambar Poster</h3>
-            <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: model gambar diambil dari konfigurasi provider teks di atas. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
 
             <div id="dedicatedGeminiImageFields" style="display:none">
               <div class="form-group">
@@ -624,7 +629,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.9" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.10" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>
