@@ -206,6 +206,8 @@ h1 {
 
 .cv[aria-disabled="true"] { border-style: dashed; cursor: not-allowed; }
 
+.cv[href]:hover, .cv[href]:focus-visible { color: var(--text); border-color: var(--text); }
+
 /* ---------- Konten ---------- */
 .content {
   padding: 4rem 0 5rem;
