@@ -78,6 +78,7 @@
       platform: nilaiInput("inpPlatform") || "Instagram",
       nada: nilaiInput("inpNada") || "Santai & Ramah",
       template: nilaiInput("inpTemplate") || "telkom-red",
+      ratio: nilaiInput("inpRasio") || "feed",
       tanggalTayang: nilaiInput("inpTanggalTayang"),
       pic: nilaiInput("inpPic") || "Tim Konten OJT",
       photoSource: posterPhotoSource,
@@ -109,6 +110,24 @@
     return !!(aiSettings && aiSettings.sourceMode === "provider");
   }
 
+  function aiMode() {
+    const fromSelect = nilaiInput("aiModeSelect");
+    if (fromSelect) return fromSelect;
+    if (aiSettings && window.ContentAIProvider) {
+      return window.ContentAIProvider.deriveMode(aiSettings);
+    }
+    return "demo";
+  }
+
+  function aiModeIsWebllm() {
+    return aiMode() === "webllm";
+  }
+
+  function webllmModelId() {
+    if (aiSettings && aiSettings.webllmModelId) return aiSettings.webllmModelId;
+    return window.ContentAIProvider ? window.ContentAIProvider.DEFAULT_WEBLLM_MODEL : "";
+  }
+
   function aiTextReady() {
     const desc = describeAi();
     return !!(desc && desc.readyText);
@@ -127,6 +146,55 @@
     const keyStatus = document.getElementById("aiKeyStatus");
     const desc = describeAi();
     if (!desc) return;
+
+    const modeNow = (aiSettings && aiSettings.mode) || desc.mode || aiMode();
+    const pillDemoTop = document.getElementById("pillDemo");
+    const pillWebllmTop = document.getElementById("pillWebllm");
+    if (pillWebllmTop) {
+      pillWebllmTop.classList.remove("is-active");
+      pillWebllmTop.textContent = "WebLLM • Fase D";
+    }
+    if (pillDemoTop) {
+      pillDemoTop.classList.toggle("is-active", modeNow === "demo");
+      pillDemoTop.textContent = modeNow === "demo" ? "DEMO • Aktif" : "DEMO";
+    }
+
+    if (modeNow === "demo" || modeNow === "webllm") {
+      if (summary) summary.textContent = modeNow === "demo" ? "tanpa konfigurasi" : "model lokal bawaan";
+      if (keyStatus) {
+        keyStatus.textContent =
+          modeNow === "demo"
+            ? "Mode DEMO: tidak ada API key yang dipakai atau disimpan."
+            : "Mode WebLLM: tidak ada API key. Model berjalan lokal di browser ini.";
+      }
+      if (pillAi) {
+        pillAi.classList.remove("is-active");
+        pillAi.textContent = "AI BYOK • Tersedia";
+      }
+      if (modeNow === "webllm") {
+        if (judul) judul.textContent = "Mode aktif: WebLLM";
+        if (pillWebllmTop) {
+          pillWebllmTop.classList.add("is-active");
+          pillWebllmTop.textContent = "WebLLM • Aktif";
+        }
+        const webllm = window.ContentWebLLM;
+        if (deskripsi) {
+          if (!webllm || !webllm.isSupported()) {
+            deskripsi.textContent = "WebLLM tidak didukung di browser ini (WebGPU tidak tersedia). Generate tetap memakai cadangan lokal.";
+          } else if (webllm.loadedModelId()) {
+            deskripsi.textContent = `Caption dan direktur desain memakai model lokal ${webllm.getModel(webllm.loadedModelId()).label}. Poster tetap digambar engine lokal.`;
+          } else {
+            deskripsi.textContent = "Caption dan direktur desain lokal tanpa kunci. Muat model dari halaman Mode bila belum terunduh.";
+          }
+        }
+      } else {
+        if (judul) judul.textContent = "Mode aktif: DEMO";
+        if (deskripsi) deskripsi.textContent = "Poster dan caption dibuat engine lokal di browser ini. Tanpa kunci dan tanpa unduhan model.";
+      }
+      const sidebarModeEarly = document.getElementById("sidebarModeStatus");
+      if (sidebarModeEarly && judul) sidebarModeEarly.textContent = judul.textContent;
+      return;
+    }
 
     if (summary) {
       summary.textContent = desc.readyText
@@ -222,8 +290,8 @@
 
   function perbaruiVisibilityProviderGambar() {
     const selected = nilaiInput("aiImageProviderSelect") || (aiSettings && aiSettings.imageProviderId) || "inherit";
-    const chkImg = document.getElementById("chkAiImage");
-    const imageOn = chkImg ? !!chkImg.checked : true;
+    const modeNow = aiMode();
+    const imageOn = modeNow === "text-image" || modeNow === "full";
     const fields = {
       gemini: "dedicatedGeminiImageFields",
       openai: "dedicatedOpenAiImageFields",
@@ -239,52 +307,73 @@
     if (note) note.style.display = imageOn && selected === "inherit" ? "" : "none";
   }
 
+  const MODE_HINTS = {
+    demo: "DEMO aktif: poster dan caption dibuat engine lokal di browser ini. Form konfigurasi AI disembunyikan.",
+    webllm: "WebLLM aktif: caption dan direktur desain berjalan lokal di browser. Tidak ada konfigurasi provider.",
+    text: "AI Text Generate: caption dan brief dari provider Anda. Poster tetap digambar engine lokal.",
+    "text-image": "AI Text + Image Generate: latar gambar dari AI, teks produk/harga/CTA tetap ditimpakan engine lokal secara akurat.",
+    full: "FULL AI (eksperimental): model gambar ikut membuat teks di dalam gambar. Periksa nama, harga, dan CTA pada hasil."
+  };
+
   function perbaruiModeCepatAI() {
-    const chkText = document.getElementById("chkAiText");
-    const chkImg = document.getElementById("chkAiImage");
-    const textOn = chkText ? !!chkText.checked : aiSourceIsProvider();
-    const imageOn = chkImg ? !!chkImg.checked : !!(aiSettings && aiSettings.posterMode !== "local");
+    const mode = aiMode();
+    const showText = mode === "text" || mode === "text-image" || mode === "full";
+    const showImage = mode === "text-image" || mode === "full";
     const imageProvider = nilaiInput("aiImageProviderSelect") || (aiSettings && aiSettings.imageProviderId) || "inherit";
+    const activeTextId = nilaiInput("aiProviderSelect") || (aiSettings ? aiSettings.activeProviderId : "gemini");
 
     document.querySelectorAll(".ai-source-text-field").forEach((el) => {
       el.style.display = "none";
     });
     document.querySelectorAll(".ai-source-image-field").forEach((el) => {
-      el.style.display = imageOn ? "" : "none";
+      el.style.display = showImage ? "" : "none";
     });
+    // Baris "Sumber Gambar Poster" lama selalu disembunyikan: mode yang mengatur.
+    const posterModeEl = document.getElementById("aiPosterMode");
+    if (posterModeEl && posterModeEl.closest) {
+      const wrap = posterModeEl.closest(".form-group");
+      if (wrap) wrap.style.display = "none";
+    }
 
     const details = document.getElementById("aiSettingsDetails");
     if (details) {
-      const anyOn = textOn || imageOn;
-      details.style.display = anyOn ? "" : "none";
-      if (anyOn) details.open = true;
+      details.style.display = showText ? "" : "none";
+      if (showText) details.open = true;
     }
 
-    const showTextBlocks = textOn || (imageOn && imageProvider === "inherit");
-    const activeTextId = aiSettings ? aiSettings.activeProviderId : "gemini";
+    const wrapTextProvider = document.getElementById("wrapAiTextProvider");
+    if (wrapTextProvider) wrapTextProvider.style.display = showText ? "" : "none";
     const geminiFields = document.getElementById("geminiFields");
-    if (geminiFields) geminiFields.style.display = showTextBlocks && activeTextId !== "openai" ? "" : "none";
+    if (geminiFields) geminiFields.style.display = showText && activeTextId !== "openai" ? "" : "none";
     const openaiFields = document.getElementById("openaiFields");
-    if (openaiFields) openaiFields.style.display = showTextBlocks && activeTextId === "openai" ? "" : "none";
+    if (openaiFields) openaiFields.style.display = showText && activeTextId === "openai" ? "" : "none";
 
     document.querySelectorAll(".text-subhead").forEach((el) => {
-      el.style.display = showTextBlocks ? "" : "none";
+      el.style.display = showText ? "" : "none";
     });
     document.querySelectorAll(".image-subhead").forEach((el) => {
-      el.style.display = imageOn ? "" : "none";
+      el.style.display = showImage ? "" : "none";
+    });
+    document.querySelectorAll(".allow-image-row").forEach((el) => {
+      el.style.display = showImage ? "" : "none";
     });
     document.querySelectorAll(".inherit-image-field").forEach((el) => {
       if (el.id && el.id.indexOf("wrap") === 0) return;
-      el.style.display = imageOn && imageProvider === "inherit" ? "" : "none";
+      el.style.display = showImage && imageProvider === "inherit" ? "" : "none";
     });
     const inheritGeminiFields = document.getElementById("inheritGeminiImageFields");
     if (inheritGeminiFields) {
-      inheritGeminiFields.style.display = imageOn && imageProvider === "inherit" && activeTextId !== "openai" ? "" : "none";
+      inheritGeminiFields.style.display = showImage && imageProvider === "inherit" && activeTextId !== "openai" ? "" : "none";
     }
     const inheritOpenAiFields = document.getElementById("inheritOpenAiImageFields");
     if (inheritOpenAiFields) {
-      inheritOpenAiFields.style.display = imageOn && imageProvider === "inherit" && activeTextId === "openai" ? "" : "none";
+      inheritOpenAiFields.style.display = showImage && imageProvider === "inherit" && activeTextId === "openai" ? "" : "none";
     }
+
+    const webllmCard = document.getElementById("webllmCard");
+    if (webllmCard) webllmCard.hidden = mode !== "webllm";
+    const hint = document.getElementById("aiModeHint");
+    if (hint) hint.textContent = MODE_HINTS[mode] || MODE_HINTS.demo;
 
     perbaruiVisibilityProviderGambar();
     const quickStatus = document.getElementById("aiQuickStatus");
@@ -292,32 +381,189 @@
     if (quickStatus) quickStatus.textContent = keyStatus ? keyStatus.textContent : "";
   }
 
+  function aiCredentialSignature(settings) {
+    if (!settings || !window.ContentAIProvider) return "";
+    const n = window.ContentAIProvider.normalizeSettings(settings);
+    return JSON.stringify({
+      a: n.activeProviderId,
+      i: n.imageProviderId,
+      al: n.allowImageGeneration,
+      p: n.providers,
+      ip: n.imageProviders
+    });
+  }
+
+  function updateAiDirtyStatus() {
+    const el = document.getElementById("aiDirtyStatus");
+    if (!el || !window.ContentAIProvider) return false;
+    let dirty = false;
+    try {
+      dirty = aiCredentialSignature(collectAiSettingsFromForm(false)) !== aiCredentialSignature(aiSettings);
+    } catch (_) {
+      dirty = false;
+    }
+    el.textContent = dirty
+      ? "● Ada perubahan yang belum disimpan. Klik Simpan AI Provider — Generate memakai konfigurasi yang sudah tersimpan."
+      : "Konfigurasi tersimpan di perangkat ini.";
+    el.classList.toggle("is-dirty", dirty);
+    return dirty;
+  }
+
+  window.ubahModePenggunaan = function (mode) {
+    if (!window.ContentAIProvider) return;
+    const saved = window.ContentAIProvider.loadSettings();
+    const next = window.ContentAIProvider.normalizeSettings(
+      Object.assign({}, saved, {
+        mode: mode,
+        // Memilih mode bergambar berarti niat memakai gambar AI; konfirmasi
+        // biaya per generate tetap berlaku sebelum panggilan gambar.
+        allowImageGeneration: mode === "text-image" || mode === "full" ? true : saved.allowImageGeneration
+      })
+    );
+    aiSettings = window.ContentAIProvider.saveSettings(next);
+    const sel = document.getElementById("aiModeSelect");
+    if (sel) sel.value = mode;
+    setelNilaiInput("aiSourceMode", aiSettings.sourceMode);
+    setelNilaiInput("aiPosterMode", aiSettings.posterMode);
+    const allowEl = document.getElementById("inpAllowImageGeneration");
+    if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
+    if (aiSettings.posterMode === "local") {
+      aiBackgroundSource = null;
+      aiBrief = null;
+      aiPosterMeta = null;
+    }
+    perbaruiModeCepatAI();
+    refreshModeStatus();
+    updateAiDirtyStatus();
+    perbaruiPratinjauPrompt();
+    if (mode === "webllm") refreshWebllmCard();
+    if (aiSettings.posterMode === "local") renderVarianPoster(bacaInputForm());
+    const labels = {
+      demo: "Mode DEMO aktif. Poster dan caption memakai engine lokal.",
+      webllm: "Mode WebLLM aktif. Caption dan direktur desain berjalan lokal di browser.",
+      text: aiTextReady() ? "Mode AI Text Generate aktif." : "Mode AI Text dipilih — isi lalu Simpan AI Provider agar siap.",
+      "text-image": aiImageReady() ? "Mode AI Text + Image aktif." : "Mode AI Text + Image dipilih — lengkapi form lalu Simpan AI Provider.",
+      full: "Mode FULL AI aktif (eksperimental). Periksa teks gambar dengan teliti."
+    };
+    showToast(labels[mode] || "Mode berubah.");
+  };
+
+  function refreshWebllmCard() {
+    const api = window.ContentWebLLM;
+    const sel = document.getElementById("selWebllmModel");
+    const status = document.getElementById("webllmStatus");
+    const btnLoad = document.getElementById("btnMuatWebllm");
+    if (sel && api && !sel.options.length) {
+      api.MODELS.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = `${m.label} — ${m.approxSize}`;
+        opt.title = m.note;
+        sel.appendChild(opt);
+      });
+    }
+    if (sel) sel.value = webllmModelId();
+    if (!status || !api) return;
+    if (!api.isSupported()) {
+      status.textContent = "WebLLM tidak didukung di browser ini (WebGPU tidak tersedia). Mode DEMO tetap berfungsi penuh.";
+      if (btnLoad) btnLoad.disabled = true;
+      if (sel) sel.disabled = true;
+      return;
+    }
+    if (btnLoad) btnLoad.disabled = false;
+    if (sel) sel.disabled = false;
+    const modelId = sel ? sel.value : webllmModelId();
+    if (api.loadedModelId() === modelId) {
+      status.textContent = `Model aktif: ${api.getModel(modelId).label}. Caption dan direktur desain berjalan lokal.`;
+    } else if (api.hasConsent(modelId)) {
+      status.textContent = "Model sudah berada di cache browser ini. Klik Muat Model untuk mengaktifkannya, atau langsung klik Generate.";
+    } else {
+      status.textContent = `Model belum diunduh (${api.getModel(modelId).approxSize}). Klik Muat Model untuk menyetujui unduhan pertama pada perangkat ini.`;
+    }
+  }
+
+  window.ubahModelWebllm = function (modelId) {
+    if (!window.ContentAIProvider) return;
+    const saved = window.ContentAIProvider.loadSettings();
+    saved.webllmModelId = modelId;
+    aiSettings = window.ContentAIProvider.saveSettings(saved);
+    const api = window.ContentWebLLM;
+    if (api && api.loadedModelId() && api.loadedModelId() !== modelId) {
+      api.unload();
+    }
+    refreshWebllmCard();
+    if (api) showToast(`Model WebLLM dipilih: ${api.getModel(modelId).label}. ${api.getModel(modelId).note}`);
+  };
+
+  window.muatModelWebllm = async function () {
+    const api = window.ContentWebLLM;
+    if (!api) return;
+    const modelId = webllmModelId();
+    const status = document.getElementById("webllmStatus");
+    const wrap = document.getElementById("webllmProgressWrap");
+    const bar = document.getElementById("webllmProgressBar");
+    const text = document.getElementById("webllmProgressText");
+    const btn = document.getElementById("btnMuatWebllm");
+    if (btn) btn.disabled = true;
+    if (wrap) wrap.hidden = false;
+    try {
+      await api.loadModel(modelId, {
+        consented: true,
+        onProgress: (report) => {
+          const progress = typeof report.progress === "number" ? report.progress : 0;
+          if (bar) bar.style.width = `${Math.round(progress * 100)}%`;
+          if (text) text.textContent = report.text || `Mengunduh model… ${Math.round(progress * 100)}%`;
+          if (status) status.textContent = "Mengunduh/menyiapkan model WebLLM…";
+        }
+      });
+      if (bar) bar.style.width = "100%";
+      if (text) text.textContent = "Model WebLLM siap dipakai pada mode WebLLM.";
+      showToast("Model WebLLM berhasil dimuat. Mode WebLLM siap dipakai.");
+    } catch (err) {
+      if (text) text.textContent = "";
+      showToast(`Model WebLLM gagal dimuat — mode DEMO tetap berfungsi. ${err.userMessage || err.message || ""}`.trim());
+    } finally {
+      if (btn) btn.disabled = false;
+      refreshWebllmCard();
+      refreshModeStatus();
+    }
+  };
+
+  window.hapusCacheWebllm = async function () {
+    const api = window.ContentWebLLM;
+    if (!api) return;
+    try {
+      await api.clearCache();
+      const bar = document.getElementById("webllmProgressBar");
+      if (bar) bar.style.width = "0%";
+      refreshWebllmCard();
+      refreshModeStatus();
+      showToast("Cache model WebLLM dihapus dari browser ini.");
+    } catch (_) {
+      showToast("Cache model WebLLM tidak dapat dihapus pada browser ini.");
+    }
+  };
+
+  // Nama lama dipertahankan sebagai jembatan; UI kini memakai dropdown Mode.
   window.ubahToggleAiTeks = function (checked) {
-    const sel = document.getElementById("aiSourceMode");
-    if (sel) sel.value = checked ? "provider" : "demo";
-    window.simpanPengaturanAI(true);
-    showToast(checked ? (aiTextReady() ? "AI Caption & Brief aktif." : "AI Caption dinyalakan — isi API key & model teks di bawah.") : "AI Caption mati — memakai template lokal.");
+    window.ubahModePenggunaan(checked ? "text" : "demo");
   };
 
   window.ubahToggleAiGambar = function (checked) {
-    const modeSel = document.getElementById("aiPosterMode");
-    const allowEl = document.getElementById("inpAllowImageGeneration");
-    if (checked) {
-      if (modeSel && modeSel.value === "local") modeSel.value = "visual";
-      if (allowEl) allowEl.checked = true;
-    } else {
-      if (modeSel) modeSel.value = "local";
-      if (allowEl) allowEl.checked = false;
-    }
-    window.simpanPengaturanAI(true);
-    showToast(checked ? (aiImageReady() ? "AI Gambar Poster aktif." : "AI Gambar dinyalakan — lengkapi kredensial/model gambar di bawah.") : "AI Gambar mati — memakai poster lokal.");
+    window.ubahModePenggunaan(checked ? "text-image" : "text");
   };
 
   window.ubahProviderGambarAI = function () {
-    aiSettings = collectAiSettingsFromForm();
-    applyAiSettingsToForm();
-    const desc = describeAi();
-    showToast(desc && desc.readyImage ? `Provider gambar aktif: ${desc.imageProviderLabel} (${desc.imageModel}).` : "Provider gambar dipilih. Lengkapi kredensial/model gambar agar siap dipakai.");
+    if (!window.ContentAIProvider) return;
+    perbaruiModeCepatAI();
+    updateAiDirtyStatus();
+    const draft = collectAiSettingsFromForm(false);
+    const desc = window.ContentAIProvider.describeSettings(draft);
+    showToast(
+      desc && desc.readyImage
+        ? `Provider gambar ${desc.imageModel} siap — klik Simpan AI Provider untuk menyimpannya.`
+        : "Provider gambar dipilih. Lengkapi kredensial/model gambar, lalu Simpan AI Provider."
+    );
   };
 
   function aturDropdownModel(provider, kind, storedValue) {
@@ -368,14 +614,14 @@
       const inp = document.getElementById(ids.input);
       if (inp) inp.focus();
     }
-    aiSettings = collectAiSettingsFromForm();
-    refreshModeStatus();
+    updateAiDirtyStatus();
     perbaruiPratinjauPrompt();
   };
 
   function applyAiSettingsToForm() {
     if (!aiSettings || !window.ContentAIProvider) return;
     setelNilaiInput("aiSourceMode", aiSettings.sourceMode);
+    setelNilaiInput("aiModeSelect", aiSettings.mode || "demo");
     setelNilaiInput("aiProviderSelect", aiSettings.activeProviderId);
     const gemini = aiSettings.providers.gemini || {};
     const openai = aiSettings.providers.openai || {};
@@ -391,10 +637,6 @@
     setelNilaiInput("aiImageProviderSelect", aiSettings.imageProviderId || "inherit");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
-    const chkText = document.getElementById("chkAiText");
-    if (chkText) chkText.checked = aiSettings.sourceMode === "provider";
-    const chkImg = document.getElementById("chkAiImage");
-    if (chkImg) chkImg.checked = aiSettings.posterMode !== "local" && !!aiSettings.allowImageGeneration;
     const ip = aiSettings.imageProviders || {};
     setelNilaiInput("inpDedicatedGeminiImageApiKey", (ip.gemini || {}).apiKey || "");
     aturDropdownModel("dedicated-gemini", "image", (ip.gemini || {}).imageModel || "");
@@ -416,27 +658,29 @@
     if (openaiFields) openaiFields.style.display = aiSettings.activeProviderId === "openai" ? "" : "none";
     refreshModeStatus();
     perbaruiModeCepatAI();
+    refreshWebllmCard();
+    updateAiDirtyStatus();
     perbaruiPratinjauPrompt();
   }
 
-  function collectAiSettingsFromForm() {
+  // Mengambil draft dari form. Kredensial/model hanya ditulis ke
+  // localStorage bila saveToStorage=true (tombol Simpan AI Provider);
+  // dropdown Mode berlaku langsung lewat ubahModePenggunaan.
+  function collectAiSettingsFromForm(saveToStorage) {
     if (!window.ContentAIProvider) return aiSettings;
     const current = aiSettings || window.ContentAIProvider.loadSettings();
     const next = JSON.parse(JSON.stringify(current));
-    const chkText = document.getElementById("chkAiText");
-    next.sourceMode = chkText ? (chkText.checked ? "provider" : "demo") : nilaiInput("aiSourceMode") === "provider" ? "provider" : "demo";
+    const mode = nilaiInput("aiModeSelect") || next.mode || "demo";
+    next.mode = mode;
+    const fields = window.ContentAIProvider.modeFields(mode);
+    next.sourceMode = fields.sourceMode;
+    next.posterMode = fields.posterMode;
     next.activeProviderId = nilaiInput("aiProviderSelect") === "openai" ? "openai" : "gemini";
-    const posterModeValue = nilaiInput("aiPosterMode");
-    const chkImg = document.getElementById("chkAiImage");
-    if (chkImg) {
-      next.posterMode = chkImg.checked ? (posterModeValue === "full" ? "full" : "visual") : "local";
-    } else {
-      next.posterMode = posterModeValue === "local" || posterModeValue === "full" ? posterModeValue : "visual";
-    }
     const imageProviderValue = nilaiInput("aiImageProviderSelect");
     next.imageProviderId = ["inherit", "gemini", "openai", "cloudflare", "huggingface", "nvidia"].includes(imageProviderValue) ? imageProviderValue : "inherit";
     const allowEl = document.getElementById("inpAllowImageGeneration");
-    next.allowImageGeneration = chkImg ? !!chkImg.checked : !!(allowEl && allowEl.checked);
+    next.allowImageGeneration =
+      mode === "text-image" || mode === "full" ? !!(allowEl && allowEl.checked) : fields.allowImageGeneration;
     next.providers = next.providers || {};
     next.providers.gemini = Object.assign({}, current.providers.gemini || {}, {
       apiKey: nilaiInput("inpGeminiApiKey"),
@@ -477,17 +721,19 @@
       }
     };
     void currentIp;
-    aiSettings = window.ContentAIProvider.saveSettings(next);
-    return aiSettings;
+    const normalized = window.ContentAIProvider.normalizeSettings(next);
+    if (saveToStorage) {
+      aiSettings = window.ContentAIProvider.saveSettings(normalized);
+      return aiSettings;
+    }
+    return normalized;
   }
 
   function refreshAiSettingsFromForm() {
-    const collected = collectAiSettingsFromForm();
-    if (collected) {
-      refreshModeStatus();
-      perbaruiPratinjauPrompt();
-    }
-    return collected;
+    // Generate memakai konfigurasi yang sudah disimpan. Isian yang belum
+    // disimpan tidak dipakai diam-diam; pengguna menekan Simpan AI Provider.
+    updateAiDirtyStatus();
+    return aiSettings;
   }
 
   function perbaruiPratinjauPrompt() {
@@ -502,47 +748,42 @@
 
   window.simpanPengaturanAI = function (silent) {
     if (!window.ContentAIProvider) return;
-    aiSettings = collectAiSettingsFromForm();
+    aiSettings = collectAiSettingsFromForm(true);
     if (aiSettings.posterMode === "local") {
       aiBackgroundSource = null;
       aiBrief = null;
       aiPosterMeta = null;
     }
     applyAiSettingsToForm();
-    if (!silent) showToast("Pengaturan AI tersimpan hanya di perangkat ini.");
+    if (!silent) showToast("AI Provider tersimpan hanya di perangkat ini.");
   };
 
-  window.ubahSumberGenerate = function () {
-    window.simpanPengaturanAI(true);
-    refreshModeStatus();
-    if (!aiSourceIsProvider()) {
-      if (aiSettings.posterMode === "local") {
-        aiBackgroundSource = null;
-        aiBrief = null;
-        aiPosterMeta = null;
-        setPosterSourceLabel("Template lokal");
-        renderVarianPoster(bacaInputForm());
-        showToast("Caption Demo Lokal aktif. AI gambar juga sedang Poster Lokal.");
-      } else {
-        showToast(aiImageReady() ? "Caption Demo Lokal aktif. AI gambar tetap dapat dipakai terpisah." : "Caption Demo Lokal aktif. AI gambar belum siap; poster memakai engine lokal.");
-      }
-    } else {
-      showToast(aiTextReady() ? "AI Teks BYOK aktif untuk Generate berikutnya." : "AI Teks dipilih, tetapi provider teks belum siap. Isi API key dan model teks.");
-    }
+  // Select tersembunyi lama: kini mengikuti dropdown Mode.
+  window.ubahSumberGenerate = function (value) {
+    const source = value || nilaiInput("aiSourceMode");
+    const mode = source === "webllm" ? "webllm" : source === "provider" ? "text" : "demo";
+    window.ubahModePenggunaan(mode);
   };
 
   window.ubahProviderAI = function () {
-    aiSettings = collectAiSettingsFromForm();
-    applyAiSettingsToForm();
-    const desc = describeAi();
-    showToast(`Provider aktif: ${desc ? desc.providerLabel : "Gemini"}. Konfigurasi provider lain tetap tersimpan terpisah di perangkat ini.`);
+    perbaruiModeCepatAI();
+    updateAiDirtyStatus();
+    const draft = collectAiSettingsFromForm(false);
+    const desc = window.ContentAIProvider ? window.ContentAIProvider.describeSettings(draft) : null;
+    showToast(`Provider teks dipilih: ${desc ? desc.providerLabel : "Gemini"}. Klik Simpan AI Provider untuk menyimpannya.`);
   };
 
   window.ubahPresetOpenAI = function (presetId) {
     const preset = window.ContentAIProvider && window.ContentAIProvider.OPENAI_PRESETS[presetId];
     if (preset && preset.baseUrl) setelNilaiInput("inpOpenAiBaseUrl", preset.baseUrl);
-    aiSettings = collectAiSettingsFromForm();
-    applyAiSettingsToForm();
+    if (window.ContentAIProvider) {
+      const draft = collectAiSettingsFromForm(false);
+      const options = window.ContentAIProvider.getModelOptions("openai", presetId, "text");
+      void draft;
+      void options;
+    }
+    updateAiDirtyStatus();
+    perbaruiPratinjauPrompt();
   };
 
   window.toggleVisibilitasKunci = function (id, btn) {
@@ -555,7 +796,7 @@
 
   window.hapusKunciAI = function () {
     if (!window.ContentAIProvider) return;
-    const current = collectAiSettingsFromForm();
+    const current = collectAiSettingsFromForm(false);
     aiSettings = window.ContentAIProvider.clearApiKey(current.activeProviderId, current);
     applyAiSettingsToForm();
     showToast("API key provider aktif dihapus dari perangkat ini.");
@@ -564,10 +805,10 @@
   window.tesKoneksiAI = async function () {
     const btn = document.getElementById("btnTestAi");
     if (!window.ContentAIProvider) return;
-    aiSettings = collectAiSettingsFromForm();
-    applyAiSettingsToForm();
-    if (!aiTextReady()) {
-      showToast("Provider belum siap untuk tes. Isi API key, model teks, dan base URL yang valid.");
+    const draft = collectAiSettingsFromForm(false);
+    const draftDesc = window.ContentAIProvider.describeSettings(draft);
+    if (!draftDesc.readyText) {
+      showToast("Provider belum siap untuk tes. Isi API key, model teks, dan base URL yang valid, lalu Simpan AI Provider.");
       return;
     }
     if (btn) {
@@ -575,9 +816,10 @@
       btn.textContent = "Menghubungi...";
     }
     try {
-      const result = await window.ContentAIProvider.testConnection(aiSettings);
+      const needsSave = aiCredentialSignature(draft) !== aiCredentialSignature(aiSettings);
+      const result = await window.ContentAIProvider.testConnection(draft);
       refreshModeStatus();
-      showToast(result.message);
+      showToast(result.message + (needsSave ? " Pengujian memakai isian saat ini — klik Simpan AI Provider untuk menyimpannya." : ""));
     } catch (err) {
       showToast(err.userMessage || err.message || "Tes koneksi gagal.");
     } finally {
@@ -596,6 +838,21 @@
 
   async function generateCaptionsOnly(data) {
     refreshAiSettingsFromForm();
+    if (aiModeIsWebllm() && window.ContentWebLLM) {
+      try {
+        const result = await window.ContentWebLLM.generateCaptions(data, webllmModelId(), {});
+        aiCaptionMeta = {
+          label: `WebLLM • ${result.textModel}`,
+          providerLabel: "WebLLM",
+          textModel: result.textModel
+        };
+        setCaptionSourceLabel(`WebLLM • ${result.textModel}`);
+        return result.captions;
+      } catch (err) {
+        showToast(`WebLLM gagal — memakai cadangan lokal. ${err.userMessage || err.message || ""}`.trim());
+        return fallbackCaptions(data);
+      }
+    }
     if (!aiSourceIsProvider() || !aiTextReady() || !window.ContentAIProvider) {
       return fallbackCaptions(data);
     }
@@ -685,7 +942,7 @@
     if (!aiBackgroundSource) return null;
     const layoutId = aiPosterMeta && aiPosterMeta.posterMode === "full" ? "ai-penuh" : "ai-visual";
     const paletteId = (window.PosterEngine.defaultSpec(data) || {}).paletteId;
-    const spec = { layoutId, paletteId };
+    const spec = { layoutId, paletteId, ratio: (data && data.ratio) || "feed" };
     const cnv = document.createElement("canvas");
     const dataUrl = window.PosterEngine.renderVariant(data, spec, cnv);
     const palette = window.PosterEngine.getPalette ? window.PosterEngine.getPalette(paletteId, data) : null;
@@ -756,8 +1013,8 @@
     });
   }
 
-  function renderVarianPoster(data) {
-    currentVariants = window.PosterEngine.generateVariants(data, 6);
+  function renderVarianPoster(data, directive) {
+    currentVariants = window.PosterEngine.generateVariants(data, 6, directive || null);
     selectedVariantId = currentVariants.length ? currentVariants[0].id : null;
     renderGallery(currentVariants);
     renderMainPoster(data, getSelectedVariant() ? getSelectedVariant().spec : null);
@@ -895,11 +1152,13 @@
 
     if (btn) {
       btn.disabled = true;
-      btn.textContent = useAiText
-        ? `Menghubungi AI teks ${desc.providerLabel} milik Anda...`
-        : desc && desc.readyImage
-          ? `Membuat visual AI (${desc.imageProviderLabel})...`
-          : "Membuat poster lokal, caption & jadwal...";
+      btn.textContent = aiModeIsWebllm()
+        ? "WebLLM lokal membuat caption & direktur desain..."
+        : useAiText
+          ? `Menghubungi AI teks ${desc.providerLabel} milik Anda...`
+          : desc && desc.readyImage
+            ? `Membuat visual AI (${desc.imageProviderLabel})...`
+            : "Membuat poster lokal, caption & jadwal...";
     }
     aiBusy = true;
 
@@ -911,8 +1170,36 @@
       let captionsResult;
       let brief = null;
       let campaignFailed = false;
+      let layoutDirective = null;
 
-      if (useAiText && window.ContentAIProvider) {
+      if (aiModeIsWebllm() && window.ContentWebLLM) {
+        try {
+          const capResult = await window.ContentWebLLM.generateCaptions(formData, webllmModelId(), {});
+          captionsResult = capResult.captions;
+          aiCaptionMeta = {
+            label: `WebLLM • ${capResult.textModel}`,
+            providerLabel: "WebLLM",
+            textModel: capResult.textModel
+          };
+          setCaptionSourceLabel(`WebLLM • ${capResult.textModel}`);
+          if (btn) btn.textContent = "Direktur desain WebLLM memilih layout...";
+          try {
+            layoutDirective = await window.ContentWebLLM.generateDesignDirective(formData, webllmModelId(), {});
+            if (layoutDirective && (layoutDirective.layoutId || layoutDirective.paletteId)) {
+              renderVarianPoster(formData, layoutDirective);
+              if (layoutDirective.rationale) {
+                setPosterStatus(`Direktur desain WebLLM: ${layoutDirective.rationale}`);
+              }
+            }
+          } catch (_) {
+            // Direktur desain gagal bersifat opsional: varian aturan tetap dipakai.
+          }
+        } catch (err) {
+          campaignFailed = true;
+          showToast(`WebLLM gagal — memakai cadangan lokal. ${err.userMessage || err.message || ""}`.trim());
+          captionsResult = fallbackCaptions(formData);
+        }
+      } else if (useAiText && window.ContentAIProvider) {
         try {
           const campaign = await window.ContentAIProvider.generateCampaign(formData, aiSettings);
           captionsResult = campaign.captions;
@@ -951,6 +1238,8 @@
         }
       } else if (aiSourceIsProvider() && aiTextReady()) {
         posterSourceLabel = "Poster lokal (caption AI BYOK)";
+      } else if (aiModeIsWebllm()) {
+        posterSourceLabel = layoutDirective ? "Poster lokal (direktur desain WebLLM)" : "Poster lokal (caption WebLLM)";
       }
 
       const selectedVariant = getSelectedVariant();
@@ -1028,8 +1317,12 @@
         setPosterStatus(`AI Visual + Teks Akurat siap diunduh • Jadwal tersimpan di kalender browser untuk ${formData.tanggalTayang}.`);
         showToast(aiCaptionMeta.providerLabel ? "Berhasil! Caption AI, visual AI, teks akurat, dan jadwal lokal telah dibuat." : "Berhasil! Visual AI dengan teks akurat dan jadwal lokal telah dibuat.");
       } else if (aiCaptionMeta.providerLabel) {
-        setPosterStatus(`Caption AI ${aiCaptionMeta.providerLabel} + poster lokal siap diunduh • Jadwal tersimpan untuk ${formData.tanggalTayang}.`);
-        showToast("Berhasil! Caption AI BYOK dan poster lokal telah dibuat.");
+        const rationaleSuffix =
+          typeof layoutDirective !== "undefined" && layoutDirective && layoutDirective.rationale
+            ? ` • Direktur desain: ${layoutDirective.rationale}`
+            : "";
+        setPosterStatus(`Caption ${aiCaptionMeta.providerLabel} + poster lokal siap diunduh${rationaleSuffix} • Jadwal tersimpan untuk ${formData.tanggalTayang}.`);
+        showToast(`Berhasil! Caption ${aiCaptionMeta.providerLabel} dan poster lokal telah dibuat.`);
       } else {
         setPosterStatus(`Poster lokal siap diunduh • Jadwal tersimpan di kalender browser untuk ${formData.tanggalTayang}.`);
         showToast("Berhasil! Poster lokal, 3 variasi caption & jadwal kalender browser telah dibuat.");
@@ -1129,6 +1422,181 @@
     link.href = canvas.toDataURL("image/png");
     link.click();
     showToast("File poster PNG berhasil diunduh.");
+  };
+
+  // --- Ekspor paket: PNG + caption + metadata proyek dalam satu ZIP ---
+  const CRC_TABLE = (() => {
+    const table = new Int32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function base64ToBytes(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function zipStore(files) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    const central = [];
+    let offset = 0;
+    files.forEach((file) => {
+      const nameBytes = encoder.encode(file.name);
+      const crc = crc32(file.data);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(8, 0, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, file.data.length, true);
+      local.setUint32(22, file.data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, file.data);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true);
+      cen.setUint16(6, 20, true);
+      cen.setUint16(10, 0, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint16(20, file.data.length, true);
+      cen.setUint16(24, file.data.length, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset += 30 + nameBytes.length + file.data.length;
+    });
+    const centralSize = central.reduce((sum, c) => sum + c.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+  }
+
+  window.unduhPaketKonten = function () {
+    const canvas = document.getElementById("posterCanvas");
+    if (!canvas) return;
+    const data = bacaInputForm();
+    const slug = (data.produk || "poster-promo").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "poster-promo";
+    const caption = currentCaptions[selectedCaptionIndex] || currentCaptions[0] || null;
+    const selected = getSelectedVariant();
+    const meta = {
+      produk: data.produk,
+      harga: data.harga,
+      platform: data.platform,
+      tanggalTayang: data.tanggalTayang,
+      rasio: data.ratio || "feed",
+      mode: (aiSettings && aiSettings.mode) || "demo",
+      sumberCaption: aiCaptionMeta.label || "Engine lokal",
+      modelTeks: aiCaptionMeta.textModel || "",
+      varian: selected ? { layout: selected.layoutName, palet: selected.paletteName } : null,
+      alasanDesain: aiBrief ? aiBrief.rationale || "" : "",
+      dieksporPada: new Date().toISOString(),
+      catatan: "Metadata ini tidak memuat API key, prompt mentah, atau data akun."
+    };
+    const encoder = new TextEncoder();
+    const files = [
+      { name: `poster-${slug}.png`, data: base64ToBytes(canvas.toDataURL("image/png").split(",")[1] || "") },
+      {
+        name: `caption-${slug}.txt`,
+        data: encoder.encode(caption ? `${caption.teks}\n\n${caption.hashtags}` : "(caption belum dibuat)")
+      },
+      { name: `metadata-${slug}.json`, data: encoder.encode(JSON.stringify(meta, null, 2)) }
+    ];
+    const blob = zipStore(files);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `paket-${slug}.zip`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("Paket konten (PNG + caption + metadata) berhasil diunduh.");
+  };
+
+  // --- Ekstraksi warna dari logo/foto untuk Brand Kit ---
+  window.ambilWarnaDariGambar = async function (inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type || "")) {
+      showToast("File yang dipilih bukan gambar.");
+      inputEl.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      showToast("Ukuran gambar melebihi 8 MB. Pilih gambar yang lebih kecil.");
+      inputEl.value = "";
+      return;
+    }
+    const status = document.getElementById("extractColorStatus");
+    const wrap = document.getElementById("extractedColors");
+    if (status) status.textContent = "Menganalisis warna dominan…";
+    const colors =
+      window.ContentColorUtils && window.ContentColorUtils.extractColorsFromFile
+        ? await window.ContentColorUtils.extractColorsFromFile(file, 5)
+        : [];
+    inputEl.value = "";
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    if (!colors.length) {
+      if (status) status.textContent = "Warna tidak dapat dibaca dari gambar ini. Coba gambar lain.";
+      return;
+    }
+    colors.forEach((hex) => {
+      const chip = document.createElement("span");
+      chip.className = "extracted-swatch";
+      const dot = document.createElement("span");
+      dot.className = "sw-chip";
+      dot.style.background = hex;
+      const label = document.createElement("span");
+      label.textContent = hex;
+      const btnUtama = document.createElement("button");
+      btnUtama.type = "button";
+      btnUtama.textContent = "→ Utama";
+      btnUtama.title = `Jadikan ${hex} sebagai warna utama`;
+      btnUtama.onclick = () => {
+        const input = document.getElementById("inpWarnaUtama");
+        if (input) input.value = hex;
+        if (typeof perbaruiPratinjauBrand === "function") perbaruiPratinjauBrand();
+        window.renderVarianDariForm();
+        showToast(`Warna utama diatur ke ${hex}.`);
+      };
+      const btnAksen = document.createElement("button");
+      btnAksen.type = "button";
+      btnAksen.textContent = "Aksen";
+      btnAksen.title = `Jadikan ${hex} sebagai warna aksen`;
+      btnAksen.onclick = () => {
+        const input = document.getElementById("inpWarnaAksen");
+        if (input) input.value = hex;
+        if (typeof perbaruiPratinjauBrand === "function") perbaruiPratinjauBrand();
+        window.renderVarianDariForm();
+        showToast(`Warna aksen diatur ke ${hex}.`);
+      };
+      chip.appendChild(dot);
+      chip.appendChild(label);
+      chip.appendChild(btnUtama);
+      chip.appendChild(btnAksen);
+      wrap.appendChild(chip);
+    });
+    if (status) status.textContent = "Pilih warna untuk dijadikan utama atau aksen.";
   };
 
   // Nama lama dipertahankan (tombol lama mungkin masih memanggilnya),
@@ -1536,6 +2004,7 @@
     "inpLarangan",
     "inpPlatform",
     "inpNada",
+    "inpRasio",
     "inpTanggalTayang"
   ].forEach((id) => {
     const el = document.getElementById(id);
@@ -1554,4 +2023,11 @@
       if (el) el.addEventListener("input", perbaruiPratinjauPrompt);
     }
   );
+
+  // Setiap perubahan pada panel Mode menandai konfigurasi yang belum disimpan.
+  const aiPanel = document.getElementById("aiProviderPanel");
+  if (aiPanel) {
+    aiPanel.addEventListener("input", () => updateAiDirtyStatus());
+    aiPanel.addEventListener("change", () => updateAiDirtyStatus());
+  }
 })();

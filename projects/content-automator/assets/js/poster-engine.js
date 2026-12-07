@@ -2,6 +2,16 @@
   const cfg = window.ContentAutomatorConfig || {};
   const W = 1080;
   const H = 1350;
+  const RATIOS = {
+    feed: { id: "feed", label: "Feed 4:5", w: 1080, h: 1350 },
+    story: { id: "story", label: "Story/Reels 9:16", w: 1080, h: 1920 }
+  };
+
+  function ratioFor(spec, data) {
+    const id =
+      (spec && spec.ratio) || (data && data.ratio) || "feed";
+    return RATIOS[id] || RATIOS.feed;
+  }
   const HEAD_FONT = "'Space Grotesk', 'Segoe UI', sans-serif";
   const BODY_FONT = "'Inter', 'Segoe UI', sans-serif";
   const RECENT_KEY = cfg.STORAGE_RECENT_LAYOUTS_KEY || "ca_recent_layouts_v1";
@@ -64,6 +74,7 @@
     { id: "kartu-bawah", name: "Kartu Bawah" },
     { id: "geometris", name: "Geometri Modern" },
     { id: "duotone", name: "Foto Duotone Berani", photo: true },
+    { id: "polaroid", name: "Kartu Foto Polaroid", photo: true },
     { id: "brutalis", name: "Neo-Brutalism" },
     { id: "ai-visual", name: "AI Visual + Teks Akurat", photo: true, aiOnly: true },
     { id: "ai-penuh", name: "AI Penuh (Eksperimental)", photo: true, aiOnly: true }
@@ -78,7 +89,7 @@
     const accent = String((data && (data.warnaAksen || (data.brandKit && data.brandKit.warnaAksen))) || "").trim();
     if (!isHexColor(primary) || !isHexColor(accent)) return null;
     const base = PALETTES[0];
-    return Object.assign({}, base, {
+    const palette = Object.assign({}, base, {
       id: "brand-custom",
       name: "Warna Brand Kustom",
       bgTop: primary,
@@ -90,6 +101,11 @@
       badgeText: "#111827",
       cardBg: "rgba(17, 24, 39, 0.78)"
     });
+    // Validasi kontras: warna teks brand tidak boleh tenggelam di latarnya.
+    if (window.ContentColorUtils && window.ContentColorUtils.ensurePaletteContrast) {
+      return window.ContentColorUtils.ensurePaletteContrast(palette);
+    }
+    return palette;
   }
 
   function getPalette(id, data) {
@@ -343,7 +359,7 @@
     drawPlatformPill(ctx, data, pal, 760, 105, 230);
   }
 
-  function drawPhotoCover(ctx, img, x, y, w, h, filterValue) {
+  function drawPhotoCover(ctx, img, x, y, w, h, filterValue, focalY) {
     if (!img) return false;
     const sw = img.naturalWidth || img.width;
     const sh = img.naturalHeight || img.height;
@@ -351,6 +367,10 @@
     const scale = Math.max(w / sw, h / sh);
     const dw = sw * scale;
     const dh = sh * scale;
+    // Crop pintar: titik fokus vertikal (0 atas, 1 bawah; default tengah)
+    // menjaga wajah/subjek atas foto produk tetap terlihat.
+    const fy = typeof focalY === "number" ? Math.max(0, Math.min(1, focalY)) : 0.5;
+    const dy = y + (h - dh) * fy;
     ctx.save();
     roundRectPath(ctx, x, y, w, h, 0);
     ctx.clip();
@@ -359,7 +379,7 @@
         ctx.filter = filterValue;
       } catch (_) {}
     }
-    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.drawImage(img, x + (w - dw) / 2, dy, dw, dh);
     try {
       ctx.filter = "none";
     } catch (_) {}
@@ -619,7 +639,7 @@
     "foto-atas"(ctx, data, pal) {
       ctx.fillStyle = pal.bgBottom;
       ctx.fillRect(0, 0, W, H);
-      if (!(data.photoSource && drawPhotoCover(ctx, data.photoSource, 0, 0, W, 560))) {
+      if (!(data.photoSource && drawPhotoCover(ctx, data.photoSource, 0, 0, W, 560, null, 0.35))) {
         gradientBg(ctx, pal, false);
         ctx.fillStyle = pal.bgBottom;
         ctx.fillRect(0, 560, W, H - 560);
@@ -881,6 +901,54 @@
       if (periodeY < 1080) drawCTA(ctx, pal, 90, periodeY + 30, 520, null, data);
     },
 
+    polaroid(ctx, data, pal) {
+      gradientBg(ctx, pal, false);
+      decorCircles(ctx, pal);
+      drawTopBadges(ctx, data, pal);
+      // Kartu foto putih sedikit miring di tengah atas, seperti foto cetak.
+      ctx.save();
+      ctx.translate(W / 2, 512);
+      ctx.rotate(-0.035);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = 48;
+      ctx.shadowOffsetY = 20;
+      ctx.fillStyle = "#fdfcf8";
+      roundRectPath(ctx, -330, -320, 660, 640, 14);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      let drew = false;
+      if (data.photoSource) {
+        drew = drawPhotoCover(ctx, data.photoSource, -292, -282, 584, 500, null, 0.38);
+      }
+      if (!drew) {
+        const g = ctx.createLinearGradient(-292, -282, 292, 218);
+        g.addColorStop(0, pal.accent);
+        g.addColorStop(1, pal.bgBottom);
+        ctx.fillStyle = g;
+        ctx.fillRect(-292, -282, 584, 500);
+        ctx.fillStyle = pal.onAccent;
+        setFont(ctx, "800", 34, HEAD_FONT);
+        ctx.textAlign = "center";
+        ctx.fillText("FOTO PRODUK", 0, -10);
+        ctx.textAlign = "left";
+      }
+      ctx.fillStyle = "#292524";
+      setFont(ctx, "700", 30, BODY_FONT);
+      ctx.textAlign = "center";
+      ctx.fillText(String(data.brand || data.produk || "").slice(0, 28), 0, 278);
+      ctx.textAlign = "left";
+      ctx.restore();
+
+      const after = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 90, 905, 900, {
+        size: 52, minSize: 32, weight: "800", color: pal.text, family: HEAD_FONT, lineHeight: 1.16, maxLines: 2, align: "center"
+      });
+      const pillY = Math.min(after + 24, 1068);
+      drawCTA(ctx, pal, (W - 560) / 2, pillY, 560, null, data);
+      drawFooter(ctx, data, pal, W / 2, 1235, "center");
+    },
+
     brutalis(ctx, data, pal) {
       // Neo-brutalism: kertas terang, tinta hitam, blok warna, bayangan keras.
       ctx.fillStyle = "#f6f1e7";
@@ -1022,12 +1090,10 @@
   }
 
   function defaultSpec(data) {
-    return { layoutId: "hero", paletteId: preferredPaletteId(data || {}) };
+    return { layoutId: "hero", paletteId: preferredPaletteId(data || {}), ratio: ratioFor(null, data || {}).id };
   }
 
-  function renderSpec(data, spec, canvas) {
-    const target = canvas || document.getElementById("posterCanvas");
-    if (!target) return null;
+  function renderInner(data, spec, target) {
     target.width = W;
     target.height = H;
     const ctx = target.getContext("2d");
@@ -1037,6 +1103,48 @@
     fn(ctx, data || {}, pal);
     drawGrain(ctx);
     if (layoutId !== "foto-penuh" && layoutId !== "brutalis" && layoutId !== "ai-visual" && layoutId !== "ai-penuh") drawFrame(ctx, pal);
+    return pal;
+  }
+
+  function renderSpec(data, spec, canvas) {
+    const target = canvas || document.getElementById("posterCanvas");
+    if (!target) return null;
+    const ratio = ratioFor(spec, data || {});
+    if (ratio.id !== "story") {
+      renderInner(data, spec, target);
+      return target.toDataURL("image/png");
+    }
+    // Story/Reels 9:16: render desain 4:5 di tengah atas latar blur dari
+    // gambar yang sama, dengan safe-area vertikal agar teks tidak terpotong.
+    const inner = document.createElement("canvas");
+    const pal = renderInner(data, spec, inner);
+    target.width = ratio.w;
+    target.height = ratio.h;
+    const ctx = target.getContext("2d");
+    const bg = ctx.createLinearGradient(0, 0, 0, ratio.h);
+    bg.addColorStop(0, pal.bgTop);
+    bg.addColorStop(1, pal.bgBottom);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, ratio.w, ratio.h);
+    ctx.save();
+    try {
+      ctx.filter = "blur(46px) brightness(0.72) saturate(1.15)";
+    } catch (_) {}
+    const coverScale = Math.max(ratio.w / W, ratio.h / H);
+    ctx.drawImage(inner, (ratio.w - W * coverScale) / 2, (ratio.h - H * coverScale) / 2, W * coverScale, H * coverScale);
+    try {
+      ctx.filter = "none";
+    } catch (_) {}
+    ctx.restore();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.fillRect(0, 0, ratio.w, ratio.h);
+    const y = Math.round((ratio.h - H) / 2);
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 60;
+    ctx.shadowOffsetY = 24;
+    ctx.drawImage(inner, 0, y);
+    ctx.restore();
     return target.toDataURL("image/png");
   }
 
@@ -1068,30 +1176,31 @@
     return a;
   }
 
-  function generateVariants(data, count) {
+  function generateVariants(data, count, directive) {
     const wanted = count || 6;
-    const hasPhoto = !!(data && (data.photoSource || data.aiBackgroundSource));
     const recent = loadRecentLayouts();
+    const ratio = ratioFor(null, data || {});
 
-    const candidates = shuffle(LAYOUTS.filter((l) => !l.aiOnly)).sort((a, b) => {
-      const score = (l) => {
-        let s = 0;
-        if (recent.indexOf(l.id) >= 0) s += 10;
-        if (l.photo && !hasPhoto) s += 4;
-        if (!l.photo && hasPhoto) s += 1;
-        return s;
-      };
-      return score(a) - score(b);
-    });
-    const chosenLayouts = candidates.slice(0, wanted);
+    let chosen;
+    if (window.ContentLayoutDirector && window.ContentLayoutDirector.chooseLayouts) {
+      chosen = window.ContentLayoutDirector.chooseLayouts(data || {}, LAYOUTS, wanted, recent, directive || null);
+    } else {
+      chosen = shuffle(LAYOUTS.filter((l) => !l.aiOnly))
+        .slice(0, wanted)
+        .map((layout) => ({ layout, reason: "" }));
+    }
 
-    const preferred = preferredPaletteId(data || {});
+    const preferred =
+      directive && directive.paletteId && getPalette(directive.paletteId, data || {})
+        ? directive.paletteId
+        : preferredPaletteId(data || {});
     const otherPalettes = shuffle(PALETTES.filter((p) => p.id !== preferred));
     let otherIdx = 0;
 
-    const variants = chosenLayouts.map((layout, i) => {
+    const variants = chosen.map((entry, i) => {
+      const layout = entry.layout;
       const paletteId = i === 0 ? preferred : otherPalettes[otherIdx++ % otherPalettes.length].id;
-      const spec = { layoutId: layout.id, paletteId: paletteId };
+      const spec = { layoutId: layout.id, paletteId: paletteId, ratio: ratio.id };
       const off = document.createElement("canvas");
       const dataUrl = renderSpec(data, spec, off);
       return {
@@ -1099,13 +1208,15 @@
         spec: spec,
         layoutId: layout.id,
         paletteId: paletteId,
+        ratio: ratio.id,
+        reason: entry.reason || "",
         layoutName: layoutName(spec, data),
         paletteName: getPalette(paletteId, data).name,
         dataUrl: dataUrl
       };
     });
 
-    saveRecentLayouts(chosenLayouts.map((l) => l.id));
+    saveRecentLayouts(chosen.map((c) => c.layout.id));
     return variants;
   }
 
@@ -1116,8 +1227,14 @@
     renderVariant(data, spec, canvas) {
       return renderSpec(data, spec, canvas);
     },
-    generateVariants(data, count) {
-      return generateVariants(data, count);
+    generateVariants(data, count, directive) {
+      return generateVariants(data, count, directive);
+    },
+    getRatios() {
+      return RATIOS;
+    },
+    ratioFor(spec, data) {
+      return ratioFor(spec, data);
     },
     defaultSpec(data) {
       return defaultSpec(data);

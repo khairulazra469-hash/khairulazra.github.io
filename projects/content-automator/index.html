@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.17): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.18): ujicoba publik untuk poster lokal, WebLLM, dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -65,7 +65,7 @@
       <p class="side-nav-label">Menu aplikasi</p>
           <a class="side-nav-link is-active" data-nav="studio" href="#studio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg><span class="side-nav-text"><strong>Studio</strong><small>Brief, poster &amp; caption</small></span></a>
           <a class="side-nav-link" data-nav="brand" href="#brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M12 21c4 0 9-3.5 9-9"/></svg><span class="side-nav-text"><strong>Brand Kit</strong><small>Identitas &amp; warna</small></span></a>
-          <a class="side-nav-link" data-nav="ai" href="#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="side-nav-text"><strong>AI Provider</strong><small>BYOK opsional</small></span></a>
+          <a class="side-nav-link" data-nav="ai" href="#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="side-nav-text"><strong>Mode</strong><small>Demo · WebLLM · BYOK</small></span></a>
           <a class="side-nav-link" data-nav="jadwal" href="#jadwal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="side-nav-text"><strong>Jadwal</strong><small>Kalender &amp; antrean</small></span></a>
           <a class="side-nav-link" data-nav="akun" href="#akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="side-nav-text"><strong>Akun</strong><small>Masuk opsional, simpan data</small></span></a>
           <a class="side-nav-link" data-nav="tentang" href="#tentang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg><span class="side-nav-text"><strong>Tentang &amp; Privasi</strong><small>Cara data dijaga</small></span></a>
@@ -75,11 +75,11 @@
       <p class="sidebar-mode" id="sidebarAkunStatus">Akun cloud belum aktif</p>
       <a class="btn-mini sidebar-akun-link" href="#akun">Kelola akun &rarr;</a>
       <p class="side-nav-label">Mode aktif</p>
-      <p class="sidebar-mode" id="sidebarModeStatus" aria-live="polite">Mode aktif: Demo Lokal</p>
-      <p class="sidebar-mode-note">Mode tidak diganti dari sini. Aktifkan AI teks/gambar lewat sakelar di halaman AI Provider.</p>
-      <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode AI (sakelar AI Caption &amp; AI Gambar)" aria-label="Atur mode AI di halaman AI Provider">&#9889; Atur Mode AI &rarr;</a>
-      <span class="version-pill" id="versionPill">Trial Publik v2.17</span>
-      <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.17" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
+      <p class="sidebar-mode" id="sidebarModeStatus" aria-live="polite">Mode aktif: DEMO</p>
+      <p class="sidebar-mode-note">Mode diganti dari halaman Mode. Kredensial AI disimpan lewat tombol Simpan AI Provider.</p>
+      <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode penggunaan di halaman Mode" aria-label="Atur mode di halaman Mode">&#9889; Atur Mode &rarr;</a>
+      <span class="version-pill" id="versionPill">Trial Publik v2.18</span>
+      <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.18" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
       <p class="sidebar-foot-note">Tanpa login. Data sesi tersimpan lokal di perangkat ini.</p>
     </div>
   </aside>
@@ -92,7 +92,7 @@
       <span class="subtitle" id="pageSubtitle">Brief, poster, dan caption dalam satu layar</span>
     </div>
     <div class="header-actions">
-      <span class="version-pill topbar-version">Trial Publik v2.17</span>
+      <span class="version-pill topbar-version">Trial Publik v2.18</span>
       <button type="button" class="btn-config theme-toggle" id="themeToggle" onclick="gantiTema()" title="Ganti tema terang/gelap" aria-label="Ganti tema terang/gelap">&#9788;</button>
     </div>
   </header>
@@ -109,12 +109,12 @@
     
 <div class="trial-status" aria-label="Status pengembangan">
       <div class="trial-status-text">
-        <strong id="modeAktifJudul">Mode aktif: Demo Lokal</strong>
-        <span id="modeAktifDeskripsi">Poster dan caption dibuat di browser ini. Jadwal trial tersimpan lokal per perangkat; belum ada akun cloud atau auto-posting pada versi ini.</span>
+        <strong id="modeAktifJudul">Mode aktif: DEMO</strong>
+        <span id="modeAktifDeskripsi">Poster dan caption dibuat engine lokal di browser ini. Tanpa kunci dan tanpa unduhan model.</span>
       </div>
       <div class="status-pills" aria-label="Status fitur roadmap">
-        <span class="status-pill is-active" id="pillDemo">Demo Lokal • Aktif</span>
-        <span class="status-pill is-active" id="pillAiByok">AI BYOK • Fase B Aktif</span>
+        <span class="status-pill is-active" id="pillDemo">DEMO • Aktif</span>
+        <span class="status-pill" id="pillAiByok">AI BYOK • Tersedia</span>
         <span class="status-pill" id="pillAkun">Akun Cloud • Fase C</span>
         <span class="status-pill" id="pillWebllm">WebLLM • Fase D</span>
         <a class="status-pill status-link" href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0 →</a>
@@ -191,6 +191,14 @@
           </select>
         </div>
 
+        <div class="form-group">
+          <label for="inpRasio">Rasio Poster</label>
+          <select id="inpRasio" onchange="renderVarianDariForm()">
+            <option value="feed">Feed 4:5 — 1080×1350</option>
+            <option value="story">Story/Reels 9:16 — 1080×1920</option>
+          </select>
+        </div>
+
         <div class="form-group photo-field">
           <label for="inpFoto">Foto Produk (opsional, diproses di perangkat Anda)</label>
           <div class="photo-row">
@@ -245,6 +253,7 @@
           <div class="box-title">
             <span>Hasil Poster</span>
             <button type="button" class="btn-mini btn-accent" onclick="unduhPosterPNG()">&#11015; Unduh PNG</button>
+            <button type="button" class="btn-mini" onclick="unduhPaketKonten()" title="Unduh PNG, caption, dan metadata proyek sekaligus">Paket (.zip)</button>
           </div>
           <div class="canvas-wrapper">
             <canvas id="posterCanvas" width="540" height="675"></canvas>
@@ -328,6 +337,17 @@
               <input type="checkbox" id="inpPakaiWarnaBrand" />
               <span>Gunakan dua warna ini sebagai palet brand khusus</span>
             </label>
+            <div class="form-group brand-color-extract">
+              <label for="inpLogoWarna">Ambil Warna dari Logo / Foto</label>
+              <div class="photo-row">
+                <input type="file" id="inpLogoWarna" class="visually-hidden" accept="image/*" onchange="ambilWarnaDariGambar(this)" />
+                <label for="inpLogoWarna" class="btn-mini file-picker-label">
+                  <span>Pilih Logo / Foto</span>
+                </label>
+                <span class="foto-status" id="extractColorStatus">Warna dominan akan muncul sebagai swatch untuk dipilih.</span>
+              </div>
+              <div class="extracted-swatches" id="extractedColors" aria-live="polite"></div>
+            </div>
             <div class="form-group">
               <label for="inpContohGaya">Contoh Gaya Bahasa Merek</label>
               <textarea id="inpContohGaya" rows="2" maxlength="700" placeholder="Tempel contoh caption yang gayanya ingin dipertahankan..."></textarea>
@@ -364,33 +384,54 @@
 
     <section class="app-page page-ai" data-page-section="ai" id="page-ai" hidden>
       <div class="page-head">
-        <p class="page-kicker">AI Provider (BYOK)</p>
-        <h2 class="page-title" id="judulHalamanAi" tabindex="-1">Gunakan AI milik Anda, bila perlu</h2>
-        <p class="page-desc">Dua sakelar cepat di bawah adalah jalan masuknya. Tanpa sakelar aktif, Demo Lokal tetap berfungsi penuh dan tidak ada kunci yang perlu diisi.</p>
+        <p class="page-kicker">Mode Penggunaan</p>
+        <h2 class="page-title" id="judulHalamanAi" tabindex="-1">Satu mode, tanpa ribet</h2>
+        <p class="page-desc">Pilih mode dari dropdown — pilihan langsung berlaku. Form konfigurasi provider hanya muncul pada mode yang membutuhkannya, dan kredensial baru disimpan setelah Anda menekan Simpan AI Provider.</p>
       </div>
 <section class="panel side-panel" id="aiProviderPanel">
       <div class="panel-head">
         <span class="step-badge" aria-hidden="true">&#9889;</span>
-        <h2>AI Provider (BYOK)</h2>
+        <h2>Mode</h2>
       </div>
-      <p class="side-panel-desc">Semua bagian ini opsional. Aktifkan hanya yang Anda butuhkan — Anda tidak perlu mengisi semua field. Tanpa sakelar aktif, Demo Lokal tetap berfungsi penuh.</p>
-      <div class="ai-quick-actions">
-        <label class="ai-toggle-card" for="chkAiText">
-          <input type="checkbox" id="chkAiText" onchange="ubahToggleAiTeks(this.checked)" />
-          <span class="ai-toggle-ui" aria-hidden="true"></span>
-          <span class="ai-toggle-text"><strong>AI Caption &amp; Brief</strong><small>Mati = caption template lokal</small></span>
-        </label>
-        <label class="ai-toggle-card" for="chkAiImage">
-          <input type="checkbox" id="chkAiImage" onchange="ubahToggleAiGambar(this.checked)" />
-          <span class="ai-toggle-ui" aria-hidden="true"></span>
-          <span class="ai-toggle-text"><strong>AI Gambar Poster</strong><small>Mati = poster lokal · 1 gambar per klik bila aktif</small></span>
-        </label>
+      <p class="side-panel-desc">Semua mode opsional. DEMO tetap berfungsi penuh tanpa kunci, tanpa model yang diunduh, dan tanpa konfigurasi apa pun.</p>
+      <div class="form-group mode-select-group">
+        <label for="aiModeSelect">Mode Penggunaan</label>
+        <select id="aiModeSelect" onchange="ubahModePenggunaan(this.value)">
+          <option value="demo">DEMO — template lokal, tanpa AI</option>
+          <option value="webllm">WebLLM — AI lokal di browser, tanpa kunci</option>
+          <option value="text">AI Text Generate — caption &amp; brief dari provider Anda</option>
+          <option value="text-image">AI Text + Image Generate — latar AI + teks akurat</option>
+          <option value="full">FULL AI — teks dan gambar dari AI (eksperimental)</option>
+        </select>
+        <p class="ai-note" id="aiModeHint">DEMO aktif: poster dan caption dibuat engine lokal di browser ini.</p>
       </div>
-      <p class="ai-status ai-quick-status" id="aiQuickStatus" aria-live="polite">Demo Lokal aktif. Nyalakan sakelar di atas hanya bila ingin memakai AI BYOK.</p>
-      <div class="form-group ai-source-text-field">
+
+      <div class="webllm-card" id="webllmCard" hidden>
+        <h3 class="settings-subhead">WebLLM (bawaan sistem)</h3>
+        <p class="ai-note">WebLLM sudah tertanam di sistem — tidak ada kunci atau konfigurasi provider. Pilih ukuran model, lalu tekan Muat Model satu kali. Model berjalan lokal di GPU browser Anda; poster tetap digambar engine lokal.</p>
+        <div class="form-group">
+          <label for="selWebllmModel">Ukuran Model WebLLM</label>
+          <select id="selWebllmModel" onchange="ubahModelWebllm(this.value)"></select>
+        </div>
+        <p class="ai-status" id="webllmStatus" aria-live="polite">Memeriksa dukungan WebGPU…</p>
+        <div class="webllm-progress" id="webllmProgressWrap" hidden>
+          <div class="webllm-progress-bar" id="webllmProgressBar"></div>
+        </div>
+        <p class="ai-note" id="webllmProgressText"></p>
+        <div class="ai-actions">
+          <button type="button" class="btn-mini btn-accent" id="btnMuatWebllm" onclick="muatModelWebllm()">Muat Model</button>
+          <button type="button" class="btn-mini btn-reset" id="btnHapusCacheWebllm" onclick="hapusCacheWebllm()">Hapus Cache Model</button>
+        </div>
+      </div>
+
+      <p class="ai-status ai-quick-status" id="aiQuickStatus" aria-live="polite">DEMO aktif. Poster dan caption dibuat engine lokal.</p>
+
+      <!-- Nilai tersinkron dari dropdown Mode (disembunyikan; mode adalah sumber kebenaran UI). -->
+      <div class="form-group ai-source-text-field" style="display:none">
           <label for="aiSourceMode">Sumber Caption &amp; Brief (AI Teks)</label>
           <select id="aiSourceMode" onchange="ubahSumberGenerate(this.value)">
             <option value="demo">Demo Lokal — caption template, tanpa kunci</option>
+            <option value="webllm">WebLLM — AI lokal di browser</option>
             <option value="provider">AI Teks BYOK — pakai API key Anda</option>
           </select>
         </div>
@@ -398,7 +439,7 @@
           <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
           <div class="settings-body">
             <h3 class="settings-subhead text-subhead">AI Teks &amp; Brief</h3>
-            <div class="form-group">
+            <div class="form-group" id="wrapAiTextProvider">
               <label for="aiProviderSelect">Provider Teks Aktif</label>
               <select id="aiProviderSelect" onchange="ubahProviderAI(this.value)">
                 <option value="gemini">Gemini (default)</option>
@@ -611,10 +652,11 @@
               tidak disimpan ke database, dan tidak ikut diekspor. Panggilan AI langsung dari browser Anda ke provider pilihan Anda.
             </p>
             <div class="ai-actions">
-              <button type="button" class="btn-mini btn-accent" onclick="simpanPengaturanAI()">Simpan Pengaturan AI</button>
+              <button type="button" class="btn-mini btn-accent" id="btnSimpanAiProvider" onclick="simpanPengaturanAI()">Simpan AI Provider</button>
               <button type="button" class="btn-mini" id="btnTestAi" onclick="tesKoneksiAI()">Tes Koneksi</button>
               <button type="button" class="btn-mini btn-reset" onclick="hapusKunciAI()">Hapus Kunci Provider Ini</button>
             </div>
+            <p class="ai-status ai-dirty-status" id="aiDirtyStatus" aria-live="polite">Konfigurasi tersimpan di perangkat ini.</p>
             <p class="ai-status" id="aiKeyStatus" aria-live="polite">Belum ada API key tersimpan di perangkat ini.</p>
             <details class="prompt-preview">
               <summary>Pratinjau prompt yang akan dikirim</summary>
@@ -749,7 +791,7 @@
         </article>
         <article class="info-card">
           <h3>Roadmap pengembangan</h3>
-          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi, dan Fase B menambahkan AI BYOK. Tahap berikutnya adalah akun database Supabase, lalu otomatisasi poster dan WebLLM.</p>
+          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi, Fase B menambahkan AI BYOK, Fase C menghubungkan akun database Supabase, dan Fase D menghadirkan menu Mode (DEMO, WebLLM, AI Text, AI Text + Image, FULL AI), rasio Story/Reels, warna otomatis, layout otomatis, dan ekspor paket. Tahap terakhir adalah QA dan rilis v3.0 (Fase E).</p>
           <p><a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Baca roadmap v3.0 →</a></p>
         </article>
       </div>
@@ -775,9 +817,12 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/color-utils.js"></script>
+  <script src="assets/js/layout-director.js"></script>
   <script src="assets/js/poster-engine.js"></script>
   <script src="assets/js/caption-engine.js"></script>
   <script src="assets/js/ai-provider.js"></script>
+  <script src="assets/js/webllm-engine.js"></script>
   <script src="assets/js/scheduler.js"></script>
   <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/app.js"></script>

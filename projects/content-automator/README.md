@@ -1,34 +1,44 @@
-# Content Automator — Trial Publik v2.17
+# Content Automator — Trial Publik v2.18
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
-mencakup **Fase A dan Fase B dari roadmap v3.0** di [`V3.md`](V3.md):
+mencakup **Fase A–D dari roadmap v3.0** di [`V3.md`](V3.md):
 
 - **Fase A:** permukaan publik dibersihkan dari fitur setengah jadi.
 - **Fase B:** AI provider milik pengguna (BYOK) untuk caption, design brief,
   dan latar visual opsional dengan teks poster yang tetap akurat.
+- **Fase D:** menu **Mode** satu dropdown (DEMO, WebLLM, AI Text Generate,
+  AI Text + Image Generate, FULL AI), WebLLM bawaan sebagai caption +
+  direktur desain, rasio Feed 4:5 dan Story/Reels 9:16, ekstraksi warna
+  otomatis dengan validasi kontras, pemilihan layout otomatis, perlakuan
+  foto, dan ekspor paket (PNG + caption + metadata JSON).
 
-Tanpa API key, sistem memakai engine lokal. Dengan provider BYOK yang siap,
-panggilan AI dilakukan langsung dari browser pengguna menggunakan kunci
-pengguna sendiri. API key hanya disimpan di perangkat pengguna.
+Tanpa API key, sistem memakai engine lokal atau WebLLM. Dengan provider BYOK
+yang siap, panggilan AI dilakukan langsung dari browser pengguna menggunakan
+kunci pengguna sendiri. API key hanya disimpan di perangkat pengguna dan baru
+dipakai setelah tombol **Simpan AI Provider** ditekan.
 
 ## Status fitur
 
 | Fitur | Status |
 |---|---|
-| Navigasi sidebar multi-halaman (Studio, Brand Kit, AI Provider, Jadwal, Tentang & Privasi) | Aktif |
+| Navigasi sidebar multi-halaman (Studio, Brand Kit, Mode, Jadwal, Akun, Tentang & Privasi) | Aktif |
+| Dropdown Mode: DEMO / WebLLM / AI Text / AI Text + Image / FULL AI | Aktif, langsung berlaku |
+| Simpan AI Provider (simpan kredensial/model secara eksplisit) | Aktif |
 | Poster template lokal dan live preview | Aktif |
-| 6 varian poster dengan rotasi layout | Aktif |
-| Foto produk lokal yang opsional | Aktif |
+| 6 varian poster dengan pemilihan layout otomatis + rotasi anti-berulang | Aktif |
+| Rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16 (1080×1920) | Aktif |
+| Foto produk lokal opsional dengan crop pintar, duotone, dan kartu Polaroid | Aktif |
 | Brand Kit lanjutan untuk prompt dan demo | Aktif |
+| Ekstraksi warna logo/foto + validasi kontras palet brand | Aktif |
 | Caption template lokal | Aktif |
-| Caption + design brief AI BYOK | Aktif bila provider/model siap |
+| WebLLM bawaan: caption + direktur desain (model 1,5B/3B, lazy-load) | Aktif bila WebGPU didukung; tanpa itu fallback lokal |
+| Caption + design brief AI BYOK | Aktif bila provider/model tersimpan siap |
 | AI Visual + Teks Akurat | Aktif bila model gambar siap dan izin gambar aktif |
 | AI Penuh eksperimental | Opsional eksplisit; teks gambar wajib diperiksa |
 | Kalender dan antrean lokal di browser | Aktif |
-| Unduh PNG dan ekspor jadwal JSON | Aktif |
+| Unduh PNG, paket ZIP (PNG + caption + metadata), dan ekspor jadwal JSON | Aktif |
 | Akun database Supabase (Fase C) | Terhubung ke proyek Peta Riau (`vwuofdphlgyjbscrwtrl`) — tinggal menjalankan `supabase/schema.sql` di SQL Editor proyek itu |
-| WebLLM sebagai caption + direktur desain | Roadmap Fase D — belum aktif |
 | Auto-posting ke media sosial | Belum tersedia |
 
 Ketersediaan provider eksternal bergantung pada model, kuota, syarat layanan,
@@ -39,9 +49,9 @@ semua provider dapat dipanggil dari browser.
 
 Antarmuka adalah aplikasi satu halaman dengan **sidebar** sebagai navigasi
 utama: **Studio** (brief, poster, caption — satu layar), **Brand Kit**,
-**AI Provider**, **Jadwal**, dan **Tentang &amp; Privasi** adalah halaman
+**Mode**, **Jadwal**, **Akun**, dan **Tentang &amp; Privasi** adalah halaman
 terpisah yang dihubungkan dengan hash routing (`#studio`, `#brand`, `#ai`,
-`#jadwal`, `#tentang`). Di layar kecil, sidebar menjadi menu geser dari
+`#jadwal`, `#akun`, `#tentang`). Di layar kecil, sidebar menjadi menu geser dari
 tombol ☰ di header. Di desktop, tombol &ldquo;Ciutkan menu&rdquo; di bawah logo
 sidebar menciutkan
 sidebar menjadi rel ikon saja (logo ⚡ dan ikon menu); pilihan itu tersimpan
@@ -61,20 +71,22 @@ form kampanye; keduanya dikelola dari halaman masing-masing.
    referensi langsung ke provider bila pengguna menjalankan generate gambar.
 5. Pilih satu dari enam varian desain yang ditampilkan.
 6. Pilih platform, nada bahasa, dan palet warna awal.
-7. **Opsional — AI Teks BYOK:** nyalakan sakelar **AI Caption & Brief**, pilih
-   Gemini atau OpenAI-compatible, lalu isi API key dan model teks milik Anda.
-   Model teks sudah memiliki default dropdown; Anda tidak perlu mengetiknya.
-   Gunakan **Tes Koneksi** di pengaturan lanjutan untuk memeriksa provider teks.
-8. **Opsional — AI Gambar terpisah:** nyalakan sakelar **AI Gambar Poster**,
-   lalu pilih provider gambar secara independen. Provider gambar dapat
-   mengikuti provider teks, memakai Gemini/OpenAI-compatible khusus,
-   Cloudflare Workers AI, Hugging Face Inference, atau NVIDIA NIM. Isi hanya
-   kredensial/model untuk provider yang dipilih. Sistem meminta konfirmasi
-   sebelum panggilan gambar pertama untuk provider/model tersebut dan hanya
-   membuat **1 gambar per klik**.
+7. **Pilih Mode** di halaman Mode: **DEMO** (tanpa konfigurasi), **WebLLM**
+   (AI lokal bawaan; pilih model 1,5B/3B lalu Muat Model sekali), **AI Text
+   Generate** (hanya form teks), **AI Text + Image Generate** atau **FULL AI**
+   (form teks dan gambar). Dropdown langsung berlaku; kredensial/model baru
+   dipakai setelah **Simpan AI Provider** ditekan (ada penanda perubahan
+   yang belum disimpan). Untuk BYOK: pilih Gemini atau OpenAI-compatible,
+   isi API key dan model teks, lalu gunakan **Tes Koneksi**.
+8. **AI Gambar dalam mode Text + Image / FULL AI:** pilih provider gambar
+   secara independen — mengikuti provider teks, Gemini/OpenAI-compatible
+   khusus, Cloudflare Workers AI, Hugging Face Inference, atau NVIDIA NIM.
+   Isi hanya kredensial/model untuk provider yang dipilih. Sistem meminta
+   konfirmasi sebelum panggilan gambar pertama untuk provider/model tersebut
+   dan hanya membuat **1 gambar per klik**.
 
 Pengguna tidak perlu mengisi semua field di panel AI. Field yang tidak relevan
-dengan sakelar/provider terpilih disembunyikan; base URL, model custom, dan
+dengan mode/provider terpilih disembunyikan; base URL, model custom, dan
 pratinjau prompt berada di bagian konfigurasi lanjutan.
 9. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
    Jadwalkan**.
@@ -91,7 +103,10 @@ tidak mengubah warna poster.
 
 ## Mode AI BYOK
 
-Pengaturan AI berada pada bagian **Pengaturan AI Provider (BYOK)**:
+Pengaturan AI berada pada halaman **Mode**. Satu dropdown memilih mode
+(DEMO, WebLLM, AI Text Generate, AI Text + Image Generate, FULL AI) dan
+langsung berlaku; form konfigurasi hanya tampil pada mode yang memerlukannya.
+Kredensial dan model disimpan secara eksplisit lewat **Simpan AI Provider**.
 
 - **Gemini** adalah provider default. Isi API key Gemini, model teks, dan
   model gambar opsional.
@@ -108,10 +123,16 @@ Pengaturan AI berada pada bagian **Pengaturan AI Provider (BYOK)**:
 - Model teks dan gambar dipilih dari dropdown yang disesuaikan dengan
   provider/preset. Pilih **Model lain / custom** untuk mengetik nama model
   manual bila model yang dipakai tidak ada di daftar.
-- Bila AI teks mati/tidak siap tetapi AI gambar siap, brief dibuat lokal
-  secara deterministik lalu dikirim ke provider gambar. Bila AI teks siap
-  tetapi AI gambar mati, caption/brief AI tetap dipakai dan poster digambar
+- Mode DEMO dan WebLLM tidak menampilkan form provider sama sekali. Pada
+  mode berbasis provider, satu provider teks dan satu provider gambar aktif.
+- Bila provider teks belum siap tetapi mode bergambar dipilih, brief dibuat
+  lokal secara deterministik lalu dikirim ke provider gambar. Bila AI teks
+  siap pada mode AI Text, caption/brief AI tetap dipakai dan poster digambar
   engine lokal.
+- **WebLLM** tertanam tanpa konfigurasi: pengguna memilih model ±1,5B/3B dan
+  menyetujui unduhan pertama sekali per perangkat. WebLLM membuat caption dan
+  direktur desain (layout/palet terpilih divalidasi terhadap allowlist);
+  bila WebGPU tidak tersedia atau model gagal dimuat, sistem jatuh ke DEMO.
 - Mode poster default adalah **AI Visual + Teks Akurat**: caption/brief dapat
   berasal dari AI teks atau brief lokal, model gambar membuat latar/ilustrasi,
   lalu engine lokal menimpakan nama produk, harga, periode, brand, CTA, dan
@@ -127,7 +148,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.17).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.18).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -150,11 +171,14 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 | File | Fungsi |
 |---|---|
-| `index.html` | App shell bersidebar: halaman Studio (form kampanye, galeri varian poster, caption), Brand Kit, AI Provider BYOK, Jadwal, dan Tentang & Privasi |
+| `index.html` | App shell bersidebar: halaman Studio (form kampanye, galeri varian poster, caption), Brand Kit, Mode (dropdown mode + konfigurasi BYOK + kartu WebLLM), Jadwal, Akun, dan Tentang & Privasi |
 | `assets/js/config.js` | Versi aplikasi, palet bawaan, jadwal contoh, kunci `localStorage`, dan tautan masukan |
-| `assets/js/poster-engine.js` | Engine poster lokal: 12 layout template, palet brand kustom, layout AI Visual/AI Penuh, rotasi varian, dan dukungan foto |
+| `assets/js/color-utils.js` | Ekstraksi warna dominan dari logo/foto dan validasi/perbaikan kontras palet |
+| `assets/js/layout-director.js` | Pemilihan layout otomatis berbasis isi brief + anti-berulang |
+| `assets/js/poster-engine.js` | Engine poster lokal: 13 layout template, rasio Feed/Story, palet brand kustom terkontras, layout AI Visual/AI Penuh, varian otomatis, dan dukungan foto |
 | `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, kota, CTA, dan kontak |
-| `assets/js/ai-provider.js` | Registri BYOK lokal, prompt builder Brand Kit, panggilan teks/gambar provider, validasi JSON, dan keamanan pesan error |
+| `assets/js/ai-provider.js` | Mode global, registri BYOK lokal, prompt builder Brand Kit, panggilan teks/gambar provider, validasi JSON, dan keamanan pesan error |
+| `assets/js/webllm-engine.js` | WebLLM bawaan: deteksi WebGPU, lazy-load model, caption + direktur desain tervalidasi |
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/supabase-client.js` | Fase C: sesi akun Supabase (Auth REST) dan sinkronisasi Brand Kit, jadwal, serta proyek ke PostgREST dengan RLS |
 | `supabase/schema.sql` | Skema database Fase C untuk dijalankan pemilik di SQL Editor Supabase (tabel, RLS, trigger, bucket privat) |
@@ -168,12 +192,17 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.17 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
-tidak ada endpoint webhook pemilik yang terekspos.
+v2.18 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
+atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.17
+## Batasan Trial Publik v2.18
 
-- Poster difokuskan pada format Instagram feed 1080×1350.
+- Poster tersedia dalam rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16
+  (1080×1920). Rasio 9:16 menyusun desain 4:5 di atas latar blur yang sama
+  dengan safe-area vertikal.
+- WebLLM membutuhkan browser dengan WebGPU dan unduhan model pertama
+  (±1–2 GB, sekali per perangkat setelah disetujui). Tanpa WebGPU, mode
+  WebLLM jatuh ke engine lokal.
 - AI BYOK membutuhkan API key dan model yang valid dari pengguna.
 - Provider/model yang dipilih pengguna dapat berubah syarat, kuota, atau
   dukungan CORS kapan saja.
@@ -235,6 +264,17 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.18 — Fase D: menu Mode + WebLLM + otomatisasi poster:** halaman
+  AI Provider menjadi **Mode** dengan satu dropdown (DEMO, WebLLM,
+  AI Text Generate, AI Text + Image Generate, FULL AI) yang langsung
+  berlaku; form konfigurasi hanya tampil pada mode yang membutuhkannya dan
+  kredensial disimpan lewat **Simpan AI Provider**. WebLLM tertanam sebagai
+  mode bawaan (pilih model 1,5B/3B, lazy-load setelah persetujuan unduhan)
+  untuk caption dan direktur desain tervalidasi, dengan fallback DEMO.
+  Poster kini mendukung rasio Feed 4:5 dan Story/Reels 9:16, ekstraksi
+  warna otomatis dari logo/foto dengan validasi kontras, pemilihan layout
+  otomatis anti-berulang, kartu foto Polaroid dengan crop fokus, dan
+  ekspor paket ZIP (PNG + caption + metadata).
 - **v2.17 — Pendaftaran akun ditutup:** tombol Daftar Akun Baru beserta
   jalur signup di modul akun dihapus. Halaman Akun kini hanya menyediakan
   Masuk/Keluar; akun hanya dapat dibuat pemilik melalui Supabase Auth

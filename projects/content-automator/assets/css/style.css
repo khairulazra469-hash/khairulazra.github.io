@@ -1943,6 +1943,78 @@ button:disabled {
   }
 }
 
+/* Mode dropdown, kartu WebLLM, dan swatch ekstraksi warna (Fase D) */
+.mode-select-group select {
+  font-weight: 600;
+}
+
+.webllm-card {
+  border: 1px solid var(--border, #2a2f3a);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  background: rgba(127, 127, 160, 0.06);
+}
+
+.webllm-progress {
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(127, 127, 160, 0.22);
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+
+.webllm-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #f8fafc;
+  transition: width 0.25s ease;
+}
+
+.ai-dirty-status.is-dirty {
+  color: var(--accent-strong, #fbbf24);
+  font-weight: 600;
+}
+
+.extracted-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.extracted-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border, #2a2f3a);
+  border-radius: 999px;
+  padding: 4px 10px 4px 4px;
+  font-size: 12px;
+  background: rgba(127, 127, 160, 0.08);
+}
+
+.extracted-swatch .sw-chip {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 127, 160, 0.45);
+  display: inline-block;
+}
+
+.extracted-swatch button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 3px;
+}
+
+.extracted-swatch button:hover {
+  text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app-page {
     animation: none;

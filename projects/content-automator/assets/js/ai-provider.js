@@ -153,9 +153,55 @@
     return err;
   }
 
+  // Lima mode penggunaan global. Dropdown Mode langsung berlaku; kredensial
+  // provider baru dipakai setelah pengguna menekan "Simpan AI Provider".
+  const MODES = ["demo", "webllm", "text", "text-image", "full"];
+  const MODE_LABELS = {
+    demo: "DEMO",
+    webllm: "WebLLM",
+    text: "AI Text Generate",
+    "text-image": "AI Text + Image Generate",
+    full: "FULL AI"
+  };
+  const DEFAULT_WEBLLM_MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+
+  function modeFields(mode) {
+    switch (mode) {
+      case "webllm":
+        return { sourceMode: "webllm", posterMode: "local", allowImageGeneration: false };
+      case "text":
+        return { sourceMode: "provider", posterMode: "local", allowImageGeneration: false };
+      case "text-image":
+        return { sourceMode: "provider", posterMode: "visual", allowImageGeneration: true };
+      case "full":
+        return { sourceMode: "provider", posterMode: "full", allowImageGeneration: true };
+      default:
+        return { sourceMode: "demo", posterMode: "local", allowImageGeneration: false };
+    }
+  }
+
+  function deriveMode(src) {
+    const s = src && typeof src === "object" ? src : {};
+    if (MODES.includes(s.mode)) return s.mode;
+    const source = s.sourceMode === "provider" || s.sourceMode === "webllm" ? s.sourceMode : "demo";
+    const poster = s.posterMode || "local";
+    if (source === "webllm") return "webllm";
+    if (source === "provider") {
+      if (poster === "full") return "full";
+      if (poster === "visual") return "text-image";
+      return "text";
+    }
+    // Pengaturan lama: Demo + gambar AI terpisah dimigrasikan ke mode bergambar.
+    if (poster === "full") return "full";
+    if (poster === "visual" && s.allowImageGeneration) return "text-image";
+    return "demo";
+  }
+
   function defaultSettings() {
     return {
       version: 2,
+      mode: "demo",
+      webllmModelId: DEFAULT_WEBLLM_MODEL,
       sourceMode: "demo",
       activeProviderId: "gemini",
       posterMode: "visual",
@@ -255,13 +301,17 @@
     const defaults = defaultSettings();
     const src = input && typeof input === "object" ? input : {};
     const providersIn = src.providers && typeof src.providers === "object" ? src.providers : {};
+    const mode = deriveMode(src);
+    const fields = modeFields(mode);
     return {
       version: 2,
-      sourceMode: src.sourceMode === "provider" ? "provider" : "demo",
+      mode: mode,
+      webllmModelId: safeString(src.webllmModelId || defaults.webllmModelId, 120),
+      sourceMode: fields.sourceMode,
       activeProviderId: src.activeProviderId === "openai" ? "openai" : "gemini",
-      posterMode: src.posterMode === "local" || src.posterMode === "full" ? src.posterMode : "visual",
+      posterMode: fields.posterMode,
       imageProviderId: IMAGE_PROVIDER_IDS.includes(src.imageProviderId) ? src.imageProviderId : "inherit",
-      allowImageGeneration: !!src.allowImageGeneration,
+      allowImageGeneration: mode === "text-image" || mode === "full" ? src.allowImageGeneration !== false : fields.allowImageGeneration,
       providers: {
         gemini: normalizeProvider("gemini", providersIn.gemini || defaults.providers.gemini),
         openai: normalizeProvider("openai", providersIn.openai || defaults.providers.openai)
@@ -392,6 +442,9 @@
     const readyText = readyForText(active);
     const readyImage = readyForImage(image, normalized);
     return {
+      mode: normalized.mode,
+      modeLabel: MODE_LABELS[normalized.mode] || normalized.mode,
+      webllmModelId: normalized.webllmModelId,
       sourceMode: normalized.sourceMode,
       activeProviderId: normalized.activeProviderId,
       posterMode: normalized.posterMode,
@@ -1131,6 +1184,11 @@
   window.ContentAIProvider = {
     OPENAI_PRESETS,
     MODEL_CATALOG,
+    MODES,
+    MODE_LABELS,
+    DEFAULT_WEBLLM_MODEL,
+    deriveMode,
+    modeFields,
     getModelOptions,
     defaultSettings,
     normalizeSettings,
