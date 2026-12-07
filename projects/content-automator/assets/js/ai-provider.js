@@ -643,7 +643,52 @@
     return msg.slice(0, maxLength || 280);
   }
 
+  // Pesan Hugging Face yang dibedakan: token tidak valid vs model gated vs
+  // token valid tetapi tanpa izin inference/akses model.
+  function hfFriendlyError(status, providerMessage, config) {
+    const raw = String(providerMessage || "").toLowerCase();
+    const detail = sanitizeProviderMessage(providerMessage, config);
+    if (
+      status === 401 ||
+      raw.includes("invalid username or password") ||
+      raw.includes("invalid credentials") ||
+      raw.includes("token is invalid") ||
+      raw.includes("bad credentials")
+    ) {
+      return aiError(
+        `Token Hugging Face tidak valid atau kedaluwarsa. Buat token baru di huggingface.co/settings/tokens (jenis Fine-grained dengan izin Inference), lalu simpan ulang pada grup AI Image. ${detail}`.trim(),
+        "AI_HF_TOKEN_INVALID"
+      );
+    }
+    if (
+      raw.includes("gated") ||
+      raw.includes("restricted") ||
+      raw.includes("you must agree") ||
+      raw.includes("need to agree") ||
+      raw.includes("access to this model")
+    ) {
+      return aiError(
+        `Model Hugging Face ini gated/terbatas. Buka halaman modelnya, setujui syarat lisensi dengan akun pemilik token, lalu gunakan lagi. ${detail}`.trim(),
+        "AI_HF_GATED"
+      );
+    }
+    if (status === 403) {
+      return aiError(
+        `Token Hugging Face diterima, tetapi ditolak untuk inference/model ini. Pastikan token fine-grained memiliki izin Inference dan akses ke model yang dipilih. ${detail}`.trim(),
+        "AI_HF_FORBIDDEN"
+      );
+    }
+    if (status === 503 && (raw.includes("loading") || raw.includes("currently loading"))) {
+      return aiError("Model Hugging Face sedang dimuat di server. Tunggu sebentar lalu coba lagi.", "AI_HF_LOADING");
+    }
+    return null;
+  }
+
   function friendlyHttpError(status, providerMessage, config) {
+    if (config && config.label && config.label.indexOf("Hugging Face") >= 0) {
+      const hfErr = hfFriendlyError(status, providerMessage, config);
+      if (hfErr) return hfErr;
+    }
     const detail = sanitizeProviderMessage(providerMessage, config);
     if (status === 401 || status === 403) return aiError(`API key ditolak atau tidak memiliki izin. Periksa kunci/model pada ${config.label}. ${detail}`.trim(), "AI_AUTH");
     if (status === 404) return aiError(`Model/endpoint tidak ditemukan pada ${config.label}. Periksa nama model dan base URL. ${detail}`.trim(), "AI_NOT_FOUND");
@@ -842,19 +887,59 @@
     }
 
     if (c.id === "huggingface") {
+      const headers = c.apiKey ? { Authorization: `Bearer ${c.apiKey}` } : {};
+      // 1) Token benar-benar valid? (menangkap token salah/kedaluwarsa)
+      const who = await fetchJson("https://huggingface.co/api/whoami-v2", { method: "GET", headers }, c, 20000);
+      const whoName = (who && (who.name || who.email)) || "akun token";
+      // 2) Repo model ada dan tidak gated?
       const repoPath = String(c.imageModel).split("/").map(encodeURIComponent).join("/");
-      const json = await fetchJson(
-        `https://huggingface.co/api/models/${repoPath}`,
-        { method: "GET", headers: c.apiKey ? { Authorization: `Bearer ${c.apiKey}` } : {} },
-        c,
-        20000
-      );
-      if (json && json.id) {
-        return done(
-          `${c.label} terverifikasi: repo model ${c.imageModel} dapat diakses kunci ini. Generate pertama tetap menjadi bukti akhir inference.`
+      const repo = await fetchJson(`https://huggingface.co/api/models/${repoPath}`, { method: "GET", headers }, c, 20000);
+      if (!repo || !repo.id) throw notFound();
+      if (repo.gated) {
+        throw aiError(
+          `Model ${c.imageModel} bersifat gated (status ${repo.gated}). Buka halaman modelnya di Hugging Face, setujui syarat lisensi dengan akun ${whoName}, lalu periksa lagi.`,
+          "AI_HF_GATED"
         );
       }
-      throw notFound();
+      // 3) Bukti akhir: satu inference mini 256px. Hanya dipanggil dari
+      // tombol Periksa Kesiapan Image; hasilnya dibuang, bukan dipakai poster.
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 90000) : null;
+      let resp;
+      try {
+        resp = await fetch(`${normalizeBaseUrl(c.baseUrl || "https://router.huggingface.co/hf-inference/models")}/${repoPath}`, {
+          method: "POST",
+          headers: Object.assign({}, headers, { "Content-Type": "application/json", Accept: "image/png" }),
+          body: JSON.stringify({
+            inputs: "a plain solid blue square",
+            parameters: { width: 256, height: 256, num_inference_steps: 1 }
+          }),
+          signal: controller ? controller.signal : undefined
+        });
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        if (err && err.name === "AbortError") {
+          throw aiError("Inference mini Hugging Face terlalu lama. Coba periksa lagi sebentar lagi.", "AI_TIMEOUT");
+        }
+        throw aiError("Tidak dapat menghubungi Hugging Face Inference dari browser (jaringan/CORS).", "AI_NETWORK");
+      }
+      if (timer) clearTimeout(timer);
+      if (!resp.ok) {
+        const text = await resp.text().catch(() => "");
+        let providerMessage = text;
+        try {
+          const parsed = JSON.parse(text);
+          providerMessage = (parsed.error && (parsed.error.message || parsed.error)) || parsed.message || text;
+        } catch (_) {}
+        throw hfFriendlyError(resp.status, providerMessage, c) ||
+          friendlyHttpError(resp.status, providerMessage, c);
+      }
+      try {
+        if (resp.body && typeof resp.body.cancel === "function") await resp.body.cancel();
+      } catch (_) {}
+      return done(
+        `${c.label} terverifikasi bisa dipakai — token akun ${whoName} valid dan inference mini berhasil (${c.imageModel}).`
+      );
     }
 
     if (c.id === "nvidia") {

@@ -1022,6 +1022,27 @@
     }
   }
 
+  // Provider gambar lain (termasuk "ikuti provider teks") yang konfigurasinya
+  // sudah lengkap, untuk disarankan saat provider aktif gagal.
+  function saranProviderGambarSiap() {
+    if (!window.ContentAIProvider || !aiSettings) return "";
+    const currentId = aiSettings.imageProviderId || "inherit";
+    const ready = [];
+    ["inherit", "gemini", "openai", "cloudflare", "huggingface", "nvidia"].forEach((id) => {
+      if (id === currentId) return;
+      const trial = Object.assign({}, aiSettings, {
+        imageProviderId: id,
+        allowImageGeneration: true,
+        posterMode: aiSettings.posterMode === "full" ? "full" : "visual"
+      });
+      const desc = window.ContentAIProvider.describeSettings(trial);
+      if (desc && desc.readyImage) ready.push(`${desc.imageProviderLabel} (${desc.imageModel})`);
+    });
+    return ready.length
+      ? ` Provider gambar lain yang konfigurasinya siap: ${ready.join(", ")}. Ganti di grup AI Image bila ingin mencobanya.`
+      : "";
+  }
+
   async function generateAiVisual(data, existingBrief, allowBriefCall) {
     const result = { mode: "local", brief: existingBrief || null, cancelled: false };
     const desc = describeAi();
@@ -1065,7 +1086,7 @@
       aiBackgroundSource = null;
       aiPosterMeta = null;
       setPosterSourceLabel("Poster lokal (fallback AI)");
-      showToast(`Visual AI gagal — memakai poster lokal. ${err.userMessage || err.message || ""}`.trim());
+      showToast(`Visual AI gagal — memakai poster lokal. ${err.userMessage || err.message || ""}${saranProviderGambarSiap()}`.trim());
       result.error = err;
       return result;
     }

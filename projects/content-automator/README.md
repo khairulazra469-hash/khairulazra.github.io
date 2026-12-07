@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.21
+# Content Automator — Trial Publik v2.22
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -153,7 +153,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.21).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.22).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -197,10 +197,10 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.21 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
+v2.22 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
 atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.21
+## Batasan Trial Publik v2.22
 
 - Poster tersedia dalam rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16
   (1080×1920). Rasio 9:16 menyusun desain 4:5 di atas latar blur yang sama
@@ -269,6 +269,13 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.22 — Hugging Face: error dibedakan + probe berizin + saran fallback:**
+  pesan error Hugging Face kini membedakan token tidak valid/kedaluwarsa,
+  model gated, dan token tanpa izin inference. Periksa Kesiapan Image untuk
+  HF memvalidasi token (`whoami-v2`), memeriksa status gated repo, lalu
+  melakukan satu inference mini 256px sebagai bukti izin — kata
+  “terverifikasi” hanya muncul bila ketiganya lulus. Saat generate gambar
+  gagal, toast menyarankan provider gambar lain yang konfigurasinya siap.
 - **v2.21 — Tanpa dialog konfirmasi gambar; status image terverifikasi:**
   dialog konfirmasi sebelum generate gambar dihapus (gambar dibuat langsung
   saat diklik, tetap 1 gambar per klik). **Periksa Kesiapan Image** kini
