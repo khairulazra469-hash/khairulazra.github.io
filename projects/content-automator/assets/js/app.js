@@ -35,6 +35,10 @@
   let selectedCaptionIndex = 0;
   let activeScheduleId = null;
   let livePosterBase64 = "";
+  let currentVariants = [];
+  let selectedVariantId = null;
+  let posterPhotoSource = null;
+  let posterPhotoObjectUrl = "";
 
   function showToast(msg) {
     const container = document.getElementById("toastContainer");
@@ -74,23 +78,103 @@
   }
 
   function bacaInputForm() {
+    const brandEl = document.getElementById("inpBrand");
+    const kotaEl = document.getElementById("inpKota");
     return {
       produk: document.getElementById("inpProduk").value.trim(),
       harga: document.getElementById("inpHarga").value.trim(),
       periode: document.getElementById("inpPeriode").value.trim(),
       audiens: document.getElementById("inpAudiens").value.trim(),
+      brand: brandEl ? brandEl.value.trim() : "",
+      kota: kotaEl ? kotaEl.value.trim() : "",
       platform: document.getElementById("inpPlatform").value,
       nada: document.getElementById("inpNada").value,
       template: document.getElementById("inpTemplate").value,
       tanggalTayang: document.getElementById("inpTanggalTayang").value,
-      pic: document.getElementById("inpPic").value.trim() || "Tim Konten OJT"
+      pic: document.getElementById("inpPic").value.trim() || "Tim Konten OJT",
+      photoSource: posterPhotoSource
     };
   }
 
-  window.renderPosterDariForm = function () {
+  function getSelectedVariant() {
+    return currentVariants.find((v) => v.id === selectedVariantId) || null;
+  }
+
+  function perbaruiGaleriSelection() {
+    const grid = document.getElementById("posterVariantGrid");
+    const countEl = document.getElementById("variantCount");
+    const selected = getSelectedVariant();
+    if (grid) {
+      Array.prototype.forEach.call(grid.children, (btn) => {
+        btn.classList.toggle("selected", btn.getAttribute("data-variant-id") === selectedVariantId);
+      });
+    }
+    if (countEl && selected) {
+      countEl.textContent = `${currentVariants.length} varian • ${selected.layoutName} • ${selected.paletteName}`;
+    }
+  }
+
+  function renderMainPoster(data, spec) {
     tampilkanPosterCanvas();
+    const useSpec = spec || (getSelectedVariant() && getSelectedVariant().spec) || window.PosterEngine.defaultSpec(data);
+    window.PosterEngine.renderVariant(data, useSpec);
+  }
+
+  function renderGallery(variants) {
+    const grid = document.getElementById("posterVariantGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    variants.forEach((v) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "variant-thumb" + (v.id === selectedVariantId ? " selected" : "");
+      btn.setAttribute("data-variant-id", v.id);
+      btn.title = `${v.layoutName} — ${v.paletteName}`;
+
+      const img = document.createElement("img");
+      img.src = v.dataUrl;
+      img.alt = `Varian poster ${v.layoutName} (${v.paletteName})`;
+      img.loading = "lazy";
+
+      const name = document.createElement("span");
+      name.className = "variant-name";
+      name.textContent = v.layoutName;
+
+      btn.appendChild(img);
+      btn.appendChild(name);
+      btn.onclick = () => window.pilihVarianPoster(v.id);
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderVarianPoster(data) {
+    currentVariants = window.PosterEngine.generateVariants(data, 6);
+    selectedVariantId = currentVariants.length ? currentVariants[0].id : null;
+    renderGallery(currentVariants);
+    renderMainPoster(data, getSelectedVariant() ? getSelectedVariant().spec : null);
+    perbaruiGaleriSelection();
+    return currentVariants;
+  }
+
+  window.pilihVarianPoster = function (variantId) {
+    const variant = currentVariants.find((v) => v.id === variantId);
+    if (!variant) return;
+    selectedVariantId = variantId;
     const data = bacaInputForm();
-    window.PosterEngine.renderPoster(data);
+    renderMainPoster(data, variant.spec);
+    perbaruiGaleriSelection();
+    showToast(`Varian "${variant.layoutName}" dipilih.`);
+  };
+
+  window.renderVarianDariForm = function () {
+    renderVarianPoster(bacaInputForm());
+  };
+
+  // Live preview saat mengetik: pertahankan layout/palet yang sedang dipilih,
+  // hanya teksnya yang berubah.
+  window.renderPosterDariForm = function () {
+    const data = bacaInputForm();
+    renderMainPoster(data, null);
   };
 
   function renderKartuCaption(list) {
@@ -202,8 +286,13 @@
 
     try {
       // Poster Canvas lokal selalu digambar lebih dulu, apa pun mode-nya.
-      tampilkanPosterCanvas();
-      window.PosterEngine.renderPoster(formData);
+      // Setiap klik Generate menghasilkan set varian baru (dengan rotasi layout).
+      renderVarianPoster(formData);
+      const selectedVariant = getSelectedVariant();
+      if (selectedVariant) {
+        formData.variantLayout = selectedVariant.layoutName;
+        formData.variantPalette = selectedVariant.paletteName;
+      }
 
       let captionsResult = null;
       let driveUrl = "";
@@ -218,10 +307,12 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 45000);
         try {
+          const payloadData = Object.assign({}, formData);
+          delete payloadData.photoSource;
           const res = await fetch(webhookUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(formData),
+            body: JSON.stringify(payloadData),
             signal: controller.signal
           });
           clearTimeout(timeoutId);
@@ -276,6 +367,9 @@
         platform: formData.platform,
         produk: formData.produk,
         harga: formData.harga,
+        brand: formData.brand || "",
+        varianLayout: formData.variantLayout || "",
+        varianPalet: formData.variantPalette || "",
         pic: formData.pic,
         caption: `${chosen.teks}\n\n${chosen.hashtags}`,
         posterDriveUrl: driveUrl,
@@ -422,6 +516,115 @@
     showToast(url ? "Endpoint Webhook berhasil disimpan." : "Endpoint Webhook dikosongkan.");
   };
 
+  // --- Tema gelap/terang ---------------------------------------------------
+  function temaAktif() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function perbaruiTombolTema() {
+    const btn = document.getElementById("themeToggle");
+    const meta = document.getElementById("metaThemeColor");
+    const aktif = temaAktif();
+    if (btn) {
+      btn.textContent = aktif === "dark" ? "☀" : "☾";
+      btn.title = aktif === "dark" ? "Ganti ke tema terang" : "Ganti ke tema gelap";
+    }
+    if (meta) meta.setAttribute("content", aktif === "light" ? "#f7f7f8" : "#050505");
+  }
+
+  window.gantiTema = function () {
+    const berikut = temaAktif() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", berikut);
+    document.documentElement.style.colorScheme = berikut;
+    try {
+      localStorage.setItem(cfg.STORAGE_THEME_KEY || "ca_theme_v1", berikut);
+    } catch (_) {}
+    perbaruiTombolTema();
+    showToast(berikut === "light" ? "Tema terang aktif." : "Tema gelap aktif.");
+  };
+
+  // --- Foto produk (lokal, tidak pernah diunggah) --------------------------
+  window.tanganiFotoProduk = function (inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      showToast("File yang dipilih bukan gambar.");
+      inputEl.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      showToast("Ukuran foto melebihi 8 MB. Pilih foto yang lebih kecil.");
+      inputEl.value = "";
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1600;
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      let source = img;
+      if (Math.max(w, h) > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        const cnv = document.createElement("canvas");
+        cnv.width = Math.round(w * scale);
+        cnv.height = Math.round(h * scale);
+        cnv.getContext("2d").drawImage(img, 0, 0, cnv.width, cnv.height);
+        source = cnv;
+      }
+      if (posterPhotoObjectUrl) URL.revokeObjectURL(posterPhotoObjectUrl);
+      posterPhotoSource = source;
+      posterPhotoObjectUrl = url;
+
+      const status = document.getElementById("fotoStatus");
+      if (status) status.textContent = `Foto dipilih: ${file.name} (hanya diproses di perangkat ini)`;
+      const btnHapus = document.getElementById("btnHapusFoto");
+      if (btnHapus) btnHapus.style.display = "";
+      showToast("Foto produk ditambahkan ke poster.");
+      renderVarianPoster(bacaInputForm());
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast("Foto tidak dapat dibaca. Coba gambar lain.");
+    };
+    img.src = url;
+  };
+
+  window.hapusFotoProduk = function () {
+    posterPhotoSource = null;
+    if (posterPhotoObjectUrl) {
+      URL.revokeObjectURL(posterPhotoObjectUrl);
+      posterPhotoObjectUrl = "";
+    }
+    const inputEl = document.getElementById("inpFoto");
+    if (inputEl) inputEl.value = "";
+    const status = document.getElementById("fotoStatus");
+    if (status) status.textContent = "Tanpa foto, poster memakai tipografi dan gradasi.";
+    const btnHapus = document.getElementById("btnHapusFoto");
+    if (btnHapus) btnHapus.style.display = "none";
+    renderVarianPoster(bacaInputForm());
+    showToast("Foto produk dihapus dari poster.");
+  };
+
+  // --- Ekspor jadwal (JSON) -------------------------------------------------
+  window.eksporJadwalJSON = function () {
+    const data = {
+      aplikasi: "Content Automator",
+      versi: cfg.APP_VERSION || "",
+      dieksporPada: new Date().toISOString(),
+      jadwal: window.ContentScheduler.getSchedules()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `jadwal-content-automator-${todayStr()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Jadwal berhasil diekspor sebagai JSON.");
+  };
+
   // --- Inisialisasi -------------------------------------------------------
 
   const hariIni = todayStr();
@@ -442,13 +645,40 @@
   const dot = document.getElementById("modeDot");
   if (dot) dot.classList.toggle("live", savedMode === "webhook");
 
+  if (cfg.APP_VERSION) {
+    const pill = document.getElementById("versionPill");
+    if (pill) pill.textContent = cfg.APP_VERSION;
+  }
+  if (cfg.FEEDBACK_URL) {
+    const fb = document.getElementById("feedbackBtn");
+    if (fb) fb.href = cfg.FEEDBACK_URL;
+  }
+  perbaruiTombolTema();
+
   window.ContentScheduler.loadSchedules();
   window.ContentScheduler.renderAllScheduler(hariIni);
 
   const initialData = bacaInputForm();
-  window.PosterEngine.renderPoster(initialData);
+  renderVarianPoster(initialData);
   const initialCaptions = window.CaptionEngine.generateLocalCaptions(initialData);
   renderKartuCaption(initialCaptions);
+
+  // Poster pertama bisa tergambar sebelum font web selesai dimuat; saat font
+  // siap, gambar ulang varian yang sama (layout tidak dirotasi ulang).
+  if (document.fonts && typeof document.fonts.ready.then === "function") {
+    document.fonts.ready.then(() => {
+      if (!currentVariants.length) return;
+      const data = bacaInputForm();
+      currentVariants = currentVariants.map((v) => {
+        const cnv = document.createElement("canvas");
+        const url = window.PosterEngine.renderVariant(data, v.spec, cnv);
+        return Object.assign({}, v, { dataUrl: url });
+      });
+      renderGallery(currentVariants);
+      renderMainPoster(data, getSelectedVariant() ? getSelectedVariant().spec : null);
+      perbaruiGaleriSelection();
+    });
+  }
 
   // Live preview: poster langsung berubah setiap field visual diubah,
   // tanpa harus menunggu tombol Generate diklik.
@@ -457,7 +687,7 @@
     clearTimeout(previewTimer);
     previewTimer = setTimeout(() => window.renderPosterDariForm(), 150);
   }
-  ["inpProduk", "inpHarga", "inpPeriode", "inpAudiens", "inpPlatform", "inpTanggalTayang"].forEach(
+  ["inpProduk", "inpHarga", "inpPeriode", "inpAudiens", "inpBrand", "inpKota", "inpPlatform", "inpTanggalTayang"].forEach(
     (id) => {
       const el = document.getElementById(id);
       if (!el) return;

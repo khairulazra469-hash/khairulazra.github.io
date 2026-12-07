@@ -268,7 +268,13 @@
 
       const meta = document.createElement("div");
       meta.className = "queue-meta";
-      meta.textContent = `Jadwal: ${item.tanggal} • PIC: ${item.pic || "Tim OJT"} • ID: ${item.id}`;
+      const extra = [
+        item.brand ? `Brand: ${item.brand}` : "",
+        item.varianLayout ? `Desain: ${item.varianLayout}` : ""
+      ].filter(Boolean);
+      meta.textContent = `Jadwal: ${item.tanggal} • PIC: ${item.pic || "Tim OJT"} • ID: ${item.id}${
+        extra.length ? " • " + extra.join(" • ") : ""
+      }`;
 
       const snippet = document.createElement("div");
       snippet.className = "queue-snippet";

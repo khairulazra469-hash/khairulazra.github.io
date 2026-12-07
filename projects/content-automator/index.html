@@ -5,13 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Beta Demo): buat poster, 3 variasi caption, dan jadwal konten media sosial langsung dari browser — tanpa setup, tanpa login."
+    content="Content Automator (Trial Publik v2.0): buat poster Instagram, 3 variasi caption, dan jadwal konten langsung dari browser — tanpa setup, tanpa login."
   />
+  <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
   <link
     rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#9889;</text></svg>"
   />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // Tentukan tema SEBELUM CSS dimuat agar halaman tidak berkedip:
+    // tersimpan di localStorage, selain itu mengikuti setelan sistem.
+    (function () {
+      var t = null;
+      try {
+        t = localStorage.getItem("ca_theme_v1");
+      } catch (e) {}
+      if (t !== "dark" && t !== "light") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.style.colorScheme = t;
+      var meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", t === "light" ? "#f7f7f8" : "#050505");
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -20,11 +44,21 @@
       <a href="../../index.html" class="back-btn">&larr; Portofolio</a>
       <div>
         <h1>Automated Social Media &amp; Campaign Generator</h1>
-        <span class="subtitle">End-to-End Content Engine: Poster Otomatis, AI Caption &amp; Penjadwalan</span>
+        <span class="subtitle">Poster Otomatis, Caption Siap Pakai &amp; Penjadwalan Konten</span>
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Beta Demo v1.1</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.0</span>
+      <button
+        type="button"
+        class="btn-config theme-toggle"
+        id="themeToggle"
+        onclick="gantiTema()"
+        title="Ganti tema terang/gelap"
+        aria-label="Ganti tema terang/gelap"
+      >
+        &#9788;
+      </button>
       <!-- Mode Live disembunyikan di balik Pengaturan Lanjutan agar pengunjung
            publik langsung diarahkan ke Mode Demo yang siap pakai. -->
       <details class="advanced-settings">
@@ -47,7 +81,7 @@
     <div class="onboarding-bar" id="onboardingBar">
       <p>
         <strong>&#128075; Coba dalam 30 detik:</strong>
-        <span>1) Ubah nama produk &amp; harga — poster langsung berubah &middot; 2) Klik <em>Generate</em> &middot; 3) Unduh PNG / salin caption &middot; 4) Konten masuk kalender di bawah. Semua berjalan di browser Anda, tanpa login.</span>
+        <span>1) Ubah nama produk, harga, atau tambahkan foto — poster langsung berubah &middot; 2) Pilih varian desain yang disukai &middot; 3) Klik <em>Generate</em> untuk menjadwalkan &middot; 4) Unduh PNG / salin caption. Semua berjalan di browser Anda, tanpa login dan tanpa server.</span>
       </p>
       <button type="button" class="btn-mini" onclick="tutupOnboarding()">Mengerti &times;</button>
     </div>
@@ -88,6 +122,17 @@
 
         <div class="form-row">
           <div class="form-group">
+            <label for="inpBrand">Nama Brand (opsional)</label>
+            <input type="text" id="inpBrand" value="" placeholder="Contoh: Kopi Senja" />
+          </div>
+          <div class="form-group">
+            <label for="inpKota">Kota (opsional)</label>
+            <input type="text" id="inpKota" value="" placeholder="Contoh: Pekanbaru" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
             <label for="inpPlatform">Platform Utama</label>
             <select id="inpPlatform">
               <option value="Instagram">Instagram (Feed / Story)</option>
@@ -106,12 +151,23 @@
         </div>
 
         <div class="form-group">
-          <label for="inpTemplate">Tema Visual Poster (Mode Demo Canvas)</label>
-          <select id="inpTemplate" onchange="renderPosterDariForm()">
-            <option value="telkom-red">Telkom Digital Crimson (Promo Utama)</option>
-            <option value="cyber-blue">Modern Tech Slate-Blue (Layanan Fiber)</option>
-            <option value="emerald-clean">Clean Corporate Emerald (Pengumuman)</option>
+          <label for="inpTemplate">Palet Warna Awal Poster</label>
+          <select id="inpTemplate" onchange="renderVarianDariForm()">
+            <option value="telkom-red">Crimson Promo</option>
+            <option value="cyber-blue">Slate-Blue Tech</option>
+            <option value="emerald-clean">Emerald Corporate</option>
           </select>
+        </div>
+
+        <div class="form-group photo-field">
+          <label for="inpFoto">Foto Produk (opsional, diproses di perangkat Anda)</label>
+          <div class="photo-row">
+            <input type="file" id="inpFoto" accept="image/*" onchange="tanganiFotoProduk(this)" />
+            <button type="button" class="btn-mini" id="btnHapusFoto" style="display:none" onclick="hapusFotoProduk()">
+              Hapus Foto
+            </button>
+          </div>
+          <span class="foto-status" id="fotoStatus">Tanpa foto, poster memakai tipografi dan gradasi.</span>
         </div>
 
         <hr class="divider" />
@@ -155,6 +211,11 @@
             <canvas id="posterCanvas" width="540" height="675"></canvas>
             <img id="slidesPosterPreview" alt="Poster Google Slides" style="display:none;width:100%;height:auto;" />
           </div>
+          <div class="variant-head">
+            <span>Pilih varian desain</span>
+            <span class="variant-name" id="variantCount">6 varian Instagram feed</span>
+          </div>
+          <div class="variant-grid" id="posterVariantGrid"></div>
           <div class="drive-link-bar" id="driveLinkBar">
             <span>Arsip Drive: <em>Siap diekspor / terhubung ke folder Drive</em></span>
           </div>
@@ -183,6 +244,9 @@
         <div class="schedule-stats">
           <span class="stat-pill" id="statTerjadwal">0 Terjadwal</span>
           <span class="stat-pill stat-ok" id="statTayang">0 Tayang</span>
+          <button type="button" class="btn-mini" id="btnEksporJadwal" onclick="eksporJadwalJSON()" title="Unduh salinan jadwal (JSON) dari browser ini">
+            &#11015; Ekspor JSON
+          </button>
           <button type="button" class="btn-mini btn-reset" onclick="resetDataDemo()" title="Kembalikan jadwal ke data demo awal">
             &#8635; Reset Demo
           </button>
@@ -197,7 +261,7 @@
             <button type="button" class="btn-mini cal-nav" onclick="ContentScheduler.nextMonth()" aria-label="Bulan berikutnya">&#9654;</button>
             <button type="button" class="btn-mini" onclick="ContentScheduler.goToday()" title="Kembali ke bulan ini">Hari Ini</button>
           </div>
-          <p class="cal-hint">Klik tanggal untuk filter antrean. Hari ini ditandai garis tepi biru terang.</p>
+          <p class="cal-hint">Klik tanggal untuk filter antrean. Hari ini ditandai lebih tegas.</p>
           <div class="cal-weekdays">
             <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
           </div>
@@ -214,6 +278,15 @@
       </div>
     </section>
   </main>
+
+  <footer class="feedback-footer">
+    <div class="feedback-inner">
+      <span>Sudah mencoba? Masukan Anda membantu mengembangkan sistem ini untuk pengguna berikutnya.</span>
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.0" target="_blank" rel="noopener noreferrer">
+        &#9998; Beri Masukan
+      </a>
+    </div>
+  </footer>
 
   <!-- Modal Pengaturan Endpoint Webhook -->
   <div class="modal-backdrop" id="modalWebhook">

@@ -1,22 +1,77 @@
-:root {
-  --bg-main: #0f172a;
-  --bg-panel: #1e293b;
-  --bg-card: #0b1120;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --border: #334155;
+/* Tema mengikuti bahasa desain portofolio: hitam–krom–editorial.
+   Dark adalah bawaan; light adalah pasangan terangnya (daturunkan dari palet yang sama). */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-main: #050505;
+  --bg-panel: #0b0b0d;
+  --bg-card: #101014;
+  --text-main: #f4f4f5;
+  --text-soft: #d4d4d8;
+  --text-muted: #8b8b92;
+  --accent: #f4f4f5;
+  --accent-rgb: 244 244 245;
+  --accent-hover: #ffffff;
+  --on-accent: #0b0b0d;
+  --accent-soft: rgb(244 244 245 / 0.12);
+  --border: #1d1d20;
+  --border-strong: #2c2c33;
   --success: #10b981;
+  --success-rgb: 16 185 129;
+  --success-bright: #34d399;
   --warning: #f59e0b;
+  --warning-rgb: 245 158 11;
+  --warning-bright: #fbbf24;
   --danger: #ef4444;
+  --danger-bright: #fca5a5;
+  --danger-text: #fecaca;
+  --input-bg: #050505;
+  --chrome-a: #ffffff;
+  --chrome-b: #b9b9c2;
+  --chrome-c: #6c6c75;
+  --toast-bg: #141418;
+  --shadow: 0 18px 40px rgb(0 0 0 / 0.55);
+  --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-main: #f7f7f8;
+  --bg-panel: #ffffff;
+  --bg-card: #f0f0f2;
+  --text-main: #111113;
+  --text-soft: #3f3f46;
+  --text-muted: #6b6b73;
+  --accent: #111113;
+  --accent-rgb: 17 17 19;
+  --accent-hover: #27272a;
+  --on-accent: #ffffff;
+  --accent-soft: rgb(17 17 19 / 0.08);
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --success: #047857;
+  --success-rgb: 4 120 87;
+  --success-bright: #047857;
+  --warning: #b45309;
+  --warning-rgb: 180 83 9;
+  --warning-bright: #b45309;
+  --danger: #dc2626;
+  --danger-bright: #dc2626;
+  --danger-text: #991b1b;
+  --input-bg: #ffffff;
+  --chrome-a: #27272a;
+  --chrome-b: #111113;
+  --chrome-c: #71717a;
+  --toast-bg: #18181b;
+  --shadow: 0 18px 40px rgb(17 17 19 / 0.16);
 }
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 body {
@@ -25,6 +80,24 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* Butiran halus seperti di portofolio, kesan material */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+header,
+main,
+.feedback-footer {
+  position: relative;
+  z-index: 1;
 }
 
 /* Header */
@@ -61,8 +134,14 @@ header {
 }
 
 .brand h1 {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, var(--chrome-a) 8%, var(--chrome-b) 58%, var(--chrome-c) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .subtitle {
@@ -100,7 +179,7 @@ header {
 }
 
 select, input, button {
-  background: var(--bg-main);
+  background: var(--input-bg);
   color: var(--text-main);
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -169,8 +248,14 @@ button {
 }
 
 .panel-head h2 {
-  font-size: 0.96rem;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 0.99rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  background: linear-gradient(180deg, var(--chrome-a), var(--chrome-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .step-badge {
@@ -178,7 +263,7 @@ button {
   height: 24px;
   border-radius: 6px;
   background: var(--accent);
-  color: #0f172a;
+  color: var(--on-accent);
   font-weight: 800;
   font-size: 0.8rem;
   display: inline-flex;
@@ -238,7 +323,7 @@ button {
 .btn-generate {
   width: 100%;
   background: var(--accent);
-  color: #0f172a;
+  color: var(--on-accent);
   border: none;
   padding: 0.7rem;
   font-size: 0.88rem;
@@ -247,7 +332,7 @@ button {
 }
 
 .btn-generate:hover {
-  background: #7dd3fc;
+  background: var(--accent-hover);
 }
 
 /* Output Grid (Poster + Caption) */
@@ -293,7 +378,7 @@ button {
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--border);
-  background: #020617;
+  background: var(--bg-card);
 }
 
 #posterCanvas {
@@ -306,7 +391,7 @@ button {
   margin-top: 0.6rem;
   font-size: 0.74rem;
   color: var(--text-muted);
-  background: rgba(30, 41, 59, 0.7);
+  background: rgb(var(--accent-rgb) / 0.07);
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
   word-break: break-all;
@@ -323,8 +408,8 @@ button {
   font-size: 0.72rem;
   padding: 0.18rem 0.55rem;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  background: rgb(var(--success-rgb) / 0.15);
+  color: var(--success-bright);
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
@@ -344,7 +429,7 @@ button {
 
 .caption-card.selected {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.25);
 }
 
 .caption-card-top {
@@ -369,7 +454,7 @@ button {
 .caption-text {
   font-size: 0.83rem;
   line-height: 1.48;
-  color: #e2e8f0;
+  color: var(--text-soft);
   white-space: pre-line;
   margin-bottom: 0.45rem;
 }
@@ -392,12 +477,12 @@ button {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgb(var(--accent-rgb) / 0.3);
 }
 
 .stat-pill.stat-ok {
-  background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
+  background: rgb(var(--success-rgb) / 0.14);
+  color: var(--success-bright);
   border-color: rgba(16, 185, 129, 0.3);
 }
 
@@ -435,7 +520,7 @@ button {
 }
 
 .btn-reset {
-  color: #fca5a5;
+  color: var(--danger-bright);
   border-color: rgba(248, 113, 113, 0.45);
 }
 
@@ -472,7 +557,7 @@ button {
 
 .cal-day.today {
   border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.22);
+  background: rgb(var(--accent-rgb) / 0.22);
   font-weight: 700;
 }
 
@@ -489,7 +574,7 @@ button {
 
 .cal-day.has-post {
   border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.12);
+  background: rgb(var(--accent-rgb) / 0.12);
 }
 
 .cal-badges {
@@ -505,7 +590,7 @@ button {
   padding: 1px 4px;
   border-radius: 3px;
   background: var(--accent);
-  color: #0f172a;
+  color: var(--on-accent);
 }
 
 .queue-list {
@@ -541,7 +626,7 @@ button {
 
 .queue-snippet {
   font-size: 0.76rem;
-  color: #cbd5e1;
+  color: var(--text-soft);
   margin-top: 4px;
 }
 
@@ -559,14 +644,14 @@ button {
 }
 
 .status-tag.scheduled {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
+  background: rgb(var(--warning-rgb) / 0.15);
+  color: var(--warning-bright);
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
 .status-tag.published {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  background: rgb(var(--success-rgb) / 0.15);
+  color: var(--success-bright);
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
@@ -578,7 +663,7 @@ button {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgb(var(--accent-rgb) / 0.3);
   white-space: nowrap;
 }
 
@@ -621,7 +706,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.7rem;
-  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.55);
+  box-shadow: var(--shadow);
 }
 
 .onboarding-bar,
@@ -639,7 +724,7 @@ button {
 
 .onboarding-bar {
   background: var(--accent-soft);
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border: 1px solid rgb(var(--accent-rgb) / 0.45);
 }
 
 .onboarding-bar p {
@@ -649,7 +734,113 @@ button {
 .error-banner {
   background: rgba(239, 68, 68, 0.14);
   border: 1px solid rgba(248, 113, 113, 0.55);
-  color: #fecaca;
+  color: var(--danger-text);
+}
+
+/* Elemen v2: toggle tema, galeri varian poster, foto produk, masukan */
+.theme-toggle {
+  min-width: 2.5rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.subtitle,
+.opt-label,
+.queue-meta,
+.version-pill,
+.variant-name {
+  font-family: var(--mono);
+}
+
+.variant-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.variant-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.variant-thumb {
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.variant-thumb img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+
+.variant-thumb:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.variant-thumb.selected {
+  border-color: var(--accent);
+  outline: 2px solid rgb(var(--accent-rgb) / 0.35);
+  outline-offset: -2px;
+}
+
+.variant-name {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.variant-thumb.selected .variant-name {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.photo-field input[type="file"] {
+  padding: 0.42rem 0.6rem;
+}
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.foto-status {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.feedback-footer {
+  border-top: 1px solid var(--border);
+  padding: 1.1rem 1.5rem 1.4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.feedback-inner {
+  width: 100%;
+  max-width: 1380px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 /* Modal & Toast */
@@ -715,7 +906,7 @@ button {
 }
 
 .toast {
-  background: rgba(15, 23, 42, 0.96);
+  background: var(--toast-bg);
   border: 1px solid var(--accent);
   color: var(--text-main);
   padding: 0.55rem 0.9rem;

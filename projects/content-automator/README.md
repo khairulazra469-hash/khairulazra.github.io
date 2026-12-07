@@ -1,43 +1,52 @@
-# Content Automator — Beta Demo v1.1
+# Content Automator — Trial Publik v2.0
 
-Generator konten media sosial **static web app** (HTML/CSS/JS murni, tanpa build
-dan tanpa login): isi parameter kampanye → poster dibuat otomatis di Canvas →
-3 variasi caption → simpan ke kalender konten lokal. Sistem ini adalah bagian
-dari portofolio Khairul Azra di `khairulazra.github.io`.
+Generator konten media sosial **static web app** (HTML/CSS/JS murni, tanpa build,
+tanpa login, tanpa server): isi brief kampanye → sistem membuat beberapa varian
+poster Instagram feed → pilih desain → 3 variasi caption → simpan ke kalender
+lokal. Sistem ini adalah bagian dari portofolio Khairul Azra di
+`khairulazra.github.io`.
 
-## Cara mencoba (Mode Demo Publik — tanpa setup)
+## Cara mencoba (tanpa setup)
 
 1. Buka `index.html` (atau salinan halamannya di GitHub Pages).
 2. Ubah **Nama Produk** dan **Harga** — poster langsung berubah (*live preview*).
-3. Pilih platform, nada bahasa, dan tema visual poster.
-4. Atur **Tanggal Tayang** dan **PIC**, lalu klik **Generate Poster, Caption & Jadwalkan**.
-5. **Unduh PNG** untuk poster, atau klik **Salin** pada caption yang dipilih.
-6. Konten tersimpan di kalender (browser `localStorage`) — tandai *Sudah Tayang*
-   saat benar-benar diposting manual, atau **Reset Demo** untuk kembali ke data contoh.
+   Tambahkan **Nama Brand/Kota** dan **foto produk** bila ada (foto diproses
+   lokal di perangkat Anda, tidak pernah diunggah).
+3. Sistem menampilkan 6 varian desain; klik varian yang disukai.
+4. Pilih platform, nada bahasa, dan palet warna awal.
+5. Atur **Tanggal Tayang** dan **PIC**, lalu klik **Generate Poster, Caption & Jadwalkan**.
+6. **Unduh PNG** untuk poster, atau klik **Salin** pada caption yang dipilih.
+7. Konten tersimpan di kalender browser — tandai *Sudah Tayang* saat benar-benar
+   diposting manual, ekspor JSON sebagai cadangan, atau **Reset Demo** untuk
+   kembali ke data contoh.
 
-> Mode Demo tidak mengirim data apa pun ke server. Jadwal contoh dibuat relatif
-> terhadap hari ini, jadi kalender selalu terlihat segar kapan pun dibuka.
+Tombol ☀/☾ di header mengganti tema terang/gelap halaman. Pilihan Anda tersimpan
+di browser; pengunjung baru mengikuti setelan sistemnya (`prefers-color-scheme`).
+Tema halaman **tidak** mengubah warna poster yang dihasilkan.
+
+> Seluruh data (jadwal, varian terakhir, pilihan tema) tersimpan hanya di
+> browser pengunjung (`localStorage`). Tidak ada data yang dikirim ke server.
 
 ## Struktur file
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Halaman utama (form, pratinjau poster, kalender) |
-| `assets/js/config.js` | Tema poster, jadwal contoh, kunci `localStorage` |
-| `assets/js/poster-engine.js` | Menggambar poster 1080×1350 di Canvas (auto-fit teks panjang) |
-| `assets/js/caption-engine.js` | 3 template caption lokal per platform & nada |
+| `index.html` | Halaman utama (form, galeri varian, kalender, toggle tema) |
+| `assets/js/config.js` | Palet bawaan, jadwal contoh, kunci `localStorage`, tautan masukan |
+| `assets/js/poster-engine.js` | Engine poster multi-layout: palet, 10 resep layout, rotasi varian, dukungan foto |
+| `assets/js/caption-engine.js` | 3 template caption lokal per platform & nada, hashtag generik per brand/kota |
 | `assets/js/scheduler.js` | Kalender + antrean + status tayang (localStorage) |
-| `assets/js/app.js` | Orkestrasi Demo/Live, unduhan PNG, salin caption, *live preview* |
-| `assets/css/style.css` | Tampilan (responsif, termasuk layar HP) |
-| `backend/apps-script.js` | Backend Live opsional: Gemini + Google Slides→PNG + Sheets |
+| `assets/js/app.js` | Orkestrasi: live preview, galeri varian, foto produk, unduhan, ekspor JSON, tema |
+| `assets/css/style.css` | Tampilan mengikuti tema portofolio (dark/light), responsif HP |
+| `backend/apps-script.js` | Backend Live opsional (pemilik): Gemini + Google Slides→PNG + Sheets |
 | `backend/n8n-workflow.json` | Template workflow n8n (perlu penyesuaian — lihat catatan di bawah) |
 
-## Mode Live (khusus pemilik, perlu setup)
+## Mode Live (khusus pemilik, belum bagian dari trial publik)
 
-Mode Live menghubungkan form ke **Google Apps Script** yang menjalankan
-Gemini AI (caption), Google Slides (poster PNG), dan Google Sheets (kalender).
-Pengguna publik tidak membutuhkannya; pemilik mengaktifkannya lewat menu
-**Pengaturan Lanjutan → Endpoint API**.
+Mode Live menghubungkan form ke **Google Apps Script** (Gemini AI caption,
+Google Slides poster PNG, Google Sheets kalender) melalui menu
+**Pengaturan Lanjutan → Endpoint API**. Pengguna trial publik tidak
+membutuhkannya; Mode Demo di browser sudah berfungsi penuh.
 
 Langkah menyiapkan `backend/apps-script.js`:
 
@@ -51,9 +60,9 @@ Langkah menyiapkan `backend/apps-script.js`:
 4. Deploy sebagai **Web app** (*Execute as: Me*, *Who has access: Anyone*),
    lalu tempel URL `/exec` ke halaman ini lewat menu Pengaturan Lanjutan.
 
-Jika webhook gagal/tidak merespons, halaman tetap menyimpan poster, caption
-cadangan, dan jadwal **secara lokal** serta menampilkan banner penjelasan —
-tidak ada hasil kerja yang hilang diam-diam.
+Jika webhook gagal/tidak merespons (timeout 45 detik), halaman tetap menyimpan
+poster, caption cadangan, dan jadwal **secara lokal** serta menampilkan banner
+penjelasan — tidak ada hasil kerja yang hilang diam-diam.
 
 Catatan: `backend/n8n-workflow.json` adalah kerangka alternatif. Sebelum
 dipakai produksi, workflow tersebut masih perlu node *Merge* sebelum Sheets
@@ -61,11 +70,21 @@ dan node *Respond to Webhook* agar format responsnya sama dengan Apps Script
 (`captions`, `posterBase64`, `posterDriveUrl`, `pngFileId`, `slideFileId`),
 serta kredensial/ID Google yang diganti dengan milik sendiri.
 
-## Batasan versi beta ini
+## Batasan versi trial ini
 
-- Penjadwalan = kalender + pengingat di dalam halaman (belum auto-posting ke
-  Instagram/Facebook/TikTok).
-- Poster berukuran tetap 1080×1350 (feed 4:5); ukuran Story/Reels 1080×1920
-  direncanakan pada pengembangan berikutnya.
-- Data jadwal tersimpan per-browser (`localStorage`); tidak tersinkron antar
-  perangkat pada Mode Demo.
+- Fokus **Instagram feed 1080×1350** (Story/Reels dan video direncanakan berikutnya).
+- Penjadwalan = kalender lokal + pengingat di dalam halaman (belum auto-posting
+  ke Instagram/Facebook/TikTok).
+- Data jadwal tersimpan per-browser (`localStorage`); gunakan **Ekspor JSON**
+  sebagai cadangan. Akun pengguna, sinkronisasi, dan Brand Kit tersimpan di
+  server adalah pengembangan lanjutan.
+- Foto produk diproses lokal (maks. 8 MB, diturunkan kualitasnya di perangkat)
+  dan tidak disimpan setelah halaman ditutup.
+
+## Riwayat versi
+
+- **v2.0 — Trial Publik:** tema portofolio dark/light, 6 varian poster
+  multi-layout dengan rotasi, foto produk lokal, caption generik per
+  brand/kota, ekspor JSON, tombol masukan.
+- **v1.1 — Beta Demo:** live preview, tanggal dinamis, kalender bernavigasi,
+  fallback webhook aman, onboarding + reset demo, perbaikan URL Apps Script.
