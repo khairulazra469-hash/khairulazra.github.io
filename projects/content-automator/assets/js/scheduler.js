@@ -1,21 +1,77 @@
 (function () {
   const cfg = window.ContentAutomatorConfig || {};
+  const dates = window.ContentAutomatorDates || {};
   let schedules = [];
   let selectedDateFilter = "";
+
+  // Bulan yang sedang ditampilkan kalender. Kosong = bulan ini.
+  let viewYear = null;
+  let viewMonth = null;
+
+  function todayStr() {
+    if (dates.today) return dates.today();
+    const now = new Date();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${m}-${d}`;
+  }
+
+  function copyDefaults() {
+    // Salin mendalam agar perubahan jadwal tidak mengubah objek config.
+    return JSON.parse(JSON.stringify(cfg.DEFAULT_SCHEDULES || []));
+  }
 
   function loadSchedules() {
     try {
       const raw = localStorage.getItem(cfg.STORAGE_SCHEDULE_KEY);
-      if (raw) {
-        schedules = JSON.parse(raw);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) {
+        schedules = parsed;
       } else {
-        schedules = [...(cfg.DEFAULT_SCHEDULES || [])];
+        schedules = copyDefaults();
         saveSchedules();
       }
     } catch (_) {
-      schedules = [...(cfg.DEFAULT_SCHEDULES || [])];
+      schedules = copyDefaults();
     }
     return schedules;
+  }
+
+  function resetSchedules() {
+    schedules = copyDefaults();
+    selectedDateFilter = "";
+    viewYear = null;
+    viewMonth = null;
+    saveSchedules();
+    renderAllScheduler(todayStr());
+  }
+
+  function shiftMonth(delta) {
+    const base = viewYear === null ? new Date() : new Date(viewYear, viewMonth, 1);
+    base.setMonth(base.getMonth() + delta);
+    viewYear = base.getFullYear();
+    viewMonth = base.getMonth();
+    // Navigasi bulan membatalkan filter tanggal agar antrean tidak kosong diam-diam.
+    selectedDateFilter = "";
+    renderCalendar();
+    renderQueueList();
+  }
+
+  function prevMonth() {
+    shiftMonth(-1);
+  }
+
+  function nextMonth() {
+    shiftMonth(1);
+  }
+
+  function goToday() {
+    const now = new Date();
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    selectedDateFilter = "";
+    renderCalendar();
+    renderQueueList();
   }
 
   function saveSchedules() {
@@ -89,9 +145,24 @@
     const titleEl = document.getElementById("calMonthTitle");
     if (!grid) return;
 
-    const refDate = referenceDateStr ? new Date(referenceDateStr + "T00:00:00") : new Date("2026-12-01T00:00:00");
-    const year = refDate.getFullYear();
-    const month = refDate.getMonth();
+    // Tanggal referensi (mis. tanggal jadwal baru) memindah tampilan ke
+    // bulan tersebut. Tanpa referensi, pertahankan bulan yang sedang dilihat
+    // pengguna — atau bulan ini bila belum pernah dinavigasi.
+    if (referenceDateStr) {
+      const refDate = new Date(referenceDateStr + "T00:00:00");
+      if (!isNaN(refDate.getTime())) {
+        viewYear = refDate.getFullYear();
+        viewMonth = refDate.getMonth();
+      }
+    }
+    if (viewYear === null || viewMonth === null) {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+    }
+    const year = viewYear;
+    const month = viewMonth;
+    const hariIni = todayStr();
 
     const namaBulan = [
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -119,11 +190,16 @@
       const dateStr = `${year}-${mm}-${dd}`;
 
       const itemsOnDay = schedules.filter((s) => s.tanggal === dateStr);
-      const cell = document.createElement("div");
-      cell.className = `cal-day ${itemsOnDay.length > 0 ? "has-post" : ""}`;
-      if (selectedDateFilter === dateStr) {
-        cell.style.outline = "2px solid #38bdf8";
-      }
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className =
+        `cal-day${itemsOnDay.length > 0 ? " has-post" : ""}` +
+        `${dateStr === hariIni ? " today" : ""}` +
+        `${selectedDateFilter === dateStr ? " selected" : ""}`;
+      cell.setAttribute(
+        "aria-label",
+        `${d} ${namaBulan[month]}${itemsOnDay.length ? `, ${itemsOnDay.length} konten terjadwal` : ""}`
+      );
 
       const numSpan = document.createElement("span");
       numSpan.textContent = String(d);
@@ -244,9 +320,13 @@
 
   window.ContentScheduler = {
     loadSchedules,
+    resetSchedules,
     addOrUpdateSchedule,
     updateCaptionForSchedule,
     renderAllScheduler,
-    getSchedules
+    getSchedules,
+    prevMonth,
+    nextMonth,
+    goToday
   };
 })();

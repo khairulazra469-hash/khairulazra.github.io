@@ -1,5 +1,36 @@
 (function () {
   const cfg = window.ContentAutomatorConfig || {};
+  const dates = window.ContentAutomatorDates || {};
+
+  function todayStr() {
+    if (dates.today) return dates.today();
+    const now = new Date();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${m}-${d}`;
+  }
+
+  function buatIdBaru() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return "SCH-" + window.crypto.randomUUID().slice(0, 8).toUpperCase();
+    }
+    return "SCH-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
+  }
+
+  function tampilkanBannerError(pesan) {
+    const banner = document.getElementById("webhookErrorBanner");
+    const msgEl = document.getElementById("webhookErrorMsg");
+    if (!banner) return;
+    if (msgEl) msgEl.textContent = pesan;
+    banner.style.display = "flex";
+  }
+
+  function sembunyikanBannerError() {
+    const banner = document.getElementById("webhookErrorBanner");
+    if (banner) banner.style.display = "none";
+  }
+  window.tutupBannerError = sembunyikanBannerError;
+
   let currentCaptions = [];
   let selectedCaptionIndex = 0;
   let activeScheduleId = null;
@@ -108,7 +139,20 @@
           await navigator.clipboard.writeText(fullText);
           showToast(`${item.opsi} berhasil disalin ke clipboard!`);
         } catch (_) {
-          showToast("Gagal menyalin teks secara otomatis.");
+          // Fallback untuk konteks non-secure / izin clipboard yang ditolak.
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = fullText;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            ta.remove();
+            showToast(ok ? `${item.opsi} berhasil disalin ke clipboard!` : "Gagal menyalin — salin teks secara manual.");
+          } catch (__) {
+            showToast("Gagal menyalin — salin teks secara manual.");
+          }
         }
       };
 
@@ -140,7 +184,7 @@
     if (event) event.preventDefault();
     const btn = document.getElementById("btnGenerate");
     const formData = bacaInputForm();
-    const newId = "SCH-" + Math.floor(100 + Math.random() * 900);
+    const newId = buatIdBaru();
     formData.id = newId;
     formData.action = "generate";
 
@@ -148,12 +192,16 @@
     const webhookUrl = localStorage.getItem(cfg.STORAGE_WEBHOOK_KEY) || "";
     const driveBar = document.getElementById("driveLinkBar");
 
+    sembunyikanBannerError();
+
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "Memproses Google Slides & Gemini AI...";
+      btn.textContent =
+        mode === "webhook" ? "Memproses Google Slides & Gemini AI..." : "Membuat poster, caption & jadwal...";
     }
 
     try {
+      // Poster Canvas lokal selalu digambar lebih dulu, apa pun mode-nya.
       tampilkanPosterCanvas();
       window.PosterEngine.renderPoster(formData);
 
@@ -162,34 +210,53 @@
       let pngFileId = "";
       let slideFileId = "";
       let isFromGemini = false;
+      let webhookError = "";
 
       if (mode === "webhook" && webhookUrl.startsWith("http")) {
-        const res = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(formData)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        // Mode Live bersifat opsional: kegagalannya tidak boleh menggagalkan
+        // seluruh proses. Caption, poster, dan jadwal tetap disimpan lokal.
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
+        try {
+          const res = await fetch(webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(formData),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
 
-        if (json.status === "error") {
-          throw new Error(json.message || "Error dari server Apps Script");
+          if (json.status === "error") {
+            throw new Error(json.message || "Error dari server Apps Script");
+          }
+
+          if (json.posterBase64) {
+            tampilkanPosterGoogleSlides(json.posterBase64);
+          }
+
+          if (Array.isArray(json.captions) && json.captions.length > 0) {
+            captionsResult = json.captions;
+            isFromGemini = true;
+          } else if (json.geminiError) {
+            showToast(`Peringatan Gemini API: ${json.geminiError}`);
+          }
+
+          driveUrl = json.posterDriveUrl || "";
+          pngFileId = json.pngFileId || "";
+          slideFileId = json.slideFileId || "";
+        } catch (err) {
+          clearTimeout(timeoutId);
+          webhookError =
+            err.name === "AbortError"
+              ? "timeout setelah 45 detik (Apps Script dingin / endpoint tidak merespons)"
+              : err.message;
+          console.error(err);
+          tampilkanBannerError(
+            `Mode Live gagal (${webhookError}). Poster, caption cadangan, dan jadwal tetap disimpan lokal di browser ini. Periksa kembali URL endpoint di Pengaturan Lanjutan.`
+          );
         }
-
-        if (json.posterBase64) {
-          tampilkanPosterGoogleSlides(json.posterBase64);
-        }
-
-        if (Array.isArray(json.captions) && json.captions.length > 0) {
-          captionsResult = json.captions;
-          isFromGemini = true;
-        } else if (json.geminiError) {
-          showToast(`Peringatan Gemini API: ${json.geminiError}`);
-        }
-
-        driveUrl = json.posterDriveUrl || "";
-        pngFileId = json.pngFileId || "";
-        slideFileId = json.slideFileId || "";
       }
 
       if (!captionsResult) {
@@ -202,6 +269,7 @@
       const chosen = captionsResult[0];
       activeScheduleId = newId;
 
+      // Jadwal SELALU disimpan lokal — juga saat webhook gagal.
       window.ContentScheduler.addOrUpdateSchedule({
         id: newId,
         tanggal: formData.tanggalTayang,
@@ -218,29 +286,36 @@
       window.ContentScheduler.renderAllScheduler(formData.tanggalTayang);
 
       if (driveBar) {
-        if (driveUrl) {
-          driveBar.innerHTML = `Google Slides &amp; Drive: <a href="${driveUrl}" target="_blank">Buka File Poster PNG Asli &rarr;</a>`;
+        driveBar.textContent = "";
+        if (driveUrl && /^https?:\/\//i.test(driveUrl)) {
+          driveBar.appendChild(document.createTextNode("Google Slides & Drive: "));
+          const link = document.createElement("a");
+          link.href = driveUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Buka File Poster PNG Asli →";
+          driveBar.appendChild(link);
         } else {
-          driveBar.innerHTML = `Status Arsip: <em>Poster lokal siap diunduh &amp; tercatat di antrean ${formData.tanggalTayang}</em>`;
+          const em = document.createElement("em");
+          em.textContent = `Poster lokal siap diunduh & tercatat di antrean ${formData.tanggalTayang}`;
+          driveBar.appendChild(document.createTextNode("Status Arsip: "));
+          driveBar.appendChild(em);
         }
       }
 
-      if (mode === "webhook" && isFromGemini) {
+      if (webhookError) {
+        showToast("Webhook gagal — poster, caption & jadwal tetap disimpan lokal.");
+      } else if (mode === "webhook" && isFromGemini) {
         showToast("Sukses Live! Poster Google Slides, Caption Gemini AI & Google Sheets terupdate.");
       } else if (mode === "webhook") {
         showToast("Poster Google Slides & Sheets sukses! (Caption memakai cadangan lokal).");
       } else {
         showToast("Berhasil! Poster, 3 variasi caption & jadwal kalender telah dibuat.");
       }
-    } catch (err) {
-      console.error(err);
-      showToast(`Gagal Webhook: ${err.message}`);
-      const fallback = window.CaptionEngine.generateLocalCaptions(formData);
-      renderKartuCaption(fallback);
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = "&#9889; Generate Poster, Caption &amp; Jadwalkan";
+        btn.textContent = "⚡ Generate Poster, Caption & Jadwalkan";
       }
     }
   };
@@ -266,16 +341,51 @@
     showToast("File poster PNG berhasil diunduh.");
   };
 
+  // Nama lama dipertahankan (tombol lama mungkin masih memanggilnya),
+  // tetapi isinya kini memeriksa jadwal HARI INI dengan benar.
   window.simulasiCekPengingatPagi = function () {
+    const hariIni = todayStr();
     const list = window.ContentScheduler.getSchedules().filter((s) => s.status === "scheduled");
-    if (list.length === 0) {
-      showToast("Cron Pagi n8n: Tidak ada antrean konten terjadwal.");
+    const untukHariIni = list.filter((s) => s.tanggal === hariIni);
+
+    if (untukHariIni.length > 0) {
+      const pertama = untukHariIni[0];
+      showToast(
+        `Hari ini ada ${untukHariIni.length} konten yang harus tayang. Pertama: [${pertama.platform}] "${pertama.produk}" (PIC: ${pertama.pic}).`
+      );
       return;
     }
-    const terdekat = list[0];
-    showToast(
-      `Pengingat n8n Cron: [${terdekat.platform}] "${terdekat.produk}" dijadwalkan tayang ${terdekat.tanggal} (PIC: ${terdekat.pic}).`
+
+    const mendatang = list.filter((s) => s.tanggal > hariIni);
+    if (mendatang.length > 0) {
+      const terdekat = mendatang[0];
+      showToast(
+        `Tidak ada tayang hari ini (${hariIni}). Terdekat: [${terdekat.platform}] "${terdekat.produk}" pada ${terdekat.tanggal} (PIC: ${terdekat.pic}).`
+      );
+      return;
+    }
+
+    showToast("Tidak ada antrean konten terjadwal.");
+  };
+  window.cekJadwalHariIni = window.simulasiCekPengingatPagi;
+
+  window.tutupOnboarding = function () {
+    const bar = document.getElementById("onboardingBar");
+    if (bar) bar.style.display = "none";
+    try {
+      localStorage.setItem(cfg.STORAGE_ONBOARDING_KEY, "1");
+    } catch (_) {}
+  };
+
+  window.resetDataDemo = function () {
+    const yakin = window.confirm(
+      "Reset semua jadwal di browser ini ke data demo awal?\nJadwal buatan Anda di perangkat ini akan hilang."
     );
+    if (!yakin) return;
+    window.ContentScheduler.resetSchedules();
+    selectedCaptionIndex = 0;
+    activeScheduleId = null;
+    showToast("Data demo berhasil di-reset. Kalender kembali ke jadwal contoh.");
   };
 
   window.ubahModeEngine = function (val) {
@@ -303,14 +413,28 @@
 
   window.simpanWebhookUrl = function () {
     const url = (document.getElementById("inpWebhookUrl").value || "").trim();
+    if (url && !/^https:\/\//i.test(url)) {
+      showToast("URL tidak valid — endpoint harus diawali https://");
+      return;
+    }
     localStorage.setItem(cfg.STORAGE_WEBHOOK_KEY, url);
     window.tutupModalWebhook();
     showToast(url ? "Endpoint Webhook berhasil disimpan." : "Endpoint Webhook dikosongkan.");
   };
 
-  const defaultDate = "2026-12-06";
+  // --- Inisialisasi -------------------------------------------------------
+
+  const hariIni = todayStr();
   const dateInp = document.getElementById("inpTanggalTayang");
-  if (dateInp && !dateInp.value) dateInp.value = defaultDate;
+  if (dateInp && !dateInp.value) dateInp.value = hariIni;
+
+  // Banner onboarding hanya muncul sekali per browser (sampai di-reset manual).
+  try {
+    if (localStorage.getItem(cfg.STORAGE_ONBOARDING_KEY) === "1") {
+      const bar = document.getElementById("onboardingBar");
+      if (bar) bar.style.display = "none";
+    }
+  } catch (_) {}
 
   const savedMode = localStorage.getItem(cfg.STORAGE_MODE_KEY) || "demo";
   const modeSel = document.getElementById("engineMode");
@@ -319,10 +443,26 @@
   if (dot) dot.classList.toggle("live", savedMode === "webhook");
 
   window.ContentScheduler.loadSchedules();
-  window.ContentScheduler.renderAllScheduler(defaultDate);
+  window.ContentScheduler.renderAllScheduler(hariIni);
 
   const initialData = bacaInputForm();
   window.PosterEngine.renderPoster(initialData);
   const initialCaptions = window.CaptionEngine.generateLocalCaptions(initialData);
   renderKartuCaption(initialCaptions);
+
+  // Live preview: poster langsung berubah setiap field visual diubah,
+  // tanpa harus menunggu tombol Generate diklik.
+  let previewTimer = null;
+  function jadwalkanPratinjau() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => window.renderPosterDariForm(), 150);
+  }
+  ["inpProduk", "inpHarga", "inpPeriode", "inpAudiens", "inpPlatform", "inpTanggalTayang"].forEach(
+    (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", jadwalkanPratinjau);
+      el.addEventListener("change", jadwalkanPratinjau);
+    }
+  );
 })();

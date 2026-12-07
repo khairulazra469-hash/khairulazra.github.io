@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Content Automator (Beta Demo): buat poster, 3 variasi caption, dan jadwal konten media sosial langsung dari browser — tanpa setup, tanpa login."
+  />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#9889;</text></svg>"
+  />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -16,23 +24,44 @@
       </div>
     </div>
     <div class="header-actions">
-      <div class="mode-switch" title="Pilih sumber pemrosesan data">
-        <span class="mode-dot" id="modeDot"></span>
-        <select id="engineMode" onchange="ubahModeEngine(this.value)">
-          <option value="demo">Mode Demo Publik (Client Engine)</option>
-          <option value="webhook">Mode Live API (n8n / Apps Script)</option>
-        </select>
-      </div>
-      <button type="button" class="btn-config" onclick="bukaModalWebhook()">&#9881; Endpoint API</button>
+      <span class="version-pill" id="versionPill">Beta Demo v1.1</span>
+      <!-- Mode Live disembunyikan di balik Pengaturan Lanjutan agar pengunjung
+           publik langsung diarahkan ke Mode Demo yang siap pakai. -->
+      <details class="advanced-settings">
+        <summary class="btn-config" title="Pengaturan khusus pemilik sistem">&#9881; Pengaturan Lanjutan</summary>
+        <div class="advanced-body">
+          <div class="mode-switch" title="Pilih sumber pemrosesan data">
+            <span class="mode-dot" id="modeDot"></span>
+            <select id="engineMode" onchange="ubahModeEngine(this.value)">
+              <option value="demo">Mode Demo Publik (Client Engine)</option>
+              <option value="webhook">Mode Live API — Pemilik (perlu setup endpoint)</option>
+            </select>
+          </div>
+          <button type="button" class="btn-config" onclick="bukaModalWebhook()">&#9881; Endpoint API</button>
+        </div>
+      </details>
     </div>
   </header>
 
   <main class="workspace">
+    <div class="onboarding-bar" id="onboardingBar">
+      <p>
+        <strong>&#128075; Coba dalam 30 detik:</strong>
+        <span>1) Ubah nama produk &amp; harga — poster langsung berubah &middot; 2) Klik <em>Generate</em> &middot; 3) Unduh PNG / salin caption &middot; 4) Konten masuk kalender di bawah. Semua berjalan di browser Anda, tanpa login.</span>
+      </p>
+      <button type="button" class="btn-mini" onclick="tutupOnboarding()">Mengerti &times;</button>
+    </div>
+
+    <div class="error-banner" id="webhookErrorBanner" role="alert" style="display:none">
+      <span id="webhookErrorMsg"></span>
+      <button type="button" class="btn-mini" onclick="tutupBannerError()">&times;</button>
+    </div>
+
     <!-- KOLOM 1: INPUT DATA KAMPANYE -->
     <section class="panel input-panel">
       <div class="panel-head">
         <span class="step-badge">1</span>
-        <h2>Parameter Kampanye &amp; Produk</h2>
+        <h2>Parameter Kampanye, Produk &amp; Jadwal Tayang</h2>
       </div>
 
       <form id="campaignForm" onsubmit="jalankanGenerator(event)">
@@ -88,8 +117,7 @@
         <hr class="divider" />
 
         <div class="sub-head">
-          <span class="step-badge step-sm">3</span>
-          <h3>Penjadwalan Konten (Modul 3.4)</h3>
+          <h3>Tanggal Tayang &amp; Penanggung Jawab</h3>
         </div>
 
         <div class="form-row">
@@ -120,7 +148,7 @@
         <!-- Kartu Poster Otomatis -->
         <div class="poster-box">
           <div class="box-title">
-            <span>Pratinjau Poster (Google Slides / Canvas)</span>
+            <span>Pratinjau Poster (Canvas Lokal)</span>
             <button type="button" class="btn-mini btn-accent" onclick="unduhPosterPNG()">&#11015; Unduh PNG</button>
           </div>
           <div class="canvas-wrapper">
@@ -135,7 +163,7 @@
         <!-- Kartu 3 Variasi Caption -->
         <div class="caption-box">
           <div class="box-title">
-            <span>3 Variasi Caption &amp; Hashtag (AI Engine)</span>
+            <span>3 Variasi Caption &amp; Hashtag</span>
             <span class="selected-pill" id="selectedCaptionPill">Opsi A Terpilih</span>
           </div>
           <div class="caption-list" id="captionList">
@@ -150,20 +178,26 @@
       <div class="panel-head space-between">
         <div class="head-left">
           <span class="step-badge">3</span>
-          <h2>Kalender Publikasi &amp; Antrean Pengingat (n8n Cron)</h2>
+          <h2>Kalender Publikasi &amp; Antrean Konten</h2>
         </div>
         <div class="schedule-stats">
           <span class="stat-pill" id="statTerjadwal">0 Terjadwal</span>
           <span class="stat-pill stat-ok" id="statTayang">0 Tayang</span>
+          <button type="button" class="btn-mini btn-reset" onclick="resetDataDemo()" title="Kembalikan jadwal ke data demo awal">
+            &#8635; Reset Demo
+          </button>
         </div>
       </div>
 
       <div class="schedule-layout">
         <div class="calendar-card">
           <div class="cal-header">
-            <strong id="calMonthTitle">Desember 2026</strong>
-            <span class="cal-hint">Klik tanggal untuk filter</span>
+            <button type="button" class="btn-mini cal-nav" onclick="ContentScheduler.prevMonth()" aria-label="Bulan sebelumnya">&#9664;</button>
+            <strong id="calMonthTitle">Bulan Ini</strong>
+            <button type="button" class="btn-mini cal-nav" onclick="ContentScheduler.nextMonth()" aria-label="Bulan berikutnya">&#9654;</button>
+            <button type="button" class="btn-mini" onclick="ContentScheduler.goToday()" title="Kembali ke bulan ini">Hari Ini</button>
           </div>
+          <p class="cal-hint">Klik tanggal untuk filter antrean. Hari ini ditandai garis tepi biru terang.</p>
           <div class="cal-weekdays">
             <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
           </div>
@@ -173,7 +207,7 @@
         <div class="queue-card">
           <div class="queue-header">
             <strong id="queueTitle">Daftar Antrean Publikasi Konten</strong>
-            <button type="button" class="btn-mini" onclick="simulasiCekPengingatPagi()">&#128276; Simulasi Cron Pagi</button>
+            <button type="button" class="btn-mini" onclick="cekJadwalHariIni()">&#128276; Cek Jadwal Hari Ini</button>
           </div>
           <div class="queue-list" id="scheduleQueueList"></div>
         </div>
@@ -189,7 +223,9 @@
         <button type="button" class="close-btn" onclick="tutupModalWebhook()">&times;</button>
       </div>
       <p class="modal-desc">
-        Tempelkan URL Webhook dari <strong>n8n</strong> atau <strong>Google Apps Script Web App</strong> untuk menghubungkan form ini langsung ke Google Slides API, Gemini API, dan Google Sheets saat presentasi live.
+        Khusus pemilik sistem: tempelkan URL Webhook dari <strong>Google Apps Script Web App</strong> (lihat
+        <code>backend/apps-script.js</code>) untuk menghubungkan form ini ke Google Slides, Gemini API, dan Google Sheets.
+        Pengunjung publik tidak perlu mengisi ini — Mode Demo sudah berfungsi penuh tanpa endpoint.
       </p>
       <div class="form-group">
         <label for="inpWebhookUrl">URL Webhook POST</label>

@@ -1,3 +1,14 @@
+/*
+ * SETUP MODE LIVE (hanya untuk pemilik — pengguna publik cukup Mode Demo):
+ * 1. Buat Google Sheet "Kalender_Konten" dengan header kolom:
+ *    Timestamp | Tanggal Tayang | Platform | Produk | Harga | PIC | Caption | Link Poster | ID Jadwal
+ * 2. Buat template Google Slides berisi placeholder:
+ *    {{judul}} {{harga}} {{tanggal}} {{audiens}}
+ * 3. Isi CONFIG di bawah (jangan commit API key asli ke repo publik —
+ *    lebih aman simpan di Script Properties: Project Settings > Script properties).
+ * 4. Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone),
+ *    lalu tempel URL /exec ke frontend lewat menu "Pengaturan Lanjutan".
+ */
 const CONFIG = {
   GEMINI_API_KEY: "ISI_GEMINI_API_KEY_ANDA",
   TEMPLATE_SLIDES_ID: "ISI_ID_GOOGLE_SLIDES_TEMPLATE",
@@ -73,8 +84,8 @@ function generateGeminiCaptions(data) {
 
   for (let i = 0; i < models.length; i++) {
     const url =
-      `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){models[i]}:generateContent?key=` +
-      CONFIG.GEMINI_API_KEY;
+      `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent?key=` +
+      encodeURIComponent(CONFIG.GEMINI_API_KEY);
 
     const res = UrlFetchApp.fetch(url, {
       method: "post",
@@ -129,7 +140,7 @@ function createPosterFromSlides(data) {
   presentation.saveAndClose();
 
   const slideId = slides[0].getObjectId();
-  const exportUrl = `[https://docs.google.com/presentation/d/$](https://docs.google.com/presentation/d/$){copyFile.getId()}/export/png?pageid=${slideId}`;
+  const exportUrl = `https://docs.google.com/presentation/d/${copyFile.getId()}/export/png?pageid=${slideId}`;
   const blob = UrlFetchApp.fetch(exportUrl, {
     headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }
   })
