@@ -32,6 +32,7 @@
     </div>
 
     <div class="toolbar">
+      <button type="button" class="tambah" id="btnTambah" aria-label="Tambah karya" title="Tambah karya">+</button>
       <input type="search" id="cari" class="cari" placeholder="Cari karya, kategori, atau tools…" autocomplete="off" />
       <div class="chips" id="chips"></div>
     </div>
@@ -40,8 +41,8 @@
 
     <div class="kosong" id="kosong">
       <div class="mark">KA</div>
-      <h2>Belum ada karya yang ditampilkan</h2>
-      <p>
+      <h2 id="kosongJudul">Belum ada karya yang ditampilkan</h2>
+      <p id="kosongTeks">
         Galeri ini diisi bertahap. Karya yang sudah siap akan muncul di sini lengkap dengan
         deskripsi dan alat yang dipakai.
       </p>
@@ -63,6 +64,85 @@
     </figure>
   </div>
 
+  <!-- Modal login pemilik -->
+  <div class="modal" id="modalLogin" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="judulLogin">
+    <div class="modal-kartu modal-kecil">
+      <div class="modal-kepala">
+        <h2 id="judulLogin">Login pemilik</h2>
+        <button type="button" class="modal-tutup" data-tutup="modalLogin" aria-label="Tutup">&times;</button>
+      </div>
+      <form class="modal-isi" id="formLogin" novalidate>
+        <p class="modal-catatan">
+          Gunakan akun Supabase pemilik. Pengunjung lain hanya bisa melihat karya.
+        </p>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required />
+        </div>
+        <p class="form-galat" id="loginGalat" role="alert"></p>
+        <div class="modal-aksi">
+          <button type="button" class="btn-hantu" data-tutup="modalLogin">Batal</button>
+          <button type="submit" class="btn-utama" id="btnLoginSubmit">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal tambah karya -->
+  <div class="modal" id="modalUpload" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="judulUpload">
+    <div class="modal-kartu">
+      <div class="modal-kepala">
+        <h2 id="judulUpload">Tambah karya</h2>
+        <button type="button" class="modal-tutup" data-tutup="modalUpload" aria-label="Tutup">&times;</button>
+      </div>
+      <form class="modal-isi" id="formUpload" novalidate>
+        <p class="modal-catatan">
+          Masuk sebagai <span id="emailAdmin">&mdash;</span>.
+          <button type="button" class="tautan" id="btnKeluar">Keluar</button>
+        </p>
+        <div class="field">
+          <label for="inputFile">Gambar <span class="wajib">*</span></label>
+          <input type="file" id="inputFile" accept="image/jpeg,image/png,image/webp" />
+          <span class="field-note">JPG, PNG, atau WebP &bull; maksimal 5 MB.</span>
+        </div>
+        <div class="field">
+          <label for="judul">Judul <span class="wajib">*</span></label>
+          <input type="text" id="judul" maxlength="120" placeholder="Poster Seminar Sistem Informasi 2026" />
+        </div>
+        <div class="field">
+          <label for="deskripsi">Deskripsi <span class="wajib">*</span></label>
+          <textarea id="deskripsi" rows="3" maxlength="800" placeholder="Konsep, tujuan, dan detail karyanya…"></textarea>
+        </div>
+        <div class="field-baris">
+          <div class="field">
+            <label for="kategoriInput">Kategori</label>
+            <select id="kategoriInput"></select>
+          </div>
+          <div class="field">
+            <label for="tanggal">Tanggal (opsional)</label>
+            <input type="date" id="tanggal" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Tools yang dipakai</label>
+          <div class="tools-cek" id="toolsWrap"></div>
+        </div>
+        <p class="form-galat" id="formGalat" role="alert"></p>
+        <div class="modal-aksi">
+          <button type="button" class="btn-hantu" data-tutup="modalUpload">Batal</button>
+          <button type="submit" class="btn-utama" id="btnSimpan">Simpan karya</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/galeri-db.js"></script>
   <script src="assets/galeri.js"></script>
 </body>
 </html>

@@ -97,6 +97,33 @@
 .cari:focus { border-color: var(--line-strong); }
 .cari::placeholder { color: var(--dim-2); }
 
+.tambah {
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.tambah:hover { color: var(--text); border-color: var(--line-strong); }
+
+.tambah.aktif {
+  color: #050505;
+  background: linear-gradient(180deg, #f2f2f5, #b9b9c2);
+  border-color: transparent;
+  font-weight: 700;
+}
+
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 
 .chip {
@@ -261,6 +288,219 @@
 
 body.modal-aktif { overflow: hidden; }
 
+/* Tombol hapus (mode admin) */
+.karya-hapus {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(5, 5, 5, 0.85);
+  color: var(--dim);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.karya-hapus:hover { color: #ff8f8f; border-color: #ff8f8f; }
+
+/* Modal admin */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(3, 3, 4, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal.open { display: flex; }
+
+.modal-kartu {
+  width: 100%;
+  max-width: 30rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+}
+
+.modal-kecil { max-width: 22rem; }
+
+.modal-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-kepala h2 { font-family: var(--display); font-size: 0.95rem; font-weight: 500; }
+
+.modal-tutup {
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.1rem 0.3rem;
+  cursor: pointer;
+}
+
+.modal-tutup:hover { color: var(--text); }
+
+.modal-isi {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.modal-catatan {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: var(--dim-2);
+}
+
+.field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+
+.field-baris { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.field-baris .field { flex: 1 1 8rem; }
+
+.field label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="date"],
+.field textarea,
+.field select {
+  width: 100%;
+  min-width: 0;
+  background: #0b0b0e;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  outline: none;
+  transition: border-color 0.25s;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus { border-color: var(--line-strong); }
+
+.field input[type="file"] {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--dim);
+}
+
+.field-note { font-family: var(--mono); font-size: 0.56rem; color: var(--dim-2); }
+.wajib { color: var(--chrome-a); }
+
+.tools-cek { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.cek {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.cek input { margin: 0; accent-color: #d8d8df; }
+.cek:has(input:checked) { color: var(--text); border-color: var(--line-strong); }
+
+.form-galat { font-family: var(--mono); font-size: 0.6rem; line-height: 1.5; color: #ff8f8f; }
+.form-galat:empty { display: none; }
+
+.modal-aksi { display: flex; justify-content: flex-end; gap: 0.5rem; padding-top: 0.25rem; }
+
+.btn-utama,
+.btn-hantu {
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.btn-utama {
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #f2f2f5, #b9b9c2);
+  color: #050505;
+  font-weight: 700;
+}
+
+.btn-utama[disabled] { opacity: 0.6; cursor: default; }
+
+.btn-hantu { border: 1px solid var(--line); background: transparent; color: var(--dim); }
+.btn-hantu:hover { color: var(--text); border-color: var(--line-strong); }
+
+.tautan {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-left: 0.2rem;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  z-index: 80;
+  max-width: calc(100vw - 2rem);
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(12, 12, 15, 0.96);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(1rem);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.tampil { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 /* Footer */
 .galeri-foot {
   margin-top: 2.2rem;
@@ -279,6 +519,9 @@ body.modal-aktif { overflow: hidden; }
 
 @media (max-width: 560px) {
   .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.55rem; }
+  .modal { padding: 0.6rem; }
+  .modal-kartu { max-height: calc(100vh - 1.2rem); }
+  .modal-isi { padding: 0.8rem; }
   .karya-isi { padding: 0.6rem; }
   .karya-isi p { display: none; }
   .karya-foot .tanggal { display: none; }
