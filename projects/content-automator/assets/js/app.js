@@ -220,6 +220,8 @@
 
   function perbaruiVisibilityProviderGambar() {
     const selected = nilaiInput("aiImageProviderSelect") || (aiSettings && aiSettings.imageProviderId) || "inherit";
+    const chkImg = document.getElementById("chkAiImage");
+    const imageOn = chkImg ? !!chkImg.checked : true;
     const fields = {
       gemini: "dedicatedGeminiImageFields",
       openai: "dedicatedOpenAiImageFields",
@@ -229,11 +231,77 @@
     };
     Object.keys(fields).forEach((id) => {
       const el = document.getElementById(fields[id]);
-      if (el) el.style.display = selected === id ? "" : "none";
+      if (el) el.style.display = imageOn && selected === id ? "" : "none";
     });
     const note = document.getElementById("imageInheritNote");
-    if (note) note.style.display = selected === "inherit" ? "" : "none";
+    if (note) note.style.display = imageOn && selected === "inherit" ? "" : "none";
   }
+
+  function perbaruiModeCepatAI() {
+    const chkText = document.getElementById("chkAiText");
+    const chkImg = document.getElementById("chkAiImage");
+    const textOn = chkText ? !!chkText.checked : aiSourceIsProvider();
+    const imageOn = chkImg ? !!chkImg.checked : !!(aiSettings && aiSettings.posterMode !== "local");
+    const imageProvider = nilaiInput("aiImageProviderSelect") || (aiSettings && aiSettings.imageProviderId) || "inherit";
+
+    document.querySelectorAll(".ai-source-text-field").forEach((el) => {
+      el.style.display = "none";
+    });
+    document.querySelectorAll(".ai-source-image-field").forEach((el) => {
+      el.style.display = imageOn ? "" : "none";
+    });
+
+    const details = document.getElementById("aiSettingsDetails");
+    if (details) {
+      const anyOn = textOn || imageOn;
+      details.style.display = anyOn ? "" : "none";
+      if (anyOn) details.open = true;
+    }
+
+    const showTextBlocks = textOn || (imageOn && imageProvider === "inherit");
+    const activeTextId = aiSettings ? aiSettings.activeProviderId : "gemini";
+    const geminiFields = document.getElementById("geminiFields");
+    if (geminiFields) geminiFields.style.display = showTextBlocks && activeTextId !== "openai" ? "" : "none";
+    const openaiFields = document.getElementById("openaiFields");
+    if (openaiFields) openaiFields.style.display = showTextBlocks && activeTextId === "openai" ? "" : "none";
+
+    document.querySelectorAll(".text-subhead").forEach((el) => {
+      el.style.display = showTextBlocks ? "" : "none";
+    });
+    document.querySelectorAll(".image-subhead").forEach((el) => {
+      el.style.display = imageOn ? "" : "none";
+    });
+    document.querySelectorAll(".inherit-image-field").forEach((el) => {
+      if (el.id && el.id.indexOf("wrap") === 0) return;
+      el.style.display = imageOn && imageProvider === "inherit" ? "" : "none";
+    });
+
+    perbaruiVisibilityProviderGambar();
+    const quickStatus = document.getElementById("aiQuickStatus");
+    const keyStatus = document.getElementById("aiKeyStatus");
+    if (quickStatus) quickStatus.textContent = keyStatus ? keyStatus.textContent : "";
+  }
+
+  window.ubahToggleAiTeks = function (checked) {
+    const sel = document.getElementById("aiSourceMode");
+    if (sel) sel.value = checked ? "provider" : "demo";
+    window.simpanPengaturanAI(true);
+    showToast(checked ? (aiTextReady() ? "AI Caption & Brief aktif." : "AI Caption dinyalakan — isi API key & model teks di bawah.") : "AI Caption mati — memakai template lokal.");
+  };
+
+  window.ubahToggleAiGambar = function (checked) {
+    const modeSel = document.getElementById("aiPosterMode");
+    const allowEl = document.getElementById("inpAllowImageGeneration");
+    if (checked) {
+      if (modeSel && modeSel.value === "local") modeSel.value = "visual";
+      if (allowEl) allowEl.checked = true;
+    } else {
+      if (modeSel) modeSel.value = "local";
+      if (allowEl) allowEl.checked = false;
+    }
+    window.simpanPengaturanAI(true);
+    showToast(checked ? (aiImageReady() ? "AI Gambar Poster aktif." : "AI Gambar dinyalakan — lengkapi kredensial/model gambar di bawah.") : "AI Gambar mati — memakai poster lokal.");
+  };
 
   window.ubahProviderGambarAI = function () {
     aiSettings = collectAiSettingsFromForm();
@@ -313,6 +381,10 @@
     setelNilaiInput("aiImageProviderSelect", aiSettings.imageProviderId || "inherit");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
+    const chkText = document.getElementById("chkAiText");
+    if (chkText) chkText.checked = aiSettings.sourceMode === "provider";
+    const chkImg = document.getElementById("chkAiImage");
+    if (chkImg) chkImg.checked = aiSettings.posterMode !== "local" && !!aiSettings.allowImageGeneration;
     const ip = aiSettings.imageProviders || {};
     setelNilaiInput("inpDedicatedGeminiImageApiKey", (ip.gemini || {}).apiKey || "");
     aturDropdownModel("dedicated-gemini", "image", (ip.gemini || {}).imageModel || "");
@@ -333,6 +405,7 @@
     if (geminiFields) geminiFields.style.display = aiSettings.activeProviderId === "openai" ? "none" : "";
     if (openaiFields) openaiFields.style.display = aiSettings.activeProviderId === "openai" ? "" : "none";
     refreshModeStatus();
+    perbaruiModeCepatAI();
     perbaruiPratinjauPrompt();
   }
 
@@ -340,14 +413,20 @@
     if (!window.ContentAIProvider) return aiSettings;
     const current = aiSettings || window.ContentAIProvider.loadSettings();
     const next = JSON.parse(JSON.stringify(current));
-    next.sourceMode = nilaiInput("aiSourceMode") === "provider" ? "provider" : "demo";
+    const chkText = document.getElementById("chkAiText");
+    next.sourceMode = chkText ? (chkText.checked ? "provider" : "demo") : nilaiInput("aiSourceMode") === "provider" ? "provider" : "demo";
     next.activeProviderId = nilaiInput("aiProviderSelect") === "openai" ? "openai" : "gemini";
     const posterModeValue = nilaiInput("aiPosterMode");
-    next.posterMode = posterModeValue === "local" || posterModeValue === "full" ? posterModeValue : "visual";
+    const chkImg = document.getElementById("chkAiImage");
+    if (chkImg) {
+      next.posterMode = chkImg.checked ? (posterModeValue === "full" ? "full" : "visual") : "local";
+    } else {
+      next.posterMode = posterModeValue === "local" || posterModeValue === "full" ? posterModeValue : "visual";
+    }
     const imageProviderValue = nilaiInput("aiImageProviderSelect");
     next.imageProviderId = ["inherit", "gemini", "openai", "cloudflare", "huggingface", "nvidia"].includes(imageProviderValue) ? imageProviderValue : "inherit";
     const allowEl = document.getElementById("inpAllowImageGeneration");
-    next.allowImageGeneration = !!(allowEl && allowEl.checked);
+    next.allowImageGeneration = chkImg ? !!chkImg.checked : !!(allowEl && allowEl.checked);
     next.providers = next.providers || {};
     next.providers.gemini = Object.assign({}, current.providers.gemini || {}, {
       apiKey: nilaiInput("inpGeminiApiKey"),

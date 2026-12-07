@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.8
+# Content Automator — Trial Publik v2.9
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -46,16 +46,21 @@ semua provider dapat dipanggil dari browser.
    referensi langsung ke provider bila pengguna menjalankan generate gambar.
 5. Pilih satu dari enam varian desain yang ditampilkan.
 6. Pilih platform, nada bahasa, dan palet warna awal.
-7. **Opsional — AI Teks BYOK:** pilih sumber caption & brief **AI Teks BYOK**,
-   pilih Gemini atau OpenAI-compatible, isi API key dan model teks milik Anda,
-   lalu simpan. Gunakan **Tes Koneksi** untuk memeriksa provider teks.
-8. **Opsional — AI Gambar terpisah:** pilih sumber gambar poster dan provider
-   gambar secara independen. Provider gambar dapat mengikuti provider teks,
-   memakai Gemini/OpenAI-compatible khusus, Cloudflare Workers AI, Hugging
-   Face Inference, atau NVIDIA NIM. Isi kredensial/model gambarnya, aktifkan
-   izin generate gambar, lalu simpan. Sistem meminta konfirmasi sebelum
-   panggilan gambar pertama untuk provider/model tersebut dan hanya membuat
-   **1 gambar per klik**.
+7. **Opsional — AI Teks BYOK:** nyalakan sakelar **AI Caption & Brief**, pilih
+   Gemini atau OpenAI-compatible, lalu isi API key dan model teks milik Anda.
+   Model teks sudah memiliki default dropdown; Anda tidak perlu mengetiknya.
+   Gunakan **Tes Koneksi** di pengaturan lanjutan untuk memeriksa provider teks.
+8. **Opsional — AI Gambar terpisah:** nyalakan sakelar **AI Gambar Poster**,
+   lalu pilih provider gambar secara independen. Provider gambar dapat
+   mengikuti provider teks, memakai Gemini/OpenAI-compatible khusus,
+   Cloudflare Workers AI, Hugging Face Inference, atau NVIDIA NIM. Isi hanya
+   kredensial/model untuk provider yang dipilih. Sistem meminta konfirmasi
+   sebelum panggilan gambar pertama untuk provider/model tersebut dan hanya
+   membuat **1 gambar per klik**.
+
+Pengguna tidak perlu mengisi semua field di panel AI. Field yang tidak relevan
+dengan sakelar/provider terpilih disembunyikan; base URL, model custom, dan
+pratinjau prompt berada di bagian konfigurasi lanjutan.
 9. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
    Jadwalkan**.
 10. Unduh poster sebagai PNG atau salin caption yang dipilih. Caption dapat
@@ -107,7 +112,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.8.
+- Tidak ada login atau database cloud pada Trial Publik v2.9.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -136,15 +141,15 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.8 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.8 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.9 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.9 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.8 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.9 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Batasan Trial Publik v2.4
@@ -174,6 +179,10 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.9 — Panel AI disederhanakan:** pengguna cukup menyalakan sakelar
+  AI Caption & Brief dan/atau AI Gambar Poster. Field provider yang tidak
+  relevan disembunyikan secara progresif; pengguna tidak perlu mengisi
+  semua konfigurasi BYOK.
 - **v2.8 — AI teks dan AI gambar terpisah:** caption/brief dan poster image
   kini memakai registri provider BYOK masing-masing. Gambar dapat mengikuti
   provider teks atau memakai Gemini/OpenAI-compatible khusus, Cloudflare

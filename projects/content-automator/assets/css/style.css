@@ -921,6 +921,97 @@ button:disabled {
   margin-bottom: 0.8rem;
 }
 
+.ai-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.ai-toggle-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  padding: 0.75rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.ai-toggle-card:hover {
+  border-color: var(--border-strong);
+}
+
+.ai-toggle-card input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.ai-toggle-ui {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-main);
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.ai-toggle-ui::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.18s, background 0.18s;
+}
+
+.ai-toggle-card input:checked + .ai-toggle-ui {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ai-toggle-card input:checked + .ai-toggle-ui::after {
+  transform: translateX(20px);
+  background: var(--on-accent);
+}
+
+.ai-toggle-card input:focus-visible + .ai-toggle-ui {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.6);
+  outline-offset: 2px;
+}
+
+.ai-toggle-text strong {
+  display: block;
+  font-size: 0.86rem;
+  margin-bottom: 0.15rem;
+}
+
+.ai-toggle-text small {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.ai-quick-status {
+  margin-bottom: 0.4rem;
+}
+
+.allow-image-row {
+  display: none !important;
+}
+
 .ai-status {
   font-size: 0.76rem;
   line-height: 1.5;

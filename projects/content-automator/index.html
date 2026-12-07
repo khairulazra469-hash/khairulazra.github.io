@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.8): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.9): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.8</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.9</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -250,15 +250,28 @@
         <span class="step-badge">C</span>
         <h2>AI Provider (BYOK)</h2>
       </div>
-      <p class="side-panel-desc">Opsional. Gunakan API key milik Anda sendiri untuk caption, design brief, dan latar AI. Tanpa kunci, Demo Lokal tetap berfungsi penuh.</p>
-      <div class="form-group">
+      <p class="side-panel-desc">Semua bagian ini opsional. Aktifkan hanya yang Anda butuhkan — Anda tidak perlu mengisi semua field. Tanpa sakelar aktif, Demo Lokal tetap berfungsi penuh.</p>
+      <div class="ai-quick-actions">
+        <label class="ai-toggle-card" for="chkAiText">
+          <input type="checkbox" id="chkAiText" onchange="ubahToggleAiTeks(this.checked)" />
+          <span class="ai-toggle-ui" aria-hidden="true"></span>
+          <span class="ai-toggle-text"><strong>AI Caption &amp; Brief</strong><small>Mati = caption template lokal</small></span>
+        </label>
+        <label class="ai-toggle-card" for="chkAiImage">
+          <input type="checkbox" id="chkAiImage" onchange="ubahToggleAiGambar(this.checked)" />
+          <span class="ai-toggle-ui" aria-hidden="true"></span>
+          <span class="ai-toggle-text"><strong>AI Gambar Poster</strong><small>Mati = poster lokal · 1 gambar per klik bila aktif</small></span>
+        </label>
+      </div>
+      <p class="ai-status ai-quick-status" id="aiQuickStatus" aria-live="polite">Demo Lokal aktif. Nyalakan sakelar di atas hanya bila ingin memakai AI BYOK.</p>
+      <div class="form-group ai-source-text-field">
           <label for="aiSourceMode">Sumber Caption &amp; Brief (AI Teks)</label>
           <select id="aiSourceMode" onchange="ubahSumberGenerate(this.value)">
             <option value="demo">Demo Lokal — caption template, tanpa kunci</option>
             <option value="provider">AI Teks BYOK — pakai API key Anda</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-group ai-source-image-field">
           <label for="aiPosterMode">Sumber Gambar Poster (AI Gambar)</label>
           <select id="aiPosterMode" onchange="simpanPengaturanAI()">
             <option value="local">Poster Lokal — tanpa gambar AI</option>
@@ -266,7 +279,7 @@
             <option value="full">AI Penuh — eksperimental, teks gambar bisa salah</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-group ai-source-image-field">
           <label for="aiImageProviderSelect">Provider Gambar</label>
           <select id="aiImageProviderSelect" onchange="ubahProviderGambarAI(this.value)">
             <option value="inherit">Ikuti provider teks aktif</option>
@@ -281,7 +294,7 @@
         <details class="settings-details" id="aiSettingsDetails">
           <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
           <div class="settings-body">
-            <h3 class="settings-subhead">AI Teks &amp; Brief</h3>
+            <h3 class="settings-subhead text-subhead">AI Teks &amp; Brief</h3>
             <div class="form-group">
               <label for="aiProviderSelect">Provider Teks Aktif</label>
               <select id="aiProviderSelect" onchange="ubahProviderAI(this.value)">
@@ -290,7 +303,7 @@
               </select>
             </div>
 
-            <div id="geminiFields">
+            <div id="geminiFields" class="text-provider-block">
               <div class="form-group">
                 <label for="inpGeminiApiKey">Gemini API Key</label>
                 <div class="key-row">
@@ -306,17 +319,17 @@
                 <label for="inpGeminiTextModel">Model Teks Gemini Custom</label>
                 <input type="text" id="inpGeminiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
               </div>
-              <div class="form-group">
-                <label for="selGeminiImageModel">Model Gambar Gemini (opsional)</label>
+              <div class="form-group inherit-image-field">
+                <label for="selGeminiImageModel">Model Gambar Gemini (bila gambar mengikuti teks)</label>
                 <select id="selGeminiImageModel" onchange="ubahPilihanModel('gemini', 'image')"></select>
               </div>
-              <div class="form-group" id="wrapGeminiImageCustom" style="display:none">
+              <div class="form-group inherit-image-field" id="wrapGeminiImageCustom" style="display:none">
                 <label for="inpGeminiImageModel">Model Gambar Gemini Custom</label>
                 <input type="text" id="inpGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
               </div>
             </div>
 
-            <div id="openaiFields" style="display:none">
+            <div id="openaiFields" class="text-provider-block" style="display:none">
               <div class="form-group">
                 <label for="inpAiPreset">Preset Layanan</label>
                 <select id="inpAiPreset" onchange="ubahPresetOpenAI(this.value)">
@@ -345,22 +358,22 @@
                 <label for="inpOpenAiTextModel">Model Teks Custom</label>
                 <input type="text" id="inpOpenAiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
               </div>
-              <div class="form-group">
-                <label for="selOpenAiImageModel">Model Gambar (opsional)</label>
+              <div class="form-group inherit-image-field">
+                <label for="selOpenAiImageModel">Model Gambar (bila gambar mengikuti teks)</label>
                 <select id="selOpenAiImageModel" onchange="ubahPilihanModel('openai', 'image')"></select>
               </div>
-              <div class="form-group" id="wrapOpenAiImageCustom" style="display:none">
+              <div class="form-group inherit-image-field" id="wrapOpenAiImageCustom" style="display:none">
                 <label for="inpOpenAiImageModel">Model Gambar Custom</label>
                 <input type="text" id="inpOpenAiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
               </div>
             </div>
 
-            <label class="check-row" for="inpAllowImageGeneration">
+            <label class="check-row allow-image-row" for="inpAllowImageGeneration">
               <input type="checkbox" id="inpAllowImageGeneration" onchange="simpanPengaturanAI()" />
               <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
             </label>
 
-            <h3 class="settings-subhead">AI Gambar Poster</h3>
+            <h3 class="settings-subhead image-subhead">AI Gambar Poster</h3>
             <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: model gambar diambil dari konfigurasi provider teks di atas. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
 
             <div id="dedicatedGeminiImageFields" style="display:none">
@@ -611,7 +624,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.8" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.9" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>
