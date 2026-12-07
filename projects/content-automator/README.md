@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.16
+# Content Automator — Trial Publik v2.17
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -127,7 +127,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.16).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.17).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -160,18 +160,18 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `supabase/schema.sql` | Skema database Fase C untuk dijalankan pemilik di SQL Editor Supabase (tabel, RLS, trigger, bucket privat) |
 | `assets/js/app.js` | Orkestrasi live preview, routing halaman sidebar, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.16 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.16 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.17 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.17 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.16 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.17 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.16
+## Batasan Trial Publik v2.17
 
 - Poster difokuskan pada format Instagram feed 1080×1350.
 - AI BYOK membutuhkan API key dan model yang valid dari pengguna.
@@ -203,12 +203,13 @@ Satu langkah tersisa di sisi pemilik:
    serta bucket privat `posters` untuk aset kelak. File ini idempoten
    (`if not exists` / drop policy seperlunya) sehingga tabel aplikasi peta
    yang sudah ada tidak tersentuh.
-2. Di **Authentication** proyek yang sama, pastikan provider Email aktif.
-   Bila konfirmasi email dihidupkan, pengguna baru harus menekan tautan
-   verifikasi sebelum bisa masuk; bila dimatikan, pengguna langsung sesi
-   setelah mendaftar.
+2. Di **Authentication** proyek yang sama, pastikan provider Email aktif,
+   lalu buat akun-akun yang diizinkan melalui **Users &gt; Add user**.
+   Pendaftaran dari halaman Akun sengaja dinonaktifkan: hanya akun yang
+   sudah ada di database yang bisa masuk.
 
-Setelah aktif, pengguna dapat masuk/daftar dari halaman Akun (atau tautan
+Setelah aktif, pengguna yang akunya sudah dibuat pemilik dapat masuk dari
+halaman Akun (atau tautan
 &ldquo;Kelola akun&rdquo; di kaki sidebar), lalu:
 
 - menyimpan dan memuat kembali Brand Kit dari halaman Akun;
@@ -234,6 +235,10 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.17 — Pendaftaran akun ditutup:** tombol Daftar Akun Baru beserta
+  jalur signup di modul akun dihapus. Halaman Akun kini hanya menyediakan
+  Masuk/Keluar; akun hanya dapat dibuat pemilik melalui Supabase Auth
+  (Authentication &gt; Users &gt; Add user).
 - **v2.16 — Fase C terhubung ke proyek Peta Riau:** `SUPABASE_URL` dan anon
   key proyek `vwuofdphlgyjbscrwtrl` diisi pada `config.js` sehingga halaman
   Akun aktif sebagai formulir masuk/daftar nyata. Tabel Fase C dibuat

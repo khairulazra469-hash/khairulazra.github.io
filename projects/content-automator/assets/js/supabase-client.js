@@ -137,10 +137,7 @@
     if (!resp.ok) {
       const msg = (data && (data.msg || data.message || data.error_description || data.error)) || "";
       if (resp.status === 400 && /Invalid login credentials/i.test(String(msg))) {
-        throw makeError("Email atau kata sandi salah. Periksa kembali, atau buat akun baru bila belum punya.");
-      }
-      if (resp.status === 400 && /already registered/i.test(String(msg))) {
-        throw makeError("Email ini sudah terdaftar. Gunakan tombol Masuk.");
+        throw makeError("Email atau kata sandi salah. Hanya akun yang sudah dibuat pemilik di database yang dapat masuk ke halaman ini.");
       }
       if (resp.status === 401) {
         throw makeError("Sesi akun kedaluwarsa. Silakan masuk lagi.");
@@ -196,20 +193,8 @@
     return getUser();
   }
 
-  async function signUp(email, password) {
-    if (!isConfigured()) throw makeError("Akun cloud belum dikonfigurasi pemilik situs.");
-    const redirect = window.location.href.split("#")[0] + "#akun";
-    const resp = await request("/auth/v1/signup", {
-      method: "POST",
-      body: { email, password, data: {}, gotrue_meta_security: {}, options: { emailRedirectTo: redirect } }
-    });
-    if (resp && resp.access_token) {
-      setSessionFromAuth(resp);
-      return { user: getUser(), needsConfirm: false };
-    }
-    return { user: null, needsConfirm: true };
-  }
-
+  // Pendaftaran pengguna baru sengaja tidak tersedia di UI: hanya akun yang
+  // sudah dibuat pemilik di Supabase Auth yang dapat masuk (signIn di atas).
   async function signOut() {
     try {
       if (session && isConfigured()) {
@@ -329,7 +314,6 @@
     setDisabled("inpAkunEmail", !conf);
     setDisabled("inpAkunPassword", !conf);
     setDisabled("btnMasukAkun", !conf);
-    setDisabled("btnDaftarAkun", !conf);
     const cloudReady = conf && !!usr;
     setDisabled("btnSimpanBrandCloud", !cloudReady);
     setDisabled("btnMuatBrandCloud", !cloudReady);
@@ -371,28 +355,6 @@
       toast("Berhasil masuk sebagai " + email + ".");
     } catch (err) {
       toast(friendlyMessage(err, "Gagal masuk."));
-    }
-  };
-
-  window.daftarAkun = async function (event) {
-    if (event) event.preventDefault();
-    const email = nilai("inpAkunEmail");
-    const password = nilai("inpAkunPassword");
-    if (!email || !password) {
-      toast("Isi email dan kata sandi untuk membuat akun.");
-      return;
-    }
-    if (password.length < 6) {
-      toast("Kata sandi minimal 6 karakter.");
-      return;
-    }
-    try {
-      const hasil = await withBusy("btnDaftarAkun", "Mendaftar…", () => signUp(email, password));
-      toast(hasil && hasil.needsConfirm
-        ? "Akun dibuat. Bila konfirmasi email aktif, buka tautan di email Anda lalu masuk."
-        : "Akun berhasil dibuat dan Anda sudah masuk.");
-    } catch (err) {
-      toast(friendlyMessage(err, "Gagal membuat akun."));
     }
   };
 
@@ -494,7 +456,6 @@
     isSignedIn,
     getUser,
     signIn,
-    signUp,
     signOut,
     saveBrandKit,
     loadLatestBrandKit,
