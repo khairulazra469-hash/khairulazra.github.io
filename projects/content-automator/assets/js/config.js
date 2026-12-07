@@ -21,17 +21,18 @@
     STORAGE_RECENT_LAYOUTS_KEY: "ca_recent_layouts_v1",
     STORAGE_AI_SETTINGS_KEY: "ca_ai_settings_v1",
     STORAGE_SUPABASE_SESSION_KEY: "ca_supabase_session_v1",
-    // Fase C — akun database Supabase (opsional, aktif setelah diisi pemilik).
-    // Isi URL proyek dan anon/public key dari Supabase Dashboard > Settings > API
-    // setelah menjalankan supabase/schema.sql. Kosong = halaman Akun menampilkan
-    // status "belum dikonfigurasi" dan seluruh fitur lokal tetap berjalan.
-    SUPABASE_URL: "",
-    SUPABASE_ANON_KEY: "",
-    APP_VERSION: "Trial Publik v2.15",
+    // Fase C — akun database Supabase. Proyek yang dipakai adalah proyek
+    // Peta Riau (berbagi user pool auth dengan aplikasi peta tersebut).
+    // URL/anon key di bawah adalah kunci publik frontend; keamanannya
+    // dijaga Row Level Security. Tabel brand_kits/projects/schedules dibuat
+    // dengan menjalankan supabase/schema.sql di SQL Editor proyek itu.
+    SUPABASE_URL: "https://vwuofdphlgyjbscrwtrl.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_mB-V8Hd4ko8hU4F0KB9aIw_aGujlK8A",
+    APP_VERSION: "Trial Publik v2.16",
     // Tautan masukan penguji. Ganti baris ini dengan URL Google Form Anda
     // bila sudah dibuat; untuk sekarang mengarah ke email pemilik.
     FEEDBACK_URL:
-      "mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.15&body=Halo%2C%20saya%20sudah%20mencoba%20Content%20Automator.%20Masukan%20saya%3A%0A%0A",
+      "mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.16&body=Halo%2C%20saya%20sudah%20mencoba%20Content%20Automator.%20Masukan%20saya%3A%0A%0A",
 
     POSTER_THEMES: {
       "telkom-red": {

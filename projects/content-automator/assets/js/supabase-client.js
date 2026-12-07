@@ -145,6 +145,9 @@
       if (resp.status === 401) {
         throw makeError("Sesi akun kedaluwarsa. Silakan masuk lagi.");
       }
+      if (resp.status === 404 && (/PGRST205/.test(String(msg)) || /Could not find the table/i.test(String(msg)))) {
+        throw makeError("Tabel database Content Automator belum dibuat di proyek Supabase ini. Jalankan supabase/schema.sql di SQL Editor proyeknya terlebih dahulu.");
+      }
       throw makeError(msg ? "Server akun menolak permintaan: " + String(msg).slice(0, 160) : "Server akun mengembalikan kesalahan " + resp.status + ".");
     }
     return data;

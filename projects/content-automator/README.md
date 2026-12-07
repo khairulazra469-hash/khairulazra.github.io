@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.15
+# Content Automator — Trial Publik v2.16
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -27,7 +27,7 @@ pengguna sendiri. API key hanya disimpan di perangkat pengguna.
 | AI Penuh eksperimental | Opsional eksplisit; teks gambar wajib diperiksa |
 | Kalender dan antrean lokal di browser | Aktif |
 | Unduh PNG dan ekspor jadwal JSON | Aktif |
-| Akun database Supabase (Fase C) | Kode siap — aktif setelah pemilik menjalankan `supabase/schema.sql` dan mengisi `SUPABASE_URL` + anon key di `config.js` |
+| Akun database Supabase (Fase C) | Terhubung ke proyek Peta Riau (`vwuofdphlgyjbscrwtrl`) — tinggal menjalankan `supabase/schema.sql` di SQL Editor proyek itu |
 | WebLLM sebagai caption + direktur desain | Roadmap Fase D — belum aktif |
 | Auto-posting ke media sosial | Belum tersedia |
 
@@ -127,7 +127,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.15).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.16).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -160,18 +160,18 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `supabase/schema.sql` | Skema database Fase C untuk dijalankan pemilik di SQL Editor Supabase (tabel, RLS, trigger, bucket privat) |
 | `assets/js/app.js` | Orkestrasi live preview, routing halaman sidebar, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.15 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.15 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.16 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.16 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.15 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.16 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.15
+## Batasan Trial Publik v2.16
 
 - Poster difokuskan pada format Instagram feed 1080×1350.
 - AI BYOK membutuhkan API key dan model yang valid dari pengguna.
@@ -188,23 +188,25 @@ tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Fase C — Akun database Supabase (setup pemilik)
 
-Kode Fase C sudah terpasang di UI (halaman **Akun**). Ia hanya aktif setelah
-pemilik menyelesaikan tiga langkah berikut; sebelum itu halaman Akun
-menampilkan status jujur &ldquo;belum dikonfigurasi&rdquo; dan seluruh fitur
-lokal tetap berjalan tanpa perubahan:
+Kode Fase C sudah terpasang di UI (halaman **Akun**) dan `config.js` sudah
+diisi dengan URL + anon/public key proyek **Peta Riau**
+(`vwuofdphlgyjbscrwtrl`) — proyek yang sama dengan aplikasi peta riwayat,
+termasuk berbagi user pool auth-nya. Anon key aman berada di frontend karena
+RLS yang melindunginya — jangan pernah memakai `service_role` key di browser.
 
-1. Buat proyek di Supabase, lalu jalankan seluruh isi
-   [`supabase/schema.sql`](supabase/schema.sql) di **SQL Editor**. Skema itu
-   membuat tabel `profiles`, `brand_kits`, `projects`, dan `schedules`,
-   mengaktifkan Row Level Security dengan kebijakan &ldquo;hanya pemilik&rdquo;,
-   trigger profil otomatis, serta bucket privat `posters` untuk aset kelak.
-2. Di **Settings &gt; API**, salin Project URL dan anon/public key ke
-   `SUPABASE_URL` dan `SUPABASE_ANON_KEY` pada `assets/js/config.js`.
-   Anon key aman berada di frontend karena RLS yang melindunginya — jangan
-   pernah memakai `service_role` key di browser.
-3. Di **Authentication**, pastikan provider Email aktif. Bila konfirmasi
-   email dihidupkan, pengguna baru harus menekan tautan verifikasi sebelum
-   bisa masuk; bila dimatikan, pengguna langsung sesi setelah mendaftar.
+Satu langkah tersisa di sisi pemilik:
+
+1. Jalankan seluruh isi [`supabase/schema.sql`](supabase/schema.sql) di
+   **SQL Editor** proyek Peta Riau. Skema itu membuat tabel `profiles`,
+   `brand_kits`, `projects`, dan `schedules`, mengaktifkan Row Level Security
+   dengan kebijakan &ldquo;hanya pemilik&rdquo;, trigger profil otomatis,
+   serta bucket privat `posters` untuk aset kelak. File ini idempoten
+   (`if not exists` / drop policy seperlunya) sehingga tabel aplikasi peta
+   yang sudah ada tidak tersentuh.
+2. Di **Authentication** proyek yang sama, pastikan provider Email aktif.
+   Bila konfirmasi email dihidupkan, pengguna baru harus menekan tautan
+   verifikasi sebelum bisa masuk; bila dimatikan, pengguna langsung sesi
+   setelah mendaftar.
 
 Setelah aktif, pengguna dapat masuk/daftar dari halaman Akun (atau tautan
 &ldquo;Kelola akun&rdquo; di kaki sidebar), lalu:
@@ -232,6 +234,11 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.16 — Fase C terhubung ke proyek Peta Riau:** `SUPABASE_URL` dan anon
+  key proyek `vwuofdphlgyjbscrwtrl` diisi pada `config.js` sehingga halaman
+  Akun aktif sebagai formulir masuk/daftar nyata. Tabel Fase C dibuat
+  pemilik dengan menjalankan `supabase/schema.sql` di SQL Editor proyek
+  tersebut.
 - **v2.15 — Fase C akun Supabase:** halaman Akun baru dengan masuk/daftar
   email opsional, status akun di kaki sidebar, serta sinkronisasi Brand Kit
   dan jadwal ke database, ditambah penyimpanan otomatis proyek hasil
