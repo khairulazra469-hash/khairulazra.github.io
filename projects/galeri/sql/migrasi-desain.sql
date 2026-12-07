@@ -31,11 +31,21 @@ create table if not exists public.desain (
   deskripsi   text        not null default '',
   kategori    text        not null default 'Lainnya',
   tools       text[]      not null default '{}',
-  image_path  text        not null,
+  image_path  text,
+  image_paths text[]      not null default '{}',
   created_at  timestamptz not null default now()
 );
 
 create index if not exists desain_created_at_idx on public.desain (created_at desc);
+
+-- Kompatibilitas: desain boleh punya banyak gambar (carousel).
+alter table public.desain add column if not exists image_paths text[];
+update public.desain
+  set image_paths = array[image_path]
+  where image_paths is null and image_path is not null;
+alter table public.desain alter column image_paths set not null;
+alter table public.desain alter column image_paths set default '{}';
+alter table public.desain alter column image_path drop not null;
 
 grant select on public.desain to anon, authenticated;
 grant insert, update, delete on public.desain to authenticated;

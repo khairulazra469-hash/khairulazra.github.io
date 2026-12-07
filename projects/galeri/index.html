@@ -58,10 +58,13 @@
   </div>
 
   <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Gambar sebelumnya">&#8249;</button>
     <figure>
       <img id="lightboxImg" alt="" />
       <figcaption id="lightboxCap"></figcaption>
+      <span class="lb-counter" id="lbCounter" hidden></span>
     </figure>
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Gambar berikutnya">&#8250;</button>
   </div>
 
   <!-- Modal login pemilik -->
@@ -106,7 +109,8 @@
         </p>
         <div class="field">
           <label for="inputFile">Gambar <span class="wajib">*</span></label>
-          <input type="file" id="inputFile" accept="image/jpeg,image/png,image/webp" />
+          <input type="file" id="inputFile" accept="image/jpeg,image/png,image/webp" multiple />
+          <span class="field-note" id="fileInfo">Bisa pilih lebih dari satu gambar (carousel).</span>
           <span class="field-note">JPG, PNG, atau WebP &bull; maksimal 5 MB.</span>
         </div>
         <div class="field">

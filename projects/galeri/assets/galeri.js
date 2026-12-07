@@ -8,6 +8,8 @@
   var TIPE_BERKAS = ["image/jpeg", "image/png", "image/webp"];
 
   var state = { karya: [], kategori: "semua", cari: "", sesi: null };
+  var lightboxKarya = null;
+  var lightboxIndex = 0;
 
   var el = {
     grid: document.getElementById("grid"),
@@ -39,6 +41,9 @@
     lightbox: document.getElementById("lightbox"),
     lightboxImg: document.getElementById("lightboxImg"),
     lightboxCap: document.getElementById("lightboxCap"),
+    lbPrev: document.getElementById("lbPrev"),
+    lbNext: document.getElementById("lbNext"),
+    lbCounter: document.getElementById("lbCounter"),
     toast: document.getElementById("toast")
   };
 
@@ -87,6 +92,12 @@
     return slug(el.judul.value) + "-" + Date.now() + "." + ext;
   }
 
+  function gambarKarya(k) {
+    if (Array.isArray(k.image_paths) && k.image_paths.length) return k.image_paths;
+    if (k.image_path) return [k.image_path];
+    return [];
+  }
+
   /* ---------- Daftar karya ---------- */
 
   function buatChips() {
@@ -115,19 +126,50 @@
       .join(" ").toLowerCase().indexOf(q) !== -1;
   }
 
-  function bukaLightbox(k) {
-    if (!k.image_path) return;
-    el.lightboxImg.src = DashSupabase.urlPublik(k.image_path);
-    el.lightboxImg.alt = k.judul || "Karya desain";
-    el.lightboxCap.textContent = [k.judul, tanggalIndo(k.created_at)].filter(Boolean).join(" · ");
+  function tampilkanGambarLightbox() {
+    if (!lightboxKarya) return;
+    var imgs = gambarKarya(lightboxKarya);
+    if (lightboxIndex < 0) lightboxIndex = 0;
+    if (lightboxIndex >= imgs.length) lightboxIndex = imgs.length - 1;
+    if (lightboxIndex < 0) lightboxIndex = 0;
+    el.lightboxImg.src = imgs.length ? DashSupabase.urlPublik(imgs[lightboxIndex]) : "";
+    el.lightboxImg.alt = lightboxKarya.judul || "Karya desain";
+    el.lightboxCap.textContent = [lightboxKarya.judul, tanggalIndo(lightboxKarya.created_at)].filter(Boolean).join(" · ");
+    if (imgs.length > 1) {
+      el.lbCounter.hidden = false;
+      el.lbCounter.textContent = (lightboxIndex + 1) + " / " + imgs.length;
+      el.lbPrev.hidden = false;
+      el.lbNext.hidden = false;
+    } else {
+      el.lbCounter.hidden = true;
+      el.lbPrev.hidden = true;
+      el.lbNext.hidden = true;
+    }
+  }
+
+  function bukaLightbox(k, idx) {
+    var imgs = gambarKarya(k);
+    if (!imgs.length) return;
+    lightboxKarya = k;
+    lightboxIndex = (typeof idx === "number") ? idx : 0;
+    tampilkanGambarLightbox();
     el.lightbox.classList.add("open");
     el.lightbox.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-aktif");
   }
 
+  function lightboxBerikutnya(delta) {
+    if (!lightboxKarya) return;
+    var imgs = gambarKarya(lightboxKarya);
+    if (imgs.length < 2) return;
+    lightboxIndex = (lightboxIndex + delta + imgs.length) % imgs.length;
+    tampilkanGambarLightbox();
+  }
+
   function tutupLightbox() {
     el.lightbox.classList.remove("open");
     el.lightbox.setAttribute("aria-hidden", "true");
+    lightboxKarya = null;
     if (!document.querySelector(".modal.open")) document.body.classList.remove("modal-aktif");
   }
 
@@ -138,13 +180,20 @@
     var media = document.createElement("div");
     media.className = "karya-media";
 
-    if (k.image_path) {
+    var imgsKarya = gambarKarya(k);
+    if (imgsKarya.length) {
       var img = document.createElement("img");
-      img.src = DashSupabase.urlPublik(k.image_path);
+      img.src = DashSupabase.urlPublik(imgsKarya[0]);
       img.alt = k.judul || "Karya desain";
       img.loading = "lazy";
       media.appendChild(img);
-      media.addEventListener("click", function () { bukaLightbox(k); });
+      if (imgsKarya.length > 1) {
+        var badge = document.createElement("span");
+        badge.className = "karya-jumlah";
+        badge.textContent = imgsKarya.length + " gambar";
+        media.appendChild(badge);
+      }
+      media.addEventListener("click", function () { bukaLightbox(k, 0); });
     } else {
       var ph = document.createElement("span");
       ph.className = "kosong-media";
@@ -232,8 +281,13 @@
 
   async function muat() {
     try {
-      state.karya = await DashSupabase.daftarDesain();
-      if (!Array.isArray(state.karya)) state.karya = [];
+      var data = await DashSupabase.daftarDesain();
+      state.karya = Array.isArray(data) ? data.map(function (k) {
+        if (!Array.isArray(k.image_paths) || !k.image_paths.length) {
+          k.image_paths = k.image_path ? [k.image_path] : [];
+        }
+        return k;
+      }) : [];
     } catch (e) {
       state.karya = [];
       el.grid.hidden = true;
@@ -315,31 +369,41 @@
       return;
     }
 
-    var berkas = el.inputFile.files && el.inputFile.files[0];
+    var berkasList = Array.prototype.slice.call(el.inputFile.files || []);
     var judul = el.judul.value.trim();
     var deskripsi = el.deskripsi.value.trim();
 
-    if (!berkas) { el.formGalat.textContent = "Pilih gambar karya dulu."; return; }
-    if (TIPE_BERKAS.indexOf(berkas.type) === -1) { el.formGalat.textContent = "Format harus JPG, PNG, atau WebP."; return; }
-    if (berkas.size > MAKS_BERKAS) { el.formGalat.textContent = "Ukuran berkas melebihi 5 MB."; return; }
+    if (!berkasList.length) { el.formGalat.textContent = "Pilih minimal satu gambar karya."; return; }
+    for (var bi = 0; bi < berkasList.length; bi++) {
+      var bk = berkasList[bi];
+      if (TIPE_BERKAS.indexOf(bk.type) === -1) { el.formGalat.textContent = "Format harus JPG, PNG, atau WebP."; return; }
+      if (bk.size > MAKS_BERKAS) { el.formGalat.textContent = "Ukuran berkas melebihi 5 MB."; return; }
+    }
     if (!judul) { el.formGalat.textContent = "Judul karya wajib diisi."; return; }
     if (!deskripsi) { el.formGalat.textContent = "Deskripsi karya wajib diisi."; return; }
 
     var token = state.sesi.access_token;
-    var path = null;
+    var paths = [];
 
     el.btnSimpan.disabled = true;
     el.btnSimpan.textContent = "Mengunggah…";
 
     try {
-      path = await DashSupabase.unggahGambar(berkas, token, namaBerkas(berkas));
+      for (var ui = 0; ui < berkasList.length; ui++) {
+        var berkas = berkasList[ui];
+        var ext = berkas.type === "image/png" ? "png" : berkas.type === "image/webp" ? "webp" : "jpg";
+        var nama = slug(judul) + "-" + Date.now() + (berkasList.length > 1 ? "-" + (ui + 1) : "") + "." + ext;
+        var p = await DashSupabase.unggahGambar(berkas, token, nama);
+        paths.push(p);
+      }
 
       var baris = {
         judul: judul,
         deskripsi: deskripsi,
         kategori: el.kategoriInput.value,
         tools: kumpulkanTools(),
-        image_path: path
+        image_paths: paths,
+        image_path: paths[0]
       };
       if (el.tanggal.value) {
         baris.created_at = new Date(el.tanggal.value + "T09:00:00+07:00").toISOString();
@@ -353,9 +417,11 @@
       el.cari.value = "";
       tutupModal(el.modalUpload);
       await muat();
-      toast("Karya tersimpan.");
+      toast("Karya tersimpan (" + paths.length + " gambar).");
     } catch (e) {
-      if (path) await DashSupabase.hapusGambar(path, token).catch(function () {});
+      for (var ci = 0; ci < paths.length; ci++) {
+        await DashSupabase.hapusGambar(paths[ci], token).catch(function () {});
+      }
       el.formGalat.textContent = e.message || "Gagal menyimpan karya.";
     } finally {
       el.btnSimpan.disabled = false;
@@ -368,8 +434,9 @@
     if (!window.confirm('Hapus karya "' + (k.judul || "ini") + '"?')) return;
     try {
       await DashSupabase.hapusDesain(k.id, state.sesi.access_token);
-      if (k.image_path) {
-        await DashSupabase.hapusGambar(k.image_path, state.sesi.access_token).catch(function () {});
+      var pathsHapus = gambarKarya(k);
+      for (var hi = 0; hi < pathsHapus.length; hi++) {
+        await DashSupabase.hapusGambar(pathsHapus[hi], state.sesi.access_token).catch(function () {});
       }
       await muat();
       toast("Karya dihapus.");
@@ -443,6 +510,15 @@
   });
 
   el.lightbox.addEventListener("click", tutupLightbox);
+
+  if (el.lbPrev) el.lbPrev.addEventListener("click", function (ev) { ev.stopPropagation(); lightboxBerikutnya(-1); });
+  if (el.lbNext) el.lbNext.addEventListener("click", function (ev) { ev.stopPropagation(); lightboxBerikutnya(1); });
+
+  document.addEventListener("keydown", function (ev) {
+    if (!el.lightbox.classList.contains("open")) return;
+    if (ev.key === "ArrowLeft") lightboxBerikutnya(-1);
+    else if (ev.key === "ArrowRight") lightboxBerikutnya(1);
+  });
 
   /* ---------- Mulai ---------- */
 
