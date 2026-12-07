@@ -865,6 +865,21 @@ button:disabled {
   padding-top: 0.85rem;
 }
 
+.settings-subhead {
+  font-family: var(--display);
+  font-size: 0.83rem;
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+  margin: 0.4rem 0 0.75rem;
+}
+
+.settings-subhead:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
 .key-row {
   display: flex;
   align-items: center;

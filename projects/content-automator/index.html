@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.7): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.8): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -49,7 +49,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.7</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.8</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -252,18 +252,38 @@
       </div>
       <p class="side-panel-desc">Opsional. Gunakan API key milik Anda sendiri untuk caption, design brief, dan latar AI. Tanpa kunci, Demo Lokal tetap berfungsi penuh.</p>
       <div class="form-group">
-          <label for="aiSourceMode">Sumber Generate</label>
+          <label for="aiSourceMode">Sumber Caption &amp; Brief (AI Teks)</label>
           <select id="aiSourceMode" onchange="ubahSumberGenerate(this.value)">
-            <option value="demo">Demo Lokal — template di browser, tanpa kunci</option>
-            <option value="provider">AI Provider Aktif — BYOK milik Anda</option>
+            <option value="demo">Demo Lokal — caption template, tanpa kunci</option>
+            <option value="provider">AI Teks BYOK — pakai API key Anda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="aiPosterMode">Sumber Gambar Poster (AI Gambar)</label>
+          <select id="aiPosterMode" onchange="simpanPengaturanAI()">
+            <option value="local">Poster Lokal — tanpa gambar AI</option>
+            <option value="visual">AI Visual + Teks Akurat</option>
+            <option value="full">AI Penuh — eksperimental, teks gambar bisa salah</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="aiImageProviderSelect">Provider Gambar</label>
+          <select id="aiImageProviderSelect" onchange="ubahProviderGambarAI(this.value)">
+            <option value="inherit">Ikuti provider teks aktif</option>
+            <option value="gemini">Gemini khusus gambar</option>
+            <option value="openai">OpenAI-compatible khusus gambar</option>
+            <option value="cloudflare">Cloudflare Workers AI</option>
+            <option value="huggingface">Hugging Face Inference</option>
+            <option value="nvidia">NVIDIA NIM</option>
           </select>
         </div>
 
         <details class="settings-details" id="aiSettingsDetails">
           <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
           <div class="settings-body">
+            <h3 class="settings-subhead">AI Teks &amp; Brief</h3>
             <div class="form-group">
-              <label for="aiProviderSelect">Provider Aktif</label>
+              <label for="aiProviderSelect">Provider Teks Aktif</label>
               <select id="aiProviderSelect" onchange="ubahProviderAI(this.value)">
                 <option value="gemini">Gemini (default)</option>
                 <option value="openai">OpenAI-compatible (Groq / OpenRouter / GitHub Models)</option>
@@ -335,17 +355,116 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="aiPosterMode">Mode Poster AI</label>
-              <select id="aiPosterMode" onchange="simpanPengaturanAI()">
-                <option value="visual">AI Visual + Teks Akurat (default)</option>
-                <option value="full">AI Penuh — eksperimental, teks gambar bisa salah</option>
-              </select>
-            </div>
             <label class="check-row" for="inpAllowImageGeneration">
               <input type="checkbox" id="inpAllowImageGeneration" onchange="simpanPengaturanAI()" />
               <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
             </label>
+
+            <h3 class="settings-subhead">AI Gambar Poster</h3>
+            <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: model gambar diambil dari konfigurasi provider teks di atas. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
+
+            <div id="dedicatedGeminiImageFields" style="display:none">
+              <div class="form-group">
+                <label for="inpDedicatedGeminiImageApiKey">Gemini API Key (gambar khusus)</label>
+                <div class="key-row">
+                  <input type="password" id="inpDedicatedGeminiImageApiKey" autocomplete="off" placeholder="Tempel API key khusus gambar" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpDedicatedGeminiImageApiKey', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="selDedicatedGeminiImageModel">Model Gambar Gemini</label>
+                <select id="selDedicatedGeminiImageModel" onchange="ubahPilihanModel('dedicated-gemini', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapDedicatedGeminiImageCustom" style="display:none">
+                <label for="inpDedicatedGeminiImageModel">Model Gambar Gemini Custom</label>
+                <input type="text" id="inpDedicatedGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
+              </div>
+            </div>
+
+            <div id="dedicatedOpenAiImageFields" style="display:none">
+              <div class="form-group">
+                <label for="inpDedicatedOpenAiImageBaseUrl">Base URL Gambar</label>
+                <input type="url" id="inpDedicatedOpenAiImageBaseUrl" placeholder="https://api.openai.com/v1" />
+              </div>
+              <div class="form-group">
+                <label for="inpDedicatedOpenAiImageApiKey">API Key Gambar</label>
+                <div class="key-row">
+                  <input type="password" id="inpDedicatedOpenAiImageApiKey" autocomplete="off" placeholder="Tempel API key khusus gambar" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpDedicatedOpenAiImageApiKey', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="selDedicatedOpenAiImageModel">Model Gambar</label>
+                <select id="selDedicatedOpenAiImageModel" onchange="ubahPilihanModel('dedicated-openai', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapDedicatedOpenAiImageCustom" style="display:none">
+                <label for="inpDedicatedOpenAiImageModel">Model Gambar Custom</label>
+                <input type="text" id="inpDedicatedOpenAiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
+              </div>
+            </div>
+
+            <div id="cloudflareImageFields" style="display:none">
+              <div class="form-group">
+                <label for="inpCloudflareAccountId">Cloudflare Account ID</label>
+                <input type="text" id="inpCloudflareAccountId" autocomplete="off" placeholder="Account ID Cloudflare Anda" />
+              </div>
+              <div class="form-group">
+                <label for="inpCloudflareApiToken">Cloudflare API Token</label>
+                <div class="key-row">
+                  <input type="password" id="inpCloudflareApiToken" autocomplete="off" placeholder="Tempel token Workers AI Anda" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpCloudflareApiToken', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="selCloudflareImageModel">Model Gambar Cloudflare</label>
+                <select id="selCloudflareImageModel" onchange="ubahPilihanModel('cloudflare', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapCloudflareImageCustom" style="display:none">
+                <label for="inpCloudflareImageModel">Model Gambar Cloudflare Custom</label>
+                <input type="text" id="inpCloudflareImageModel" placeholder="Contoh: @cf/black-forest-labs/flux-1-schnell" />
+              </div>
+            </div>
+
+            <div id="huggingfaceImageFields" style="display:none">
+              <div class="form-group">
+                <label for="inpHfApiToken">Hugging Face Token</label>
+                <div class="key-row">
+                  <input type="password" id="inpHfApiToken" autocomplete="off" placeholder="Tempel token Hugging Face Anda" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpHfApiToken', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inpHfBaseUrl">Hugging Face Base URL</label>
+                <input type="url" id="inpHfBaseUrl" value="https://router.huggingface.co/hf-inference/models" />
+              </div>
+              <div class="form-group">
+                <label for="selHfImageModel">Model Gambar Hugging Face</label>
+                <select id="selHfImageModel" onchange="ubahPilihanModel('huggingface', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapHfImageCustom" style="display:none">
+                <label for="inpHfImageModel">Model Gambar Hugging Face Custom</label>
+                <input type="text" id="inpHfImageModel" placeholder="Contoh: black-forest-labs/FLUX.1-schnell" />
+              </div>
+            </div>
+
+            <div id="nvidiaImageFields" style="display:none">
+              <div class="form-group">
+                <label for="inpNvidiaApiKey">NVIDIA API Key</label>
+                <div class="key-row">
+                  <input type="password" id="inpNvidiaApiKey" autocomplete="off" placeholder="Tempel API key NVIDIA Anda" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpNvidiaApiKey', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="selNvidiaImageModel">Model Gambar NVIDIA</label>
+                <select id="selNvidiaImageModel" onchange="ubahPilihanModel('nvidia', 'image')"></select>
+              </div>
+              <div class="form-group" id="wrapNvidiaImageCustom" style="display:none">
+                <label for="inpNvidiaImageModel">Model Gambar NVIDIA Custom</label>
+                <input type="text" id="inpNvidiaImageModel" placeholder="Contoh: black-forest-labs/flux1-schnell" />
+              </div>
+            </div>
+
             <p class="ai-note">
               API key hanya disimpan di <code>localStorage</code> perangkat ini. Kunci tidak dikirim ke Content Automator,
               tidak disimpan ke database, dan tidak ikut diekspor. Panggilan AI langsung dari browser Anda ke provider pilihan Anda.
@@ -492,7 +611,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.7" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.8" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>

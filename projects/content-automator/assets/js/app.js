@@ -130,37 +130,63 @@
 
     if (summary) {
       summary.textContent = desc.readyText
-        ? `${desc.providerLabel} • ${desc.textModel}`
-        : desc.hasApiKey
-          ? `${desc.providerLabel} • kunci tersimpan, model belum lengkap`
-          : "belum siap";
+        ? `Teks: ${desc.providerLabel} • ${desc.textModel}`
+        : desc.readyImage
+          ? `Gambar: ${desc.imageProviderLabel} • ${desc.imageModel}`
+          : desc.hasApiKey || desc.hasImageApiKey
+            ? "kunci tersimpan, model belum lengkap"
+            : "belum siap";
     }
     if (keyStatus) {
-      keyStatus.textContent = desc.hasApiKey
-        ? `${desc.providerLabel}: API key tersimpan hanya di perangkat ini. Model teks: ${desc.textModel || "-"}${desc.imageModel ? ` • Model gambar: ${desc.imageModel}` : " • Model gambar kosong (poster lokal)"}.`
-        : "Belum ada API key tersimpan untuk provider aktif ini.";
+      const textPart = desc.hasTextApiKey
+        ? `AI Teks ${desc.providerLabel}: key tersimpan, model ${desc.textModel || "-"}`
+        : "AI Teks: belum ada key";
+      const imagePart = desc.posterMode === "local"
+        ? "AI Gambar: Poster Lokal"
+        : desc.hasImageApiKey
+          ? `AI Gambar ${desc.imageProviderLabel}: kredensial tersimpan, model ${desc.imageModel || "-"}`
+          : `AI Gambar ${desc.imageProviderLabel}: belum ada kredensial`;
+      keyStatus.textContent = `${textPart}. ${imagePart}. Semua hanya di perangkat ini.`;
     }
-    if (aiSourceIsProvider() && desc.readyText) {
-      if (judul) judul.textContent = `Mode aktif: AI BYOK — ${desc.providerLabel}`;
+    if (desc.readyText && desc.readyImage) {
+      if (judul) judul.textContent = `Mode aktif: AI Teks ${desc.providerLabel} • AI Gambar ${desc.imageProviderLabel}`;
       if (deskripsi) {
-        deskripsi.textContent = desc.readyImage
-          ? `Caption dan design brief memakai ${desc.textModel} milik Anda. ${desc.posterMode === "full" ? "Mode AI Penuh aktif: periksa teks gambar dengan teliti." : "Mode AI Visual + Teks Akurat: gambar AI menjadi visual, teks tetap ditimpakan engine lokal."}`
-          : `Caption dan design brief memakai ${desc.textModel} milik Anda. Model gambar belum aktif, jadi poster memakai engine lokal.`;
+        deskripsi.textContent = desc.posterMode === "full"
+          ? `Caption/brief memakai ${desc.textModel}; gambar memakai ${desc.imageModel}. Mode AI Penuh aktif: periksa teks gambar dengan teliti.`
+          : `Caption/brief memakai ${desc.textModel}; latar memakai ${desc.imageModel}. Teks produk/harga/CTA tetap ditimpakan engine lokal secara akurat.`;
       }
       if (pillAi) {
-        pillAi.textContent = `${desc.providerLabel} • Aktif`;
+        pillAi.textContent = "AI Teks + Gambar • Aktif";
+        pillAi.classList.add("is-active");
+      }
+    } else if (desc.readyText) {
+      if (judul) judul.textContent = `Mode aktif: AI Teks BYOK — ${desc.providerLabel}`;
+      if (deskripsi) deskripsi.textContent = "Caption dan design brief memakai provider teks Anda. AI gambar belum siap, jadi poster memakai engine lokal.";
+      if (pillAi) {
+        pillAi.textContent = `${desc.providerLabel} • Teks Aktif`;
+        pillAi.classList.add("is-active");
+      }
+    } else if (desc.readyImage) {
+      if (judul) judul.textContent = `Mode aktif: AI Gambar BYOK — ${desc.imageProviderLabel}`;
+      if (deskripsi) {
+        deskripsi.textContent = aiSourceIsProvider()
+          ? `Provider gambar ${desc.imageModel} siap dipakai. Provider teks belum siap, jadi caption memakai cadangan lokal dan brief dibuat lokal.`
+          : `Caption memakai Demo Lokal; latar poster memakai ${desc.imageModel} dari ${desc.imageProviderLabel}. Teks tetap ditimpakan engine lokal${desc.posterMode === "full" ? " kecuali mode AI Penuh yang wajib diperiksa teksnya" : ""}.`;
+      }
+      if (pillAi) {
+        pillAi.textContent = `${desc.imageProviderLabel} • Gambar Aktif`;
         pillAi.classList.add("is-active");
       }
     } else if (aiSourceIsProvider()) {
-      if (judul) judul.textContent = "Mode aktif: AI BYOK dipilih — provider belum siap";
-      if (deskripsi) deskripsi.textContent = "Isi API key dan model teks yang valid. Sebelum siap, Generate tetap memakai engine lokal sebagai cadangan.";
+      if (judul) judul.textContent = "Mode aktif: AI Teks dipilih — provider belum siap";
+      if (deskripsi) deskripsi.textContent = "Isi API key dan model teks yang valid. Sebelum siap, Generate tetap memakai cadangan lokal.";
       if (pillAi) {
         pillAi.textContent = "AI BYOK • Belum Siap";
         pillAi.classList.remove("is-active");
       }
     } else {
       if (judul) judul.textContent = "Mode aktif: Demo Lokal";
-      if (deskripsi) deskripsi.textContent = "Poster dan caption dibuat di browser ini. Aktifkan AI BYOK bila ingin memakai API key milik Anda sendiri.";
+      if (deskripsi) deskripsi.textContent = "Poster dan caption dibuat di browser ini. AI teks dan AI gambar dapat diaktifkan terpisah bila Anda mau.";
       if (pillAi) {
         pillAi.textContent = "AI BYOK • Fase B Aktif";
         pillAi.classList.add("is-active");
@@ -174,6 +200,14 @@
   }
 
   function modelFieldIds(provider, kind) {
+    const dedicated = {
+      "dedicated-gemini": { select: "selDedicatedGeminiImageModel", input: "inpDedicatedGeminiImageModel", wrap: "wrapDedicatedGeminiImageCustom" },
+      "dedicated-openai": { select: "selDedicatedOpenAiImageModel", input: "inpDedicatedOpenAiImageModel", wrap: "wrapDedicatedOpenAiImageCustom" },
+      cloudflare: { select: "selCloudflareImageModel", input: "inpCloudflareImageModel", wrap: "wrapCloudflareImageCustom" },
+      huggingface: { select: "selHfImageModel", input: "inpHfImageModel", wrap: "wrapHfImageCustom" },
+      nvidia: { select: "selNvidiaImageModel", input: "inpNvidiaImageModel", wrap: "wrapNvidiaImageCustom" }
+    };
+    if (dedicated[provider]) return dedicated[provider];
     if (provider === "openai") {
       return kind === "image"
         ? { select: "selOpenAiImageModel", input: "inpOpenAiImageModel", wrap: "wrapOpenAiImageCustom" }
@@ -183,6 +217,30 @@
       ? { select: "selGeminiImageModel", input: "inpGeminiImageModel", wrap: "wrapGeminiImageCustom" }
       : { select: "selGeminiTextModel", input: "inpGeminiTextModel", wrap: "wrapGeminiTextCustom" };
   }
+
+  function perbaruiVisibilityProviderGambar() {
+    const selected = nilaiInput("aiImageProviderSelect") || (aiSettings && aiSettings.imageProviderId) || "inherit";
+    const fields = {
+      gemini: "dedicatedGeminiImageFields",
+      openai: "dedicatedOpenAiImageFields",
+      cloudflare: "cloudflareImageFields",
+      huggingface: "huggingfaceImageFields",
+      nvidia: "nvidiaImageFields"
+    };
+    Object.keys(fields).forEach((id) => {
+      const el = document.getElementById(fields[id]);
+      if (el) el.style.display = selected === id ? "" : "none";
+    });
+    const note = document.getElementById("imageInheritNote");
+    if (note) note.style.display = selected === "inherit" ? "" : "none";
+  }
+
+  window.ubahProviderGambarAI = function () {
+    aiSettings = collectAiSettingsFromForm();
+    applyAiSettingsToForm();
+    const desc = describeAi();
+    showToast(desc && desc.readyImage ? `Provider gambar aktif: ${desc.imageProviderLabel} (${desc.imageModel}).` : "Provider gambar dipilih. Lengkapi kredensial/model gambar agar siap dipakai.");
+  };
 
   function aturDropdownModel(provider, kind, storedValue) {
     if (!window.ContentAIProvider) return;
@@ -252,8 +310,24 @@
     aturDropdownModel("openai", "text", openai.textModel || "");
     aturDropdownModel("openai", "image", openai.imageModel || "");
     setelNilaiInput("aiPosterMode", aiSettings.posterMode || "visual");
+    setelNilaiInput("aiImageProviderSelect", aiSettings.imageProviderId || "inherit");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
+    const ip = aiSettings.imageProviders || {};
+    setelNilaiInput("inpDedicatedGeminiImageApiKey", (ip.gemini || {}).apiKey || "");
+    aturDropdownModel("dedicated-gemini", "image", (ip.gemini || {}).imageModel || "");
+    setelNilaiInput("inpDedicatedOpenAiImageBaseUrl", (ip.openai || {}).baseUrl || "");
+    setelNilaiInput("inpDedicatedOpenAiImageApiKey", (ip.openai || {}).apiKey || "");
+    aturDropdownModel("dedicated-openai", "image", (ip.openai || {}).imageModel || "");
+    setelNilaiInput("inpCloudflareAccountId", (ip.cloudflare || {}).accountId || "");
+    setelNilaiInput("inpCloudflareApiToken", (ip.cloudflare || {}).apiToken || "");
+    aturDropdownModel("cloudflare", "image", (ip.cloudflare || {}).imageModel || "");
+    setelNilaiInput("inpHfApiToken", (ip.huggingface || {}).apiToken || "");
+    setelNilaiInput("inpHfBaseUrl", (ip.huggingface || {}).baseUrl || "https://router.huggingface.co/hf-inference/models");
+    aturDropdownModel("huggingface", "image", (ip.huggingface || {}).imageModel || "");
+    setelNilaiInput("inpNvidiaApiKey", (ip.nvidia || {}).apiKey || "");
+    aturDropdownModel("nvidia", "image", (ip.nvidia || {}).imageModel || "");
+    perbaruiVisibilityProviderGambar();
     const geminiFields = document.getElementById("geminiFields");
     const openaiFields = document.getElementById("openaiFields");
     if (geminiFields) geminiFields.style.display = aiSettings.activeProviderId === "openai" ? "none" : "";
@@ -268,7 +342,10 @@
     const next = JSON.parse(JSON.stringify(current));
     next.sourceMode = nilaiInput("aiSourceMode") === "provider" ? "provider" : "demo";
     next.activeProviderId = nilaiInput("aiProviderSelect") === "openai" ? "openai" : "gemini";
-    next.posterMode = nilaiInput("aiPosterMode") === "full" ? "full" : "visual";
+    const posterModeValue = nilaiInput("aiPosterMode");
+    next.posterMode = posterModeValue === "local" || posterModeValue === "full" ? posterModeValue : "visual";
+    const imageProviderValue = nilaiInput("aiImageProviderSelect");
+    next.imageProviderId = ["inherit", "gemini", "openai", "cloudflare", "huggingface", "nvidia"].includes(imageProviderValue) ? imageProviderValue : "inherit";
     const allowEl = document.getElementById("inpAllowImageGeneration");
     next.allowImageGeneration = !!(allowEl && allowEl.checked);
     next.providers = next.providers || {};
@@ -284,6 +361,33 @@
       textModel: nilaiModelDariForm("openai", "text"),
       imageModel: nilaiModelDariForm("openai", "image")
     });
+    const currentIp = current.imageProviders || {};
+    next.imageProviders = {
+      gemini: {
+        apiKey: nilaiInput("inpDedicatedGeminiImageApiKey"),
+        imageModel: nilaiModelDariForm("dedicated-gemini", "image")
+      },
+      openai: {
+        baseUrl: nilaiInput("inpDedicatedOpenAiImageBaseUrl"),
+        apiKey: nilaiInput("inpDedicatedOpenAiImageApiKey"),
+        imageModel: nilaiModelDariForm("dedicated-openai", "image")
+      },
+      cloudflare: {
+        accountId: nilaiInput("inpCloudflareAccountId"),
+        apiToken: nilaiInput("inpCloudflareApiToken"),
+        imageModel: nilaiModelDariForm("cloudflare", "image")
+      },
+      huggingface: {
+        apiToken: nilaiInput("inpHfApiToken"),
+        baseUrl: nilaiInput("inpHfBaseUrl") || "https://router.huggingface.co/hf-inference/models",
+        imageModel: nilaiModelDariForm("huggingface", "image")
+      },
+      nvidia: {
+        apiKey: nilaiInput("inpNvidiaApiKey"),
+        imageModel: nilaiModelDariForm("nvidia", "image")
+      }
+    };
+    void currentIp;
     aiSettings = window.ContentAIProvider.saveSettings(next);
     return aiSettings;
   }
@@ -309,14 +413,11 @@
 
   window.simpanPengaturanAI = function (silent) {
     if (!window.ContentAIProvider) return;
-    const wasDemo = !!(aiSettings && aiSettings.sourceMode === "demo");
     aiSettings = collectAiSettingsFromForm();
-    if (!aiSettings.sourceMode || aiSettings.sourceMode === "demo") {
-      if (!wasDemo) {
-        aiBackgroundSource = null;
-        aiBrief = null;
-        aiPosterMeta = null;
-      }
+    if (aiSettings.posterMode === "local") {
+      aiBackgroundSource = null;
+      aiBrief = null;
+      aiPosterMeta = null;
     }
     applyAiSettingsToForm();
     if (!silent) showToast("Pengaturan AI tersimpan hanya di perangkat ini.");
@@ -324,16 +425,20 @@
 
   window.ubahSumberGenerate = function () {
     window.simpanPengaturanAI(true);
+    refreshModeStatus();
     if (!aiSourceIsProvider()) {
-      aiBackgroundSource = null;
-      aiBrief = null;
-      aiPosterMeta = null;
-      setPosterSourceLabel("Template lokal");
-      renderVarianPoster(bacaInputForm());
-      showToast("Mode Demo Lokal aktif. AI hanya berjalan bila provider BYOK dipilih.");
+      if (aiSettings.posterMode === "local") {
+        aiBackgroundSource = null;
+        aiBrief = null;
+        aiPosterMeta = null;
+        setPosterSourceLabel("Template lokal");
+        renderVarianPoster(bacaInputForm());
+        showToast("Caption Demo Lokal aktif. AI gambar juga sedang Poster Lokal.");
+      } else {
+        showToast(aiImageReady() ? "Caption Demo Lokal aktif. AI gambar tetap dapat dipakai terpisah." : "Caption Demo Lokal aktif. AI gambar belum siap; poster memakai engine lokal.");
+      }
     } else {
-      refreshModeStatus();
-      showToast(aiTextReady() ? "AI BYOK aktif untuk Generate berikutnya." : "AI BYOK dipilih, tetapi provider belum siap. Isi API key dan model teks.");
+      showToast(aiTextReady() ? "AI Teks BYOK aktif untuk Generate berikutnya." : "AI Teks dipilih, tetapi provider teks belum siap. Isi API key dan model teks.");
     }
   };
 
@@ -423,10 +528,10 @@
   function confirmImageGeneration() {
     const desc = describeAi();
     if (!desc) return false;
-    const key = `${desc.activeProviderId}:${desc.imageModel}`;
+    const key = `${desc.imageProviderId}:${desc.imageModel}`;
     if (aiImageConfirmedFor === key) return true;
     const ok = window.confirm(
-      `Generate 1 gambar AI dengan ${desc.providerLabel} (${desc.imageModel})?\n\nPanggilan ini memakai kuota/API key Anda sendiri. Pada mode default, teks produk/harga/CTA tetap ditimpakan engine lokal secara akurat.`
+      `Generate 1 gambar AI dengan ${desc.imageProviderLabel} (${desc.imageModel})?\n\nPanggilan ini memakai kuota/API key Anda sendiri dan terpisah dari provider teks. Pada mode AI Visual, teks produk/harga/CTA tetap ditimpakan engine lokal secara akurat.`
     );
     if (ok) aiImageConfirmedFor = key;
     return ok;
@@ -435,12 +540,12 @@
   async function generateAiVisual(data, existingBrief, allowBriefCall) {
     const result = { mode: "local", brief: existingBrief || null, cancelled: false };
     const desc = describeAi();
-    if (!aiSourceIsProvider() || !desc || !desc.readyText) {
+    if (!desc || desc.posterMode === "local") {
       setPosterSourceLabel("Template lokal");
       return result;
     }
     if (!aiImageReady()) {
-      setPosterSourceLabel(`Caption AI • Poster lokal (${desc.providerLabel})`);
+      setPosterSourceLabel(desc.readyText ? `Caption AI • Poster lokal (${desc.providerLabel})` : "Template lokal");
       return result;
     }
     if (!confirmImageGeneration()) {
@@ -451,19 +556,23 @@
     }
     try {
       let brief = existingBrief || null;
-      if (!brief) {
-        if (allowBriefCall === false) {
-          setPosterSourceLabel("Poster lokal (brief AI tidak tersedia)");
-          return result;
+      if (!brief && aiSourceIsProvider() && aiTextReady() && allowBriefCall !== false) {
+        try {
+          const briefResult = await window.ContentAIProvider.generateDesignBrief(data, aiSettings);
+          brief = briefResult.brief;
+        } catch (briefErr) {
+          showToast(`Brief AI gagal — memakai brief lokal untuk gambar. ${briefErr.userMessage || briefErr.message || ""}`.trim());
+          brief = window.ContentAIProvider.buildLocalBrief(data);
         }
-        const briefResult = await window.ContentAIProvider.generateDesignBrief(data, aiSettings);
-        brief = briefResult.brief;
       }
+      if (!brief) brief = window.ContentAIProvider.buildLocalBrief(data);
       aiBrief = brief;
       const imageResult = await window.ContentAIProvider.generateImage(data, brief, aiSettings);
       aiBackgroundSource = imageResult.source;
       aiPosterMeta = {
         providerLabel: imageResult.providerLabel,
+        imageProviderLabel: imageResult.imageProviderLabel || imageResult.providerLabel,
+        requestedProviderId: imageResult.requestedProviderId || "",
         imageModel: imageResult.imageModel,
         posterMode: imageResult.posterMode,
         mood: brief.mood || "",
@@ -697,7 +806,11 @@
 
     if (btn) {
       btn.disabled = true;
-      btn.textContent = useAiText ? `Menghubungi ${desc.providerLabel} milik Anda...` : "Membuat poster lokal, caption & jadwal...";
+      btn.textContent = useAiText
+        ? `Menghubungi AI teks ${desc.providerLabel} milik Anda...`
+        : desc && desc.readyImage
+          ? `Membuat visual AI (${desc.imageProviderLabel})...`
+          : "Membuat poster lokal, caption & jadwal...";
     }
     aiBusy = true;
 
@@ -776,8 +889,9 @@
         caption: `${chosen.teks}\n\n${chosen.hashtags}`,
         sumberCaption: aiCaptionMeta.label || "Engine lokal",
         sumberPoster: posterSourceLabel,
-        providerAi: aiCaptionMeta.providerLabel || (desc ? desc.providerLabel : ""),
-        modelTeks: aiCaptionMeta.textModel || (desc ? desc.textModel : ""),
+        providerAi: aiCaptionMeta.providerLabel || "",
+        modelTeks: aiCaptionMeta.textModel || "",
+        providerGambar: aiPosterMeta ? aiPosterMeta.imageProviderLabel || aiPosterMeta.providerLabel : desc && desc.readyImage ? desc.imageProviderLabel : "",
         modelGambar: aiPosterMeta ? aiPosterMeta.imageModel : desc && desc.readyImage ? desc.imageModel : "",
         aiMood: aiBrief ? aiBrief.mood || "" : "",
         aiRationale: aiBrief ? aiBrief.rationale || "" : "",
@@ -790,7 +904,7 @@
         showToast("AI Penuh selesai. Periksa teks pada gambar sebelum dipublikasikan.");
       } else if (aiVisual.mode === "visual") {
         setPosterStatus(`AI Visual + Teks Akurat siap diunduh • Jadwal tersimpan di kalender browser untuk ${formData.tanggalTayang}.`);
-        showToast("Berhasil! Caption AI, visual AI, teks akurat, dan jadwal lokal telah dibuat.");
+        showToast(aiCaptionMeta.providerLabel ? "Berhasil! Caption AI, visual AI, teks akurat, dan jadwal lokal telah dibuat." : "Berhasil! Visual AI dengan teks akurat dan jadwal lokal telah dibuat.");
       } else if (aiCaptionMeta.providerLabel) {
         setPosterStatus(`Caption AI ${aiCaptionMeta.providerLabel} + poster lokal siap diunduh • Jadwal tersimpan untuk ${formData.tanggalTayang}.`);
         showToast("Berhasil! Caption AI BYOK dan poster lokal telah dibuat.");
@@ -849,14 +963,6 @@
     }
     try {
       const data = bacaInputForm();
-      if (!aiSourceIsProvider()) {
-        aiBackgroundSource = null;
-        data.aiBackgroundSource = null;
-        renderVarianPoster(data);
-        setPosterSourceLabel("Template lokal");
-        showToast("Varian poster lokal baru dibuat.");
-        return;
-      }
       const visual = await generateAiVisual(data, null, true);
       if (visual.cancelled) return;
       if (visual.mode === "visual" || visual.mode === "full") {
@@ -866,7 +972,7 @@
             varianLayout: variant.layoutName,
             varianPalet: variant.paletteName,
             sumberPoster: visual.mode === "full" ? "AI Penuh (eksperimental)" : "AI Visual + Teks Akurat",
-            providerAi: aiPosterMeta ? aiPosterMeta.providerLabel : "",
+            providerGambar: aiPosterMeta ? aiPosterMeta.imageProviderLabel || aiPosterMeta.providerLabel : "",
             modelGambar: aiPosterMeta ? aiPosterMeta.imageModel : "",
             aiMood: aiBrief ? aiBrief.mood || "" : "",
             aiRationale: aiBrief ? aiBrief.rationale || "" : ""

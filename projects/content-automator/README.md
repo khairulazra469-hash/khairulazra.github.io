@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.7
+# Content Automator — Trial Publik v2.8
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -46,13 +46,16 @@ semua provider dapat dipanggil dari browser.
    referensi langsung ke provider bila pengguna menjalankan generate gambar.
 5. Pilih satu dari enam varian desain yang ditampilkan.
 6. Pilih platform, nada bahasa, dan palet warna awal.
-7. **Opsional — AI BYOK:** pilih **AI Provider Aktif**, pilih Gemini atau
-   OpenAI-compatible, isi API key dan model milik Anda, lalu simpan. Gunakan
-   **Tes Koneksi** untuk memeriksa provider teks. Provider yang terdaftar
-   disimpan terpisah; hanya satu provider aktif pada satu waktu.
-8. Untuk latar AI, isi model gambar dan aktifkan izin generate gambar.
-   Sistem meminta konfirmasi sebelum panggilan gambar pertama untuk
-   provider/model tersebut dan hanya membuat **1 gambar per klik**.
+7. **Opsional — AI Teks BYOK:** pilih sumber caption & brief **AI Teks BYOK**,
+   pilih Gemini atau OpenAI-compatible, isi API key dan model teks milik Anda,
+   lalu simpan. Gunakan **Tes Koneksi** untuk memeriksa provider teks.
+8. **Opsional — AI Gambar terpisah:** pilih sumber gambar poster dan provider
+   gambar secara independen. Provider gambar dapat mengikuti provider teks,
+   memakai Gemini/OpenAI-compatible khusus, Cloudflare Workers AI, Hugging
+   Face Inference, atau NVIDIA NIM. Isi kredensial/model gambarnya, aktifkan
+   izin generate gambar, lalu simpan. Sistem meminta konfirmasi sebelum
+   panggilan gambar pertama untuk provider/model tersebut dan hanya membuat
+   **1 gambar per klik**.
 9. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
    Jadwalkan**.
 10. Unduh poster sebagai PNG atau salin caption yang dipilih. Caption dapat
@@ -75,15 +78,24 @@ Pengaturan AI berada pada bagian **Pengaturan AI Provider (BYOK)**:
 - **OpenAI-compatible** dapat dipakai untuk Groq, OpenRouter, GitHub Models,
   atau layanan lain yang menyediakan endpoint kompatibel. Isi preset/base URL,
   API key, model teks, dan model gambar opsional bila didukung.
-- Beberapa provider boleh terdaftar dengan konfigurasi terpisah. Hanya satu
-  provider yang aktif untuk satu operasi generate.
+- AI teks dan AI gambar memakai konfigurasi terpisah. Hanya satu provider teks
+  aktif dan satu provider gambar aktif pada satu waktu; keduanya dapat dipilih
+  dari layanan yang berbeda.
+- Provider gambar **Ikuti provider teks** memakai kredensial dan model gambar
+  pada konfigurasi provider teks. Pilihan khusus gambar tersedia untuk Gemini,
+  OpenAI-compatible, Cloudflare Workers AI (Account ID + token), Hugging Face
+  Inference (token + model repo), dan NVIDIA NIM (API key + model).
 - Model teks dan gambar dipilih dari dropdown yang disesuaikan dengan
   provider/preset. Pilih **Model lain / custom** untuk mengetik nama model
   manual bila model yang dipakai tidak ada di daftar.
-- Mode poster default adalah **AI Visual + Teks Akurat**: model teks membuat
-  design brief dan caption, model gambar membuat latar/ilustrasi, lalu engine
-  lokal menimpakan nama produk, harga, periode, brand, CTA, dan kontak persis
-  dari data pengguna.
+- Bila AI teks mati/tidak siap tetapi AI gambar siap, brief dibuat lokal
+  secara deterministik lalu dikirim ke provider gambar. Bila AI teks siap
+  tetapi AI gambar mati, caption/brief AI tetap dipakai dan poster digambar
+  engine lokal.
+- Mode poster default adalah **AI Visual + Teks Akurat**: caption/brief dapat
+  berasal dari AI teks atau brief lokal, model gambar membuat latar/ilustrasi,
+  lalu engine lokal menimpakan nama produk, harga, periode, brand, CTA, dan
+  kontak persis dari data pengguna.
 - **AI Penuh** hanya aktif bila pengguna memilihnya secara eksplisit. Pada
   mode ini teks ikut dibuat model gambar, sehingga nama/harga/CTA dapat salah
   dan wajib diperiksa sebelum dipublikasikan.
@@ -95,7 +107,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.7.
+- Tidak ada login atau database cloud pada Trial Publik v2.8.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -124,15 +136,15 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.7 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.7 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.8 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.8 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.7 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.8 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Batasan Trial Publik v2.4
@@ -162,6 +174,10 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.8 — AI teks dan AI gambar terpisah:** caption/brief dan poster image
+  kini memakai registri provider BYOK masing-masing. Gambar dapat mengikuti
+  provider teks atau memakai Gemini/OpenAI-compatible khusus, Cloudflare
+  Workers AI, Hugging Face Inference, atau NVIDIA NIM secara terpisah.
 - **v2.7 — Panel terpisah yang lebih ramah pengguna:** Brand Kit dan AI
   Provider (BYOK) dipindahkan keluar dari form kampanye menjadi panel
   mandiri di kolom kiri, sehingga alur brief, identitas brand, dan kunci AI

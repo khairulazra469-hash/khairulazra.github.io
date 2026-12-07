@@ -72,14 +72,40 @@
           { id: "dall-e-3", label: "dall-e-3" }
         ]
       }
+    },
+    imageProviders: {
+      cloudflare: {
+        image: [
+          { id: "@cf/black-forest-labs/flux-1-schnell", label: "@cf/black-forest-labs/flux-1-schnell" },
+          { id: "@cf/black-forest-labs/flux-1-dev", label: "@cf/black-forest-labs/flux-1-dev" },
+          { id: "@cf/stabilityai/stable-diffusion-xl-base-1.0", label: "@cf/stabilityai/stable-diffusion-xl-base-1.0" }
+        ]
+      },
+      huggingface: {
+        image: [
+          { id: "black-forest-labs/FLUX.1-schnell", label: "black-forest-labs/FLUX.1-schnell" },
+          { id: "black-forest-labs/FLUX.1-dev", label: "black-forest-labs/FLUX.1-dev" },
+          { id: "stabilityai/stable-diffusion-xl-base-1.0", label: "stabilityai/stable-diffusion-xl-base-1.0" }
+        ]
+      },
+      nvidia: {
+        image: [
+          { id: "black-forest-labs/flux1-schnell", label: "black-forest-labs/flux1-schnell" },
+          { id: "black-forest-labs/flux1-dev", label: "black-forest-labs/flux1-dev" },
+          { id: "stabilityai/stable-diffusion-xl-base-1.0", label: "stabilityai/stable-diffusion-xl-base-1.0" }
+        ]
+      }
     }
   };
 
   function getModelOptions(providerId, presetId, kind) {
     const isImage = kind === "image";
     let list = [];
-    if (providerId === "openai") {
-      const preset = OPENAI_PRESETS[presetId] ? presetId : "custom";
+    const catalogProvider = providerId === "dedicated-gemini" ? "gemini" : providerId === "dedicated-openai" ? "openai" : providerId;
+    if (MODEL_CATALOG.imageProviders && MODEL_CATALOG.imageProviders[catalogProvider]) {
+      list = MODEL_CATALOG.imageProviders[catalogProvider].image || [];
+    } else if (catalogProvider === "openai") {
+      const preset = catalogProvider === "openai" && providerId === "dedicated-openai" ? "custom" : OPENAI_PRESETS[presetId] ? presetId : "custom";
       const bucket = MODEL_CATALOG.openai[preset] || MODEL_CATALOG.openai.custom;
       list = bucket[isImage ? "image" : "text"] || [];
     } else {
@@ -129,10 +155,11 @@
 
   function defaultSettings() {
     return {
-      version: 1,
+      version: 2,
       sourceMode: "demo",
       activeProviderId: "gemini",
       posterMode: "visual",
+      imageProviderId: "inherit",
       allowImageGeneration: false,
       providers: {
         gemini: {
@@ -149,6 +176,54 @@
           textModel: "",
           imageModel: ""
         }
+      },
+      imageProviders: {
+        gemini: { apiKey: "", imageModel: "gemini-3.5-flash-image" },
+        openai: { baseUrl: "", apiKey: "", imageModel: "gpt-image-1" },
+        cloudflare: {
+          accountId: "",
+          apiToken: "",
+          imageModel: "@cf/black-forest-labs/flux-1-schnell"
+        },
+        huggingface: {
+          apiToken: "",
+          baseUrl: "https://router.huggingface.co/hf-inference/models",
+          imageModel: "black-forest-labs/FLUX.1-schnell"
+        },
+        nvidia: { apiKey: "", imageModel: "black-forest-labs/flux1-schnell" }
+      }
+    };
+  }
+
+  const IMAGE_PROVIDER_IDS = ["inherit", "gemini", "openai", "cloudflare", "huggingface", "nvidia"];
+
+  function normalizeImageProviders(input) {
+    const defaults = defaultSettings().imageProviders;
+    const src = input && typeof input === "object" ? input : {};
+    const pick = (id) => (src[id] && typeof src[id] === "object" ? src[id] : {});
+    return {
+      gemini: {
+        apiKey: safeString(pick("gemini").apiKey || "", 600),
+        imageModel: safeString(pick("gemini").imageModel || defaults.gemini.imageModel, 220)
+      },
+      openai: {
+        baseUrl: normalizeBaseUrl(pick("openai").baseUrl || ""),
+        apiKey: safeString(pick("openai").apiKey || "", 600),
+        imageModel: safeString(pick("openai").imageModel || defaults.openai.imageModel, 220)
+      },
+      cloudflare: {
+        accountId: safeString(pick("cloudflare").accountId || "", 120),
+        apiToken: safeString(pick("cloudflare").apiToken || pick("cloudflare").apiKey || "", 600),
+        imageModel: safeString(pick("cloudflare").imageModel || defaults.cloudflare.imageModel, 260)
+      },
+      huggingface: {
+        apiToken: safeString(pick("huggingface").apiToken || pick("huggingface").apiKey || "", 600),
+        baseUrl: normalizeBaseUrl(pick("huggingface").baseUrl || defaults.huggingface.baseUrl),
+        imageModel: safeString(pick("huggingface").imageModel || defaults.huggingface.imageModel, 260)
+      },
+      nvidia: {
+        apiKey: safeString(pick("nvidia").apiKey || pick("nvidia").apiToken || "", 600),
+        imageModel: safeString(pick("nvidia").imageModel || defaults.nvidia.imageModel, 260)
       }
     };
   }
@@ -181,15 +256,17 @@
     const src = input && typeof input === "object" ? input : {};
     const providersIn = src.providers && typeof src.providers === "object" ? src.providers : {};
     return {
-      version: 1,
+      version: 2,
       sourceMode: src.sourceMode === "provider" ? "provider" : "demo",
       activeProviderId: src.activeProviderId === "openai" ? "openai" : "gemini",
-      posterMode: src.posterMode === "full" ? "full" : "visual",
+      posterMode: src.posterMode === "local" || src.posterMode === "full" ? src.posterMode : "visual",
+      imageProviderId: IMAGE_PROVIDER_IDS.includes(src.imageProviderId) ? src.imageProviderId : "inherit",
       allowImageGeneration: !!src.allowImageGeneration,
       providers: {
         gemini: normalizeProvider("gemini", providersIn.gemini || defaults.providers.gemini),
         openai: normalizeProvider("openai", providersIn.openai || defaults.providers.openai)
-      }
+      },
+      imageProviders: normalizeImageProviders(src.imageProviders || defaults.imageProviders)
     };
   }
 
@@ -236,26 +313,100 @@
     return true;
   }
 
-  function readyForImage(config, settings) {
+  const IMAGE_PROVIDER_LABELS = {
+    inherit: "Ikuti provider teks",
+    gemini: "Gemini (gambar khusus)",
+    openai: "OpenAI-compatible (gambar khusus)",
+    cloudflare: "Cloudflare Workers AI",
+    huggingface: "Hugging Face Inference",
+    nvidia: "NVIDIA NIM"
+  };
+
+  function getImageConfig(settings) {
     const normalized = normalizeSettings(settings || loadSettings());
-    const c = config || getActiveConfig(normalized);
-    return !!(normalized.allowImageGeneration && c.apiKey && c.imageModel && readyForText(c));
+    const requested = IMAGE_PROVIDER_IDS.includes(normalized.imageProviderId) ? normalized.imageProviderId : "inherit";
+    const ip = normalized.imageProviders || {};
+    if (requested === "gemini") {
+      const p = ip.gemini || {};
+      return {
+        id: "gemini",
+        requestedProviderId: requested,
+        label: IMAGE_PROVIDER_LABELS.gemini,
+        apiKey: p.apiKey || "",
+        imageModel: p.imageModel || "",
+        hasApiKey: !!p.apiKey,
+        hasImageModel: !!p.imageModel
+      };
+    }
+    if (requested === "openai") {
+      const p = ip.openai || {};
+      return {
+        id: "openai",
+        requestedProviderId: requested,
+        label: IMAGE_PROVIDER_LABELS.openai,
+        baseUrl: normalizeBaseUrl(p.baseUrl || ""),
+        apiKey: p.apiKey || "",
+        imageModel: p.imageModel || "",
+        hasApiKey: !!p.apiKey,
+        hasImageModel: !!p.imageModel
+      };
+    }
+    if (requested !== "inherit") {
+      const p = ip[requested] || {};
+      return Object.assign({}, p, {
+        id: requested,
+        requestedProviderId: requested,
+        label: IMAGE_PROVIDER_LABELS[requested] || requested,
+        apiKey: p.apiKey || p.apiToken || "",
+        apiToken: p.apiToken || p.apiKey || "",
+        imageModel: p.imageModel || "",
+        hasApiKey: !!(p.apiKey || p.apiToken),
+        hasImageModel: !!p.imageModel
+      });
+    }
+    const active = getActiveConfig(normalized);
+    return Object.assign({}, active, {
+      id: active.id,
+      requestedProviderId: "inherit",
+      label: active.label,
+      imageModel: active.imageModel || "",
+      hasImageModel: !!active.imageModel
+    });
+  }
+
+  function readyForImage(configOrSettings, maybeSettings) {
+    const normalized = normalizeSettings(maybeSettings || (configOrSettings && configOrSettings.providers ? configOrSettings : loadSettings()));
+    if (!normalized.allowImageGeneration || normalized.posterMode === "local") return false;
+    const c = configOrSettings && configOrSettings.imageModel !== undefined && configOrSettings.requestedProviderId ? configOrSettings : getImageConfig(normalized);
+    if (!c.apiKey || !c.imageModel) return false;
+    if (c.id === "openai") return !!normalizeBaseUrl(c.baseUrl || "");
+    if (c.id === "cloudflare") return !!safeString(c.accountId || "", 120);
+    if (c.id === "huggingface") return !!normalizeBaseUrl(c.baseUrl || "https://router.huggingface.co/hf-inference/models");
+    return true;
   }
 
   function describeSettings(settings) {
     const normalized = normalizeSettings(settings || loadSettings());
     const active = getActiveConfig(normalized);
+    const image = getImageConfig(normalized);
+    const readyText = readyForText(active);
+    const readyImage = readyForImage(image, normalized);
     return {
       sourceMode: normalized.sourceMode,
       activeProviderId: normalized.activeProviderId,
       posterMode: normalized.posterMode,
+      imageProviderId: normalized.imageProviderId,
       allowImageGeneration: normalized.allowImageGeneration,
       providerLabel: active.label,
+      textProviderLabel: active.label,
       textModel: active.textModel || "",
-      imageModel: active.imageModel || "",
+      imageProviderLabel: image.label,
+      imageModel: image.imageModel || "",
       hasApiKey: !!active.apiKey,
-      readyText: readyForText(active),
-      readyImage: readyForImage(active, normalized)
+      hasTextApiKey: !!active.apiKey,
+      hasImageApiKey: !!image.apiKey,
+      readyText,
+      readyImage
     };
   }
 
@@ -605,6 +756,37 @@
     };
   }
 
+  function buildLocalBrief(data) {
+    const d = data || {};
+    const bk = brandKitFromData(d);
+    const exact = exactTextFromData(d);
+    const subject = exact.produk || bk.namaBisnis || "produk yang dipromosikan";
+    const brandContext = [bk.namaBisnis, bk.kategori, bk.kota].filter(Boolean).join(" di ");
+    const colorLine = bk.gunakanWarnaBrand
+      ? `brand colors primary ${bk.warnaUtama} and accent ${bk.warnaAksen}`
+      : paletteHint(d);
+    return normalizeBrief(
+      {
+        brief: {
+          mood: "Profesional, jelas, dan sesuai Brand Kit",
+          composition: "Komposisi vertikal 4:5; subjek utama terbaca; ruang bersih di atas untuk headline dan di bawah untuk kartu harga/CTA.",
+          palette: {
+            primary: bk.warnaUtama || bk.namaBisnis || "Warna utama Brand Kit",
+            secondary: bk.warnaAksen || bk.kategori || "Warna aksen Brand Kit",
+            background: "Latar visual sesuai konteks produk",
+            text: "#ffffff"
+          },
+          visualPrompt: `Premium vertical social media poster background for ${subject}${brandContext ? ` from ${brandContext}` : ""}, hero subject prominently framed, clean negative space at the top and bottom for text overlay, ${colorLine}, natural light, high detail, no text`,
+          avoid: ["readable text", "letters", "numbers", "logo text", "watermark", "extra product claims"],
+          headline: exact.produk,
+          subcopy: bk.audiens,
+          rationale: "Brief lokal deterministik dipakai ketika AI teks tidak aktif atau gagal, sementara provider gambar tetap dapat dipakai secara terpisah."
+        }
+      },
+      d
+    );
+  }
+
   function buildImagePrompt(data, brief, posterMode) {
     const d = data || {};
     const bk = brandKitFromData(d);
@@ -763,24 +945,177 @@
     throw aiError("Provider tidak mengembalikan gambar. Model/endpoint gambar mungkin belum mendukung format ini.", "AI_IMAGE_EMPTY");
   }
 
+  function encodePathSegments(path) {
+    return String(path || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      if (typeof FileReader === "undefined") {
+        reject(aiError("Browser tidak dapat membaca gambar hasil provider.", "AI_IMAGE_READ"));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(aiError("Gambar hasil provider tidak dapat dibaca. Sistem memakai poster lokal.", "AI_IMAGE_READ"));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function findImageInJson(value, depth) {
+    if (value == null || depth < 0) return "";
+    if (typeof value === "string") {
+      const v = value.trim();
+      if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(v) || /^https?:\/\//i.test(v)) return v;
+      if (/^[A-Za-z0-9+/=\s]{200,}$/.test(v)) return `data:image/png;base64,${v.replace(/\s+/g, "")}`;
+      return "";
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = findImageInJson(item, depth - 1);
+        if (found) return found;
+      }
+      return "";
+    }
+    if (typeof value === "object") {
+      const keys = ["b64_json", "bytesBase64Encoded", "image", "image_url", "url", "artifacts", "images", "data", "result"];
+      for (const key of keys) {
+        if (key in value) {
+          const found = findImageInJson(value[key], depth - 1);
+          if (found) return found;
+        }
+      }
+    }
+    return "";
+  }
+
+  async function fetchBinaryImage(url, options, config, timeoutMs) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 60000) : null;
+    let response;
+    try {
+      response = await fetch(url, Object.assign({}, options || {}, controller ? { signal: controller.signal } : {}));
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw aiError(`Generate gambar ${config.label} terlalu lama dan dibatalkan. Sistem memakai poster lokal.`, "AI_TIMEOUT");
+      }
+      throw aiError(`Tidak dapat menghubungi ${config.label} dari browser (jaringan/CORS). Sistem memakai poster lokal.`, "AI_NETWORK");
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+
+    const contentType = String((response.headers && response.headers.get && response.headers.get("content-type")) || "").toLowerCase();
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      let providerMessage = text;
+      try {
+        const json = JSON.parse(text);
+        providerMessage = (json.error && (json.error.message || json.error)) || json.message || json.detail || text;
+      } catch (_) {}
+      throw friendlyHttpError(response.status, providerMessage, config);
+    }
+    if (contentType.includes("application/json") || contentType.includes("text/")) {
+      const text = await response.text().catch(() => "");
+      let json = null;
+      try {
+        json = JSON.parse(text);
+      } catch (_) {}
+      const src = findImageInJson(json || text, 5);
+      if (!src) throw aiError(`${config.label} tidak mengembalikan gambar dalam format yang dikenali. Sistem memakai poster lokal.`, "AI_IMAGE_EMPTY");
+      return src;
+    }
+    const blob = await response.blob();
+    return blobToDataUrl(blob);
+  }
+
+  async function callCloudflareImage(config, prompt) {
+    if (!safeString(config.accountId || "", 120) || !config.apiToken || !config.imageModel) {
+      throw aiError("Konfigurasi Cloudflare Workers AI belum lengkap (Account ID, token, dan model). Sistem memakai poster lokal.", "AI_IMAGE_NOT_READY");
+    }
+    const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(config.accountId)}/ai/run/${encodePathSegments(config.imageModel)}`;
+    return fetchBinaryImage(
+      url,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${config.apiToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, width: 1024, height: 1280 })
+      },
+      config,
+      60000
+    );
+  }
+
+  async function callHuggingFaceImage(config, prompt) {
+    const baseUrl = normalizeBaseUrl(config.baseUrl || "https://router.huggingface.co/hf-inference/models");
+    if (!config.apiToken || !config.imageModel || !baseUrl) {
+      throw aiError("Konfigurasi Hugging Face belum lengkap (token, base URL, dan model). Sistem memakai poster lokal.", "AI_IMAGE_NOT_READY");
+    }
+    return fetchBinaryImage(
+      `${baseUrl}/${encodePathSegments(config.imageModel)}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.apiToken}`,
+          "Content-Type": "application/json",
+          Accept: "image/png"
+        },
+        body: JSON.stringify({
+          inputs: prompt,
+          parameters: { width: 1024, height: 1280, negative_prompt: "readable text, letters, numbers, watermark, logo" }
+        })
+      },
+      config,
+      90000
+    );
+  }
+
+  async function callNvidiaImage(config, prompt) {
+    if (!config.apiKey || !config.imageModel) {
+      throw aiError("Konfigurasi NVIDIA NIM belum lengkap (API key dan model). Sistem memakai poster lokal.", "AI_IMAGE_NOT_READY");
+    }
+    return fetchBinaryImage(
+      `https://ai.api.nvidia.com/v1/genai/${encodePathSegments(config.imageModel)}`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json", Accept: "image/png, application/json" },
+        body: JSON.stringify({ prompt, width: 1024, height: 1280, seed: 42 })
+      },
+      config,
+      90000
+    );
+  }
+
   async function generateImage(data, brief, settings) {
     const normalized = normalizeSettings(settings || loadSettings());
-    const config = getActiveConfig(normalized);
-    assertTextReady(config);
+    const config = getImageConfig(normalized);
     if (!normalized.allowImageGeneration) {
       throw aiError("Izin generate gambar AI belum aktif. Aktifkan dulu di Pengaturan AI BYOK.", "AI_IMAGE_NOT_ALLOWED");
+    }
+    if (normalized.posterMode === "local") {
+      throw aiError("Sumber gambar sedang Poster Lokal. Pilih AI Visual atau AI Penuh untuk memakai provider gambar.", "AI_IMAGE_LOCAL_MODE");
     }
     if (!config.imageModel) {
       throw aiError(`Model gambar ${config.label} belum diisi. Poster tetap memakai engine lokal.`, "AI_NO_IMAGE_MODEL");
     }
+    if (!config.apiKey) {
+      throw aiError(`Kunci/token gambar ${config.label} belum diisi. Poster tetap memakai engine lokal.`, "AI_NO_IMAGE_KEY");
+    }
     const prompt = buildImagePrompt(data || {}, brief || {}, normalized.posterMode);
-    const src = config.id === "gemini" ? await callGeminiImage(config, prompt, data || {}) : await callOpenAiImage(config, prompt);
+    let src;
+    if (config.id === "gemini") src = await callGeminiImage(config, prompt, data || {});
+    else if (config.id === "openai") src = await callOpenAiImage(config, prompt);
+    else if (config.id === "cloudflare") src = await callCloudflareImage(config, prompt);
+    else if (config.id === "huggingface") src = await callHuggingFaceImage(config, prompt);
+    else if (config.id === "nvidia") src = await callNvidiaImage(config, prompt);
+    else throw aiError("Provider gambar tidak dikenali. Sistem memakai poster lokal.", "AI_IMAGE_PROVIDER");
     const source = await loadImageSource(src);
     return {
       source,
       src,
       prompt,
       providerLabel: config.label,
+      imageProviderLabel: config.label,
+      requestedProviderId: config.requestedProviderId,
       imageModel: config.imageModel,
       posterMode: normalized.posterMode
     };
@@ -803,9 +1138,11 @@
     saveSettings,
     getProviderConfig,
     getActiveConfig,
+    getImageConfig,
     readyForText,
     readyForImage,
     describeSettings,
+    buildLocalBrief,
     brandKitFromData,
     exactTextFromData,
     buildCampaignPrompt,
