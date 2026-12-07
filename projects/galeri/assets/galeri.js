@@ -382,6 +382,13 @@
     if (!judul) { el.formGalat.textContent = "Judul karya wajib diisi."; return; }
     if (!deskripsi) { el.formGalat.textContent = "Deskripsi karya wajib diisi."; return; }
 
+    var sesiBaru = await DashSupabase.segarkanPaksa();
+    if (sesiBaru) state.sesi = sesiBaru;
+    else state.sesi = await DashSupabase.sesiAktif();
+    if (!state.sesi) {
+      el.formGalat.textContent = "Sesi admin berakhir. Silakan login ulang.";
+      return;
+    }
     var token = state.sesi.access_token;
     var paths = [];
 
@@ -432,11 +439,16 @@
   async function hapusKarya(k) {
     if (!state.sesi) return;
     if (!window.confirm('Hapus karya "' + (k.judul || "ini") + '"?')) return;
+    var sesiBaru = await DashSupabase.segarkanPaksa();
+    if (sesiBaru) state.sesi = sesiBaru;
+    else state.sesi = await DashSupabase.sesiAktif();
+    if (!state.sesi) { toast("Sesi admin berakhir. Silakan login ulang."); return; }
+    var token = state.sesi.access_token;
     try {
-      await DashSupabase.hapusDesain(k.id, state.sesi.access_token);
+      await DashSupabase.hapusDesain(k.id, token);
       var pathsHapus = gambarKarya(k);
       for (var hi = 0; hi < pathsHapus.length; hi++) {
-        await DashSupabase.hapusGambar(pathsHapus[hi], state.sesi.access_token).catch(function () {});
+        await DashSupabase.hapusGambar(pathsHapus[hi], token).catch(function () {});
       }
       await muat();
       toast("Karya dihapus.");

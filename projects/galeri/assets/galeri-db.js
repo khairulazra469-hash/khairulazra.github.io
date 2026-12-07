@@ -42,6 +42,10 @@ window.DashSupabase = (function () {
     var kode = data && (data.code || data.error_code || "");
     var pesan = data && (data.message || data.msg || data.error_description || data.error);
     if (status === 401) return "Sesi admin berakhir. Silakan login ulang.";
+    var pesanStr = String((data && (data.message || data.msg || data.error_description || data.error)) || "");
+    if (/exp claim timestamp check failed/i.test(pesanStr)) {
+      return "Token kedaluwarsa atau jam perangkat tidak sinkron. Login ulang dan sinkronkan waktu sistem.";
+    }
     if (status === 403) return "Ditolak server: akun ini tidak punya izin menulis (cek policy RLS).";
     if (kode === "PGRST205" || status === 404) {
       return "Tabel/bucket galeri belum ada di Supabase. Jalankan migrasi dashboard/sql/migrasi-desain.sql lebih dulu.";
@@ -97,6 +101,21 @@ window.DashSupabase = (function () {
       body: { refresh_token: sesi.refresh_token }
     });
     return bentukSesi(data, sesi.email);
+  }
+
+  /* Paksa perbarui access token sebelum operasi tulis, agar token kedaluwarsa
+     tidak menyebabkan "exp claim timestamp check failed". */
+  async function segarkanPaksa() {
+    var sesi = bacaSesi();
+    if (!sesi || !sesi.refresh_token) return null;
+    try {
+      var baru = await segarkan(sesi);
+      simpanSesi(baru);
+      return baru;
+    } catch (_) {
+      simpanSesi(null);
+      return null;
+    }
   }
 
   /* Sesi yang masih berlaku; diperpanjang otomatis bila hampir kedaluwarsa. */
@@ -208,6 +227,7 @@ window.DashSupabase = (function () {
     login: login,
     keluar: keluar,
     sesiAktif: sesiAktif,
+    segarkanPaksa: segarkanPaksa,
     daftarDesain: daftarDesain,
     jumlahDesain: jumlahDesain,
     tambahDesain: tambahDesain,
