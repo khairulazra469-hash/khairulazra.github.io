@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.10
+# Content Automator — Trial Publik v2.11
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -16,6 +16,7 @@ pengguna sendiri. API key hanya disimpan di perangkat pengguna.
 
 | Fitur | Status |
 |---|---|
+| Navigasi sidebar multi-halaman (Studio, Brand Kit, AI Provider, Jadwal, Tentang & Privasi) | Aktif |
 | Poster template lokal dan live preview | Aktif |
 | 6 varian poster dengan rotasi layout | Aktif |
 | Foto produk lokal yang opsional | Aktif |
@@ -35,6 +36,14 @@ dan dukungan CORS dari penyedia yang dipilih pengguna. Sistem tidak menjamin
 semua provider dapat dipanggil dari browser.
 
 ## Cara mencoba
+
+Antarmuka adalah aplikasi satu halaman dengan **sidebar** sebagai navigasi
+utama: **Studio** (brief, poster, caption — satu layar), **Brand Kit**,
+**AI Provider**, **Jadwal**, dan **Tentang &amp; Privasi** adalah halaman
+terpisah yang dihubungkan dengan hash routing (`#studio`, `#brand`, `#ai`,
+`#jadwal`, `#tentang`). Di layar kecil, sidebar menjadi menu geser dari
+tombol ☰ di header. Brand Kit dan pengaturan AI tidak lagi berada di kolom
+form kampanye; keduanya dikelola dari halaman masing-masing.
 
 1. Buka `index.html` atau salinan halamannya di GitHub Pages.
 2. Ubah **Nama Produk**, **Harga**, **Brand**, **Kota**, dan audiens. Poster
@@ -112,7 +121,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.10.
+- Tidak ada login atau database cloud pada Trial Publik v2.11.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -133,26 +142,26 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Halaman utama, status mode, form Brand Kit, pengaturan BYOK, galeri varian, kalender, dan informasi privasi |
+| `index.html` | App shell bersidebar: halaman Studio (form kampanye, galeri varian poster, caption), Brand Kit, AI Provider BYOK, Jadwal, dan Tentang & Privasi |
 | `assets/js/config.js` | Versi aplikasi, palet bawaan, jadwal contoh, kunci `localStorage`, dan tautan masukan |
 | `assets/js/poster-engine.js` | Engine poster lokal: 12 layout template, palet brand kustom, layout AI Visual/AI Penuh, rotasi varian, dan dukungan foto |
 | `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, kota, CTA, dan kontak |
 | `assets/js/ai-provider.js` | Registri BYOK lokal, prompt builder Brand Kit, panggilan teks/gambar provider, validasi JSON, dan keamanan pesan error |
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
-| `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
+| `assets/js/app.js` | Orkestrasi live preview, routing halaman sidebar, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.10 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.10 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.11 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.11 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.10 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.11 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.4
+## Batasan Trial Publik v2.11
 
 - Poster difokuskan pada format Instagram feed 1080×1350.
 - AI BYOK membutuhkan API key dan model yang valid dari pengguna.
@@ -179,6 +188,14 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.11 — Rombak total UI bersidebar:** satu halaman panjang dipecah menjadi
+  aplikasi dengan sidebar dan lima halaman terpisah — Studio satu layar
+  (brief kiri, stage poster/caption kanan, varian sebagai filmstrip),
+  Brand Kit dengan pratinjau identitas, AI Provider, Jadwal, serta Tentang
+  &amp; Privasi yang benar-benar terpisah. Navigasi memakai hash routing
+  (`#studio`, `#brand`, `#ai`, `#jadwal`, `#tentang`) agar tetap kompatibel
+  dengan GitHub Pages; sidebar menjadi menu geser di layar kecil. Semua ID,
+  fungsi BYOK, poster, caption, foto, dan jadwal lama dipertahankan.
 - **v2.10 — Pengelompokan AI Gambar:** Sumber Gambar, Provider Gambar, dan
   Model Gambar (termasuk mode ikuti provider teks) kini berada bersama dalam
   subbagian AI Gambar Poster, bukan terpisah di atas dan di blok teks.

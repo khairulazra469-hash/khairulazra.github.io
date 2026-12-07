@@ -192,6 +192,8 @@
         pillAi.classList.add("is-active");
       }
     }
+    const sidebarMode = document.getElementById("sidebarModeStatus");
+    if (sidebarMode && judul) sidebarMode.textContent = judul.textContent;
   }
 
   function setelNilaiInput(id, value) {
@@ -1260,6 +1262,131 @@
     showToast("Jadwal berhasil diekspor sebagai JSON.");
   };
 
+  // --- Navigasi halaman aplikasi (sidebar + hash routing) -----------------
+  const HALAMAN_APLIKASI = ["studio", "brand", "ai", "jadwal", "tentang"];
+  const JUDUL_HALAMAN = {
+    studio: "Studio",
+    brand: "Brand Kit",
+    ai: "AI Provider",
+    jadwal: "Jadwal",
+    tentang: "Tentang & Privasi"
+  };
+  const SUBJUDUL_HALAMAN = {
+    studio: "Brief, poster, dan caption dalam satu layar",
+    brand: "Identitas, warna, dan gaya bahasa merek",
+    ai: "AI BYOK opsional — kunci hanya di perangkat ini",
+    jadwal: "Kalender dan antrean konten lokal",
+    tentang: "Kejujuran trial, privasi, dan roadmap"
+  };
+  const ALIAS_HALAMAN = {
+    "brand-kit": "brand",
+    brandkit: "brand",
+    "ai-provider": "ai",
+    aiprovider: "ai",
+    schedule: "jadwal",
+    about: "tentang",
+    tentangtrial: "tentang"
+  };
+
+  function normalisasiHalamanAplikasi(nama) {
+    const bersih = String(nama || "").replace(/^#/, "").toLowerCase().trim();
+    if (ALIAS_HALAMAN[bersih]) return ALIAS_HALAMAN[bersih];
+    return HALAMAN_APLIKASI.includes(bersih) ? bersih : "studio";
+  }
+
+  function halamanDariHashAplikasi() {
+    return normalisasiHalamanAplikasi(window.location ? window.location.hash : "");
+  }
+
+  function tampilkanHalamanAplikasi(nama, pushHash, fokus) {
+    const aktif = normalisasiHalamanAplikasi(nama);
+    document.querySelectorAll("[data-page-section]").forEach((section) => {
+      const cocok = section.getAttribute("data-page-section") === aktif;
+      section.hidden = !cocok;
+      section.classList.toggle("is-active", cocok);
+    });
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      const cocok = link.getAttribute("data-nav") === aktif;
+      link.classList.toggle("is-active", cocok);
+      if (cocok) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+    const judulTop = document.getElementById("pageTitle");
+    if (judulTop) judulTop.textContent = JUDUL_HALAMAN[aktif];
+    const subTop = document.getElementById("pageSubtitle");
+    if (subTop) subTop.textContent = SUBJUDUL_HALAMAN[aktif];
+    if (pushHash !== false && window.history && window.history.replaceState) {
+      const target = "#" + aktif;
+      if (!window.location || window.location.hash !== target) {
+        try {
+          window.history.replaceState(null, "", target);
+        } catch (_) {}
+      }
+    }
+    window.tutupSidebarMobile();
+    if (fokus) {
+      const sectionAktif = document.querySelector('[data-page-section="' + aktif + '"]');
+      const fokusEl = (sectionAktif && sectionAktif.querySelector(".page-title")) || judulTop;
+      if (fokusEl) {
+        fokusEl.setAttribute("tabindex", "-1");
+        try {
+          fokusEl.focus({ preventScroll: true });
+        } catch (_) {
+          fokusEl.focus();
+        }
+      }
+    }
+    return aktif;
+  }
+  window.tampilkanHalamanAplikasi = tampilkanHalamanAplikasi;
+  window.pindahHalaman = tampilkanHalamanAplikasi;
+  window.halamanDariHashAplikasi = halamanDariHashAplikasi;
+
+  window.bukaSidebarMobile = function () {
+    const shell = document.querySelector(".app-shell");
+    if (shell) shell.classList.add("sidebar-open");
+    const scrim = document.getElementById("sidebarScrim");
+    if (scrim) scrim.hidden = false;
+    const btn = document.getElementById("btnMenuMobile");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  };
+
+  window.tutupSidebarMobile = function () {
+    const shell = document.querySelector(".app-shell");
+    if (shell) shell.classList.remove("sidebar-open");
+    const scrim = document.getElementById("sidebarScrim");
+    if (scrim) scrim.hidden = true;
+    const btn = document.getElementById("btnMenuMobile");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  };
+
+  if (window.addEventListener) {
+    window.addEventListener("hashchange", () => {
+      tampilkanHalamanAplikasi(halamanDariHashAplikasi(), false, true);
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") window.tutupSidebarMobile();
+    });
+  }
+
+  function perbaruiPratinjauBrand() {
+    const namaEl = document.getElementById("brandPreviewNama");
+    const kategoriEl = document.getElementById("brandPreviewKategori");
+    const ctaEl = document.getElementById("brandPreviewCta");
+    const utamaEl = document.getElementById("brandPreviewWarnaUtama");
+    const aksenEl = document.getElementById("brandPreviewWarnaAksen");
+    if (!namaEl && !kategoriEl && !ctaEl) return;
+    if (namaEl) namaEl.textContent = nilaiInput("inpBrand") || "Nama bisnis Anda";
+    if (kategoriEl) kategoriEl.textContent = nilaiInput("inpKategori") || "Kategori belum diisi";
+    if (ctaEl) ctaEl.textContent = nilaiInput("inpCta") || "CTA default belum diisi";
+    if (utamaEl) utamaEl.style.background = nilaiInput("inpWarnaUtama") || "#7f1d1d";
+    if (aksenEl) aksenEl.style.background = nilaiInput("inpWarnaAksen") || "#f87171";
+  }
+  window.perbaruiPratinjauBrand = perbaruiPratinjauBrand;
+
   // --- Inisialisasi -------------------------------------------------------
 
   const hariIni = todayStr();
@@ -1284,6 +1411,8 @@
   }
   perbaruiTombolTema();
   applyAiSettingsToForm();
+  tampilkanHalamanAplikasi(halamanDariHashAplikasi(), false);
+  perbaruiPratinjauBrand();
 
   window.ContentScheduler.loadSchedules();
   window.ContentScheduler.renderAllScheduler(hariIni);
@@ -1318,6 +1447,7 @@
     previewTimer = setTimeout(() => {
       window.renderPosterDariForm();
       perbaruiPratinjauPrompt();
+      perbaruiPratinjauBrand();
     }, 150);
   }
   [
