@@ -1,0 +1,29 @@
+name: Keep-alive Supabase Galeri
+
+on:
+  schedule:
+    - cron: '0 3 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping-galeri:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping endpoint desain Supabase Galeri
+        env:
+          SUPABASE_URL: ${{ secrets.GALERI_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.GALERI_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Secrets GALERI_SUPABASE_URL / GALERI_SUPABASE_ANON_KEY belum diatur. Lewati ping."
+            exit 0
+          fi
+
+          curl --fail --silent --show-error \
+            -o /dev/null \
+            -w "Supabase galeri HTTP status: %{http_code}\n" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/desain?select=id&limit=1"
