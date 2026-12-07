@@ -775,6 +775,105 @@
     };
   }
 
+  // Verifikasi nyata ke provider gambar tanpa memanggil generate (tanpa
+  // kuota gambar): kunci diterima DAN nama model ada dalam daftar model
+  // yang dapat diakses kunci tersebut. Kata "terverifikasi" hanya dipakai
+  // bila pemeriksaan jaringan ini berhasil; selain itu dilempar sebagai
+  // error dengan pesan yang jujur (kredensial ditolak / model tidak
+  // ditemukan / tidak dapat dihubungi).
+  async function probeImageConnection(settings) {
+    const normalized = normalizeSettings(settings || loadSettings());
+    const c = getImageConfig(normalized);
+    if (!normalized.allowImageGeneration) {
+      throw aiError("Izin generate gambar AI belum aktif. Centang izinkan generate gambar pada grup AI Image, lalu periksa lagi.", "AI_IMAGE_NOT_ALLOWED");
+    }
+    if (!c.apiKey) throw aiError(`Kredensial ${c.label} belum diisi.`, "AI_NO_KEY");
+    if (!c.imageModel) throw aiError(`Model gambar ${c.label} belum dipilih.`, "AI_NO_IMAGE_MODEL");
+    const done = (message) => ({ ok: true, verified: true, providerLabel: c.label, imageModel: c.imageModel, message });
+    const notFound = () =>
+      aiError(
+        `Model gambar ${c.imageModel} tidak ditemukan dalam daftar model ${c.label} yang dapat diakses kunci ini. Periksa nama model persisnya.`,
+        "AI_IMAGE_MODEL_NOT_FOUND"
+      );
+
+    if (c.id === "gemini") {
+      const json = await fetchJson(
+        "https://generativelanguage.googleapis.com/v1beta/models",
+        { method: "GET", headers: { "x-goog-api-key": c.apiKey } },
+        c,
+        20000
+      );
+      const models = ((json && json.models) || []).map((m) => String(m.name || "").replace(/^models\//, ""));
+      if (models.includes(c.imageModel)) {
+        return done(`${c.label} terverifikasi bisa dipakai (${c.imageModel} ada dalam daftar model yang dapat diakses kunci ini).`);
+      }
+      throw notFound();
+    }
+
+    if (c.id === "openai") {
+      const baseUrl = normalizeBaseUrl(c.baseUrl || "");
+      if (!baseUrl) throw aiError("Base URL gambar OpenAI-compatible belum valid.", "AI_BAD_BASE_URL");
+      const json = await fetchJson(
+        `${baseUrl}/models`,
+        { method: "GET", headers: { Authorization: `Bearer ${c.apiKey}` } },
+        c,
+        20000
+      );
+      const ids = ((json && json.data) || []).map((m) => String(m.id || ""));
+      if (ids.includes(c.imageModel)) {
+        return done(`${c.label} terverifikasi bisa dipakai (${c.imageModel} ada dalam daftar model yang dapat diakses kunci ini).`);
+      }
+      throw notFound();
+    }
+
+    if (c.id === "cloudflare") {
+      if (!safeString(c.accountId || "", 120)) throw aiError("Cloudflare Account ID belum diisi.", "AI_NO_ACCOUNT");
+      const json = await fetchJson(
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(c.accountId)}/ai/models/search?per_page=1000`,
+        { method: "GET", headers: { Authorization: `Bearer ${c.apiToken || c.apiKey}` } },
+        c,
+        20000
+      );
+      const names = ((json && json.result) || []).map((m) => String(m.name || ""));
+      if (names.includes(c.imageModel)) {
+        return done(`${c.label} terverifikasi bisa dipakai (${c.imageModel} ada dalam daftar model akun ini).`);
+      }
+      throw notFound();
+    }
+
+    if (c.id === "huggingface") {
+      const repoPath = String(c.imageModel).split("/").map(encodeURIComponent).join("/");
+      const json = await fetchJson(
+        `https://huggingface.co/api/models/${repoPath}`,
+        { method: "GET", headers: c.apiKey ? { Authorization: `Bearer ${c.apiKey}` } : {} },
+        c,
+        20000
+      );
+      if (json && json.id) {
+        return done(
+          `${c.label} terverifikasi: repo model ${c.imageModel} dapat diakses kunci ini. Generate pertama tetap menjadi bukti akhir inference.`
+        );
+      }
+      throw notFound();
+    }
+
+    if (c.id === "nvidia") {
+      const json = await fetchJson(
+        "https://integrate.api.nvidia.com/v1/models",
+        { method: "GET", headers: { Authorization: `Bearer ${c.apiKey}` } },
+        c,
+        20000
+      );
+      const ids = ((json && json.data) || []).map((m) => String(m.id || ""));
+      if (ids.includes(c.imageModel)) {
+        return done(`${c.label} terverifikasi bisa dipakai (${c.imageModel} ada dalam daftar model yang dapat diakses kunci ini).`);
+      }
+      throw notFound();
+    }
+
+    throw aiError(`Provider ${c.label} belum mendukung pemeriksaan langsung dari browser.`, "AI_IMAGE_PROBE_UNSUPPORTED");
+  }
+
   async function generateCampaign(data, settings) {
     const config = getActiveConfig(normalizeSettings(settings || loadSettings()));
     const prompt = buildCampaignPrompt(data || {});
@@ -1211,6 +1310,7 @@
     normalizeCaptions,
     normalizeBrief,
     testConnection,
+    probeImageConnection,
     generateCampaign,
     generateCaptions,
     generateDesignBrief,

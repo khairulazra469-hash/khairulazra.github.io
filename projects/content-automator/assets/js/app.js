@@ -30,7 +30,6 @@
   let aiCaptionMeta = { label: "Engine lokal", providerLabel: "", textModel: "" };
   let aiPosterMeta = null;
   let aiBusy = false;
-  let aiImageConfirmedFor = "";
 
   function showToast(msg) {
     const container = document.getElementById("toastContainer");
@@ -928,29 +927,30 @@
     );
   };
 
-  // Tes kesiapan AI Image tanpa memanggil generate (tidak memakai kuota):
-  // memeriksa kelengkapan kredensial, model, dan izin gambar dari isian form.
-  window.tesKesiapanAiImage = function () {
+  // Periksa kesiapan AI Image dengan verifikasi nyata ke provider (daftar
+  // model) tanpa memanggil generate gambar. Kata "terverifikasi" hanya
+  // muncul bila provider benar-benar menerima kunci dan modelnya terdaftar;
+  // kegagalan apa pun dilaporkan apa adanya.
+  window.tesKesiapanAiImage = async function () {
+    const btn = document.getElementById("btnTestAiImage");
     if (!window.ContentAIProvider) return;
     const draft = collectAiSettingsFromForm(false);
-    const desc = window.ContentAIProvider.describeSettings(draft);
-    const imgCfg = window.ContentAIProvider.getImageConfig(draft);
-    if (desc.readyImage) {
-      showToast(
-        `AI Image siap: ${desc.imageProviderLabel} (${desc.imageModel}). Tes ini tidak memanggil generate gambar.` +
-          (aiCredentialSignature(draft) !== aiCredentialSignature(aiSettings)
-            ? " Klik Simpan AI Image untuk menyimpannya."
-            : "")
-      );
-      return;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Memeriksa…";
     }
-    const missing = [];
-    if (!draft.allowImageGeneration) missing.push("centang izin generate gambar");
-    if (!desc.hasImageApiKey) missing.push("kredensial gambar belum diisi");
-    if (!desc.imageModel) missing.push("model gambar kosong");
-    if (imgCfg.id === "openai" && !imgCfg.baseUrl) missing.push("base URL gambar kosong");
-    if (imgCfg.id === "cloudflare" && !imgCfg.accountId) missing.push("Account ID Cloudflare kosong");
-    showToast(`AI Image belum siap: ${missing.length ? missing.join(", ") : "konfigurasi belum lengkap"}.`);
+    try {
+      const result = await window.ContentAIProvider.probeImageConnection(draft);
+      const needsSave = aiCredentialSignature(draft) !== aiCredentialSignature(aiSettings);
+      showToast(result.message + (needsSave ? " Klik Simpan AI Image untuk menyimpannya." : ""));
+    } catch (err) {
+      showToast(err.userMessage || err.message || "Pemeriksaan AI Image gagal.");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Periksa Kesiapan Image";
+      }
+    }
   };
 
   window.tesKoneksiAI = async function () {
@@ -1022,18 +1022,6 @@
     }
   }
 
-  function confirmImageGeneration() {
-    const desc = describeAi();
-    if (!desc) return false;
-    const key = `${desc.imageProviderId}:${desc.imageModel}`;
-    if (aiImageConfirmedFor === key) return true;
-    const ok = window.confirm(
-      `Generate 1 gambar AI dengan ${desc.imageProviderLabel} (${desc.imageModel})?\n\nPanggilan ini memakai kuota/API key Anda sendiri dan terpisah dari provider teks. Pada mode AI Visual, teks produk/harga/CTA tetap ditimpakan engine lokal secara akurat.`
-    );
-    if (ok) aiImageConfirmedFor = key;
-    return ok;
-  }
-
   async function generateAiVisual(data, existingBrief, allowBriefCall) {
     const result = { mode: "local", brief: existingBrief || null, cancelled: false };
     const desc = describeAi();
@@ -1043,12 +1031,6 @@
     }
     if (!aiImageReady()) {
       setPosterSourceLabel(desc.readyText ? `Caption AI • Poster lokal (${desc.providerLabel})` : "Template lokal");
-      return result;
-    }
-    if (!confirmImageGeneration()) {
-      result.cancelled = true;
-      setPosterSourceLabel(`Poster lokal (gambar AI dibatalkan)`);
-      showToast("Generate gambar AI dibatalkan. Poster lokal tetap dipakai.");
       return result;
     }
     try {

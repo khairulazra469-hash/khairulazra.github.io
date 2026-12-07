@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.20
+# Content Automator — Trial Publik v2.21
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -26,7 +26,7 @@ dipakai setelah tombol **Simpan AI Text** / **Simpan AI Image** ditekan
 | Navigasi sidebar multi-halaman (Studio, Brand Kit, Mode, Jadwal, Akun, Tentang & Privasi) | Aktif |
 | Dropdown Mode: DEMO / WebLLM / AI Text / AI Text + Image / FULL AI | Aktif, langsung berlaku |
 | Simpan AI Text / Simpan AI Image (simpan kredensial/model per domain) | Aktif |
-| Tes Koneksi Text (jaringan) dan Tes Kesiapan Image (tanpa kuota) | Aktif |
+| Tes Koneksi Text (jaringan) dan Periksa Kesiapan Image (verifikasi provider tanpa generate) | Aktif |
 | Poster template lokal dan live preview | Aktif |
 | 6 varian poster dengan pemilihan layout otomatis + rotasi anti-berulang | Aktif |
 | Rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16 (1080×1920) | Aktif |
@@ -83,9 +83,9 @@ form kampanye; keduanya dikelola dari halaman masing-masing.
 8. **AI Gambar dalam mode Text + Image / FULL AI:** pilih provider gambar
    secara independen — mengikuti provider teks, Gemini/OpenAI-compatible
    khusus, Cloudflare Workers AI, Hugging Face Inference, atau NVIDIA NIM.
-   Isi hanya kredensial/model untuk provider yang dipilih. Sistem meminta
-   konfirmasi sebelum panggilan gambar pertama untuk provider/model tersebut
-   dan hanya membuat **1 gambar per klik**.
+   Isi hanya kredensial/model untuk provider yang dipilih. Poster dibuat
+   langsung saat Generate/Visual Baru diklik (tanpa dialog konfirmasi) dan
+   sistem hanya membuat **1 gambar per klik**.
 
 Pengguna tidak perlu mengisi semua field di panel AI. Field yang tidak relevan
 dengan mode/provider terpilih disembunyikan; base URL, model custom, dan
@@ -153,7 +153,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.20).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.21).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -197,10 +197,10 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.20 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
+v2.21 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
 atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.20
+## Batasan Trial Publik v2.21
 
 - Poster tersedia dalam rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16
   (1080×1920). Rasio 9:16 menyusun desain 4:5 di atas latar blur yang sama
@@ -269,6 +269,13 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.21 — Tanpa dialog konfirmasi gambar; status image terverifikasi:**
+  dialog konfirmasi sebelum generate gambar dihapus (gambar dibuat langsung
+  saat diklik, tetap 1 gambar per klik). **Periksa Kesiapan Image** kini
+  memverifikasi nyata ke provider (kunci diterima dan model terdaftar dalam
+  daftar model provider) tanpa memanggil generate; kata “terverifikasi”
+  hanya muncul bila pemeriksaan itu berhasil, kegagalan dilaporkan apa
+  adanya (kredensial ditolak, model tidak ditemukan, atau tidak terjangkau).
 - **v2.20 — Panel Mode dirapikan per domain:** konfigurasi kini tersusun
   sebagai dua bagian utuh — **AI Text** dan **AI Image** — masing-masing
   berisi field, tombol simpan/tes/hapus, dan statusnya sendiri yang hanya
