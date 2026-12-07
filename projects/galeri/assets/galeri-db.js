@@ -171,8 +171,16 @@ window.DashSupabase = (function () {
 
   /* ---------- Storage gambar ---------- */
 
+  function normalisasiPath(path) {
+    var p = String(path || "");
+    if (p.indexOf(BUCKET + "/") === 0) p = p.slice(BUCKET.length + 1);
+    return p;
+  }
+
   function urlPublik(path) {
-    return URL_BASE + "/storage/v1/object/public/" + BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/");
+    var p = normalisasiPath(path);
+    if (!p) return "";
+    return URL_BASE + "/storage/v1/object/public/" + BUCKET + "/" + p.split("/").map(encodeURIComponent).join("/");
   }
 
   async function unggahGambar(blob, token, namaFile) {
@@ -182,12 +190,14 @@ window.DashSupabase = (function () {
       headers: { "Content-Type": blob.type || "application/octet-stream", "x-upsert": "false" },
       body: blob
     });
-    return (data && data.Key) || namaFile;
+    var key = (data && (data.Key || data.path || data.fullPath)) || namaFile;
+    return normalisasiPath(key);
   }
 
   async function hapusGambar(path, token) {
-    if (!path) return;
-    await panggil("/storage/v1/object/" + BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+    var p = normalisasiPath(path);
+    if (!p) return;
+    await panggil("/storage/v1/object/" + BUCKET + "/" + p.split("/").map(encodeURIComponent).join("/"), {
       method: "DELETE",
       token: token
     });
