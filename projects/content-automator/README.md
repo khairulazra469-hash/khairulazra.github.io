@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.14
+# Content Automator — Trial Publik v2.15
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -27,7 +27,7 @@ pengguna sendiri. API key hanya disimpan di perangkat pengguna.
 | AI Penuh eksperimental | Opsional eksplisit; teks gambar wajib diperiksa |
 | Kalender dan antrean lokal di browser | Aktif |
 | Unduh PNG dan ekspor jadwal JSON | Aktif |
-| Akun database Supabase | Roadmap Fase C — belum aktif |
+| Akun database Supabase (Fase C) | Kode siap — aktif setelah pemilik menjalankan `supabase/schema.sql` dan mengisi `SUPABASE_URL` + anon key di `config.js` |
 | WebLLM sebagai caption + direktur desain | Roadmap Fase D — belum aktif |
 | Auto-posting ke media sosial | Belum tersedia |
 
@@ -127,7 +127,9 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.14.
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.15).
+  Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
+  aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -154,20 +156,22 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, kota, CTA, dan kontak |
 | `assets/js/ai-provider.js` | Registri BYOK lokal, prompt builder Brand Kit, panggilan teks/gambar provider, validasi JSON, dan keamanan pesan error |
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
+| `assets/js/supabase-client.js` | Fase C: sesi akun Supabase (Auth REST) dan sinkronisasi Brand Kit, jadwal, serta proyek ke PostgREST dengan RLS |
+| `supabase/schema.sql` | Skema database Fase C untuk dijalankan pemilik di SQL Editor Supabase (tabel, RLS, trigger, bucket privat) |
 | `assets/js/app.js` | Orkestrasi live preview, routing halaman sidebar, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.14 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.14 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.15 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.15 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.14 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.15 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.14
+## Batasan Trial Publik v2.15
 
 - Poster difokuskan pada format Instagram feed 1080×1350.
 - AI BYOK membutuhkan API key dan model yang valid dari pengguna.
@@ -182,6 +186,40 @@ tidak ada endpoint webhook pemilik yang terekspos.
   dan — khusus AI Penuh — seluruh teks pada gambar sebelum mempublikasikan
   konten.
 
+## Fase C — Akun database Supabase (setup pemilik)
+
+Kode Fase C sudah terpasang di UI (halaman **Akun**). Ia hanya aktif setelah
+pemilik menyelesaikan tiga langkah berikut; sebelum itu halaman Akun
+menampilkan status jujur &ldquo;belum dikonfigurasi&rdquo; dan seluruh fitur
+lokal tetap berjalan tanpa perubahan:
+
+1. Buat proyek di Supabase, lalu jalankan seluruh isi
+   [`supabase/schema.sql`](supabase/schema.sql) di **SQL Editor**. Skema itu
+   membuat tabel `profiles`, `brand_kits`, `projects`, dan `schedules`,
+   mengaktifkan Row Level Security dengan kebijakan &ldquo;hanya pemilik&rdquo;,
+   trigger profil otomatis, serta bucket privat `posters` untuk aset kelak.
+2. Di **Settings &gt; API**, salin Project URL dan anon/public key ke
+   `SUPABASE_URL` dan `SUPABASE_ANON_KEY` pada `assets/js/config.js`.
+   Anon key aman berada di frontend karena RLS yang melindunginya — jangan
+   pernah memakai `service_role` key di browser.
+3. Di **Authentication**, pastikan provider Email aktif. Bila konfirmasi
+   email dihidupkan, pengguna baru harus menekan tautan verifikasi sebelum
+   bisa masuk; bila dimatikan, pengguna langsung sesi setelah mendaftar.
+
+Setelah aktif, pengguna dapat masuk/daftar dari halaman Akun (atau tautan
+&ldquo;Kelola akun&rdquo; di kaki sidebar), lalu:
+
+- menyimpan dan memuat kembali Brand Kit dari halaman Akun;
+- menyinkronkan jadwal lokal ke database, atau memuat jadwal akun
+  (meminta konfirmasi karena daftar lokal akan diganti);
+- setiap generate yang berhasil saat masuk juga menyimpan satu baris proyek
+  (produk, harga, caption pilihan, label sumber, dan metadata varian).
+
+Batas yang disengaja: kunci API AI (BYOK) **tidak pernah** disinkronkan ke
+database — ia tetap hanya di `localStorage` perangkat. Berkas foto/poster
+juga belum diunggah ke bucket `posters`; skema dan kebijakannya sudah
+disiapkan untuk tahap aset berikutnya.
+
 ## Roadmap
 
 Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
@@ -194,6 +232,14 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.15 — Fase C akun Supabase:** halaman Akun baru dengan masuk/daftar
+  email opsional, status akun di kaki sidebar, serta sinkronisasi Brand Kit
+  dan jadwal ke database, ditambah penyimpanan otomatis proyek hasil
+  generate saat pengguna masuk. Modul berbicara langsung ke Supabase Auth
+  dan PostgREST dari browser; `supabase/schema.sql` menyiapkan tabel, Row
+  Level Security pemilik, dan bucket aset privat. Akun cloud hanya aktif
+  setelah pemilik mengisi URL/anon key pada `config.js` — kunci BYOK tetap
+  tidak pernah masuk database.
 - **v2.14 — Tombol Portofolio & Ciutkan ditukar, rel seragam:** tombol
   Portofolio kini berada di atas tombol Ciutkan menu. Pada sidebar terciut,
   tombol Portofolio (dan tombol ciut) berbentuk kotak 1:1 berukuran 44px,

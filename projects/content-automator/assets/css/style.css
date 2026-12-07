@@ -1728,8 +1728,48 @@ button:disabled {
 }
 
 .page-jadwal .page-head,
-.page-tentang .page-head {
+.page-tentang .page-head,
+.page-akun .page-head {
   max-width: 1120px;
+}
+
+.akun-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  align-items: start;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.akun-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.akun-actions-stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.akun-actions-stack .btn-mini {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+}
+
+.sidebar-akun-link {
+  align-self: flex-start;
+  text-decoration: none;
+  color: var(--text-main);
+  margin: 0 0.55rem;
+}
+
+@media (max-width: 900px) {
+  .akun-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Varian poster sebagai filmstrip horizontal di bawah stage utama. */
@@ -1855,6 +1895,7 @@ button:disabled {
   :root[data-sidebar="collapsed"] .sidebar-mode,
   :root[data-sidebar="collapsed"] .sidebar-mode-note,
   :root[data-sidebar="collapsed"] .sidebar-mode-link,
+  :root[data-sidebar="collapsed"] .sidebar-akun-link,
   :root[data-sidebar="collapsed"] .sidebar-footer .version-pill,
   :root[data-sidebar="collapsed"] .sidebar-foot-note {
     display: none;

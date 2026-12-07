@@ -302,6 +302,14 @@
     renderQueueList();
   }
 
+  function replaceSchedules(list) {
+    if (!Array.isArray(list)) return;
+    schedules = list.slice().sort((a, b) => String(a.tanggal || "").localeCompare(String(b.tanggal || "")));
+    selectedDateFilter = "";
+    saveSchedules();
+    renderAllScheduler(todayStr());
+  }
+
   function getSchedules() {
     return schedules;
   }
@@ -309,6 +317,7 @@
   window.ContentScheduler = {
     loadSchedules,
     resetSchedules,
+    replaceSchedules,
     addOrUpdateSchedule,
     updateCaptionForSchedule,
     updateScheduleFields,

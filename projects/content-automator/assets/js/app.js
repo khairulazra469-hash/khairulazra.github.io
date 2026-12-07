@@ -988,6 +988,39 @@
       });
       window.ContentScheduler.renderAllScheduler(formData.tanggalTayang);
 
+      // Fase C: bila pengguna masuk, simpan proyek ini ke akunnya juga.
+      // Payload dibuat eksplisit dari field aman — tidak pernah berisi
+      // kredensial provider atau bahan mentah selain caption/metadata.
+      if (window.ContentAccount && window.ContentAccount.isSignedIn()) {
+        window.ContentAccount.saveProject({
+          produk: formData.produk,
+          harga: formData.harga,
+          periode: formData.periode || "",
+          audiens: formData.audiens || "",
+          brand: formData.brand || "",
+          kota: formData.kota || "",
+          kategori: formData.kategori || "",
+          platform: formData.platform,
+          nada: formData.nada || "",
+          template: formData.template || "",
+          tanggalTayang: formData.tanggalTayang,
+          pic: formData.pic || "",
+          varianLayout: formData.variantLayout || "",
+          varianPalet: formData.variantPalette || "",
+          caption: `${chosen.teks}\n\n${chosen.hashtags}`,
+          sumberCaption: aiCaptionMeta.label || "Engine lokal",
+          sumberPoster: posterSourceLabel,
+          providerAi: aiCaptionMeta.providerLabel || "",
+          modelTeks: aiCaptionMeta.textModel || "",
+          providerGambar: aiPosterMeta ? aiPosterMeta.imageProviderLabel || aiPosterMeta.providerLabel : "",
+          modelGambar: aiPosterMeta ? aiPosterMeta.imageModel : "",
+          aiMood: aiBrief ? aiBrief.mood || "" : "",
+          aiRationale: aiBrief ? aiBrief.rationale || "" : ""
+        })
+          .then(() => showToast("Proyek ini juga tersimpan ke akun Anda."))
+          .catch(() => {});
+      }
+
       if (aiVisual.mode === "full") {
         setPosterStatus("AI Penuh selesai — periksa nama, harga, dan CTA pada gambar karena teks dibuat model gambar. Jadwal tersimpan di kalender browser.");
         showToast("AI Penuh selesai. Periksa teks pada gambar sebelum dipublikasikan.");
@@ -1263,12 +1296,13 @@
   };
 
   // --- Navigasi halaman aplikasi (sidebar + hash routing) -----------------
-  const HALAMAN_APLIKASI = ["studio", "brand", "ai", "jadwal", "tentang"];
+  const HALAMAN_APLIKASI = ["studio", "brand", "ai", "jadwal", "akun", "tentang"];
   const JUDUL_HALAMAN = {
     studio: "Studio",
     brand: "Brand Kit",
     ai: "AI Provider",
     jadwal: "Jadwal",
+    akun: "Akun",
     tentang: "Tentang & Privasi"
   };
   const SUBJUDUL_HALAMAN = {
@@ -1276,6 +1310,7 @@
     brand: "Identitas, warna, dan gaya bahasa merek",
     ai: "AI BYOK opsional — kunci hanya di perangkat ini",
     jadwal: "Kalender dan antrean konten lokal",
+    akun: "Masuk opsional — simpan data Anda ke akun database",
     tentang: "Kejujuran trial, privasi, dan roadmap"
   };
   const ALIAS_HALAMAN = {
@@ -1284,6 +1319,9 @@
     "ai-provider": "ai",
     aiprovider: "ai",
     schedule: "jadwal",
+    account: "akun",
+    login: "akun",
+    masuk: "akun",
     about: "tentang",
     tentangtrial: "tentang"
   };

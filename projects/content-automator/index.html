@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.14): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.15): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -67,15 +67,19 @@
           <a class="side-nav-link" data-nav="brand" href="#brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M12 21c4 0 9-3.5 9-9"/></svg><span class="side-nav-text"><strong>Brand Kit</strong><small>Identitas &amp; warna</small></span></a>
           <a class="side-nav-link" data-nav="ai" href="#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="side-nav-text"><strong>AI Provider</strong><small>BYOK opsional</small></span></a>
           <a class="side-nav-link" data-nav="jadwal" href="#jadwal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="side-nav-text"><strong>Jadwal</strong><small>Kalender &amp; antrean</small></span></a>
+          <a class="side-nav-link" data-nav="akun" href="#akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="side-nav-text"><strong>Akun</strong><small>Masuk opsional, simpan data</small></span></a>
           <a class="side-nav-link" data-nav="tentang" href="#tentang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg><span class="side-nav-text"><strong>Tentang &amp; Privasi</strong><small>Cara data dijaga</small></span></a>
     </nav>
     <div class="sidebar-footer">
+      <p class="side-nav-label">Akun</p>
+      <p class="sidebar-mode" id="sidebarAkunStatus">Akun cloud belum aktif</p>
+      <a class="btn-mini sidebar-akun-link" href="#akun">Kelola akun &rarr;</a>
       <p class="side-nav-label">Mode aktif</p>
       <p class="sidebar-mode" id="sidebarModeStatus" aria-live="polite">Mode aktif: Demo Lokal</p>
       <p class="sidebar-mode-note">Mode tidak diganti dari sini. Aktifkan AI teks/gambar lewat sakelar di halaman AI Provider.</p>
       <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode AI (sakelar AI Caption &amp; AI Gambar)" aria-label="Atur mode AI di halaman AI Provider">&#9889; Atur Mode AI &rarr;</a>
-      <span class="version-pill" id="versionPill">Trial Publik v2.14</span>
-      <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.14" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
+      <span class="version-pill" id="versionPill">Trial Publik v2.15</span>
+      <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.15" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
       <p class="sidebar-foot-note">Tanpa login. Data sesi tersimpan lokal di perangkat ini.</p>
     </div>
   </aside>
@@ -88,7 +92,7 @@
       <span class="subtitle" id="pageSubtitle">Brief, poster, dan caption dalam satu layar</span>
     </div>
     <div class="header-actions">
-      <span class="version-pill topbar-version">Trial Publik v2.14</span>
+      <span class="version-pill topbar-version">Trial Publik v2.15</span>
       <button type="button" class="btn-config theme-toggle" id="themeToggle" onclick="gantiTema()" title="Ganti tema terang/gelap" aria-label="Ganti tema terang/gelap">&#9788;</button>
     </div>
   </header>
@@ -674,6 +678,54 @@
     
     </section>
 
+    <section class="app-page page-akun" data-page-section="akun" id="page-akun" hidden>
+      <div class="page-head">
+        <p class="page-kicker">Akun</p>
+        <h2 class="page-title" id="judulHalamanAkun" tabindex="-1">Simpan data Anda ke akun</h2>
+        <p class="page-desc">Login bersifat opsional. Tanpa akun, semua fitur tetap berjalan dan data hanya tersimpan di perangkat ini. Masuk hanya bila Anda ingin Brand Kit, jadwal, dan proyek tersimpan di database akun Anda.</p>
+      </div>
+      <div class="akun-layout">
+        <section class="panel akun-panel">
+          <div class="panel-head">
+            <span class="step-badge" aria-hidden="true">&#128100;</span>
+            <h2>Akun Content Automator</h2>
+          </div>
+          <p class="ai-status" id="akunStatusText" aria-live="polite">Memeriksa status akun…</p>
+          <form id="akunForm" onsubmit="masukAkun(event)">
+            <div class="form-group">
+              <label for="inpAkunEmail">Email</label>
+              <input type="email" id="inpAkunEmail" autocomplete="email" required placeholder="nama@email.com" />
+            </div>
+            <div class="form-group">
+              <label for="inpAkunPassword">Kata Sandi</label>
+              <input type="password" id="inpAkunPassword" autocomplete="current-password" required minlength="6" placeholder="Minimal 6 karakter" />
+            </div>
+            <div class="akun-actions">
+              <button type="submit" class="btn-mini btn-accent" id="btnMasukAkun">Masuk</button>
+              <button type="button" class="btn-mini" id="btnDaftarAkun" onclick="daftarAkun()">Daftar Akun Baru</button>
+              <button type="button" class="btn-mini btn-reset" id="btnKeluarAkun" onclick="keluarAkun()" style="display:none">Keluar</button>
+            </div>
+          </form>
+          <p class="ai-note">Baru di sini? Isi email dan kata sandi, lalu klik <strong>Daftar Akun Baru</strong>. Bila proyek Supabase mengaktifkan konfirmasi email, masuk setelah menekan tautan verifikasi di email. Sesi masuk tersimpan di perangkat ini; jangan masuk di perangkat publik dan klik Keluar bila selesai.</p>
+        </section>
+
+        <section class="panel akun-panel">
+          <div class="panel-head">
+            <span class="step-badge" aria-hidden="true">&#128451;&#65039;</span>
+            <h2>Penyimpanan Akun (Database)</h2>
+          </div>
+          <p class="side-panel-desc">Tindakan di bawah hanya bekerja setelah Anda masuk. Kunci API AI (BYOK) tidak pernah ikut disinkronkan dan tetap hanya di perangkat ini.</p>
+          <div class="akun-actions akun-actions-stack">
+            <button type="button" class="btn-mini" id="btnSimpanBrandCloud" onclick="simpanBrandKitCloud()">Simpan Brand Kit Saat Ini ke Akun</button>
+            <button type="button" class="btn-mini" id="btnMuatBrandCloud" onclick="muatBrandKitCloud()">Muat Brand Kit Terakhir dari Akun</button>
+            <button type="button" class="btn-mini" id="btnSyncJadwalCloud" onclick="sinkronkanJadwalCloud()">Sinkronkan Jadwal Lokal ke Akun</button>
+            <button type="button" class="btn-mini" id="btnMuatJadwalCloud" onclick="muatJadwalCloud()">Muat Jadwal dari Akun (ganti jadwal lokal)</button>
+          </div>
+          <p class="ai-note">Sinkronisasi jadwal memperbarui baris yang sudah ada berdasarkan ID jadwal, bukan menggandakan. Memuat jadwal dari akun meminta konfirmasi karena daftar lokal perangkat ini akan diganti.</p>
+        </section>
+      </div>
+    </section>
+
     <section class="app-page page-tentang" data-page-section="tentang" id="page-tentang" hidden>
       <div class="page-head">
         <p class="page-kicker">Tentang &amp; Privasi</p>
@@ -728,6 +780,7 @@
   <script src="assets/js/caption-engine.js"></script>
   <script src="assets/js/ai-provider.js"></script>
   <script src="assets/js/scheduler.js"></script>
+  <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
