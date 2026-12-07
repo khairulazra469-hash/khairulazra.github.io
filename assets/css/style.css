@@ -443,15 +443,6 @@ section { scroll-margin-top: 2rem; }
   display: block;
 }
 
-/* Logo berwarna (bukan siluet) tetap memakai warna aslinya */
-.card--galeri .shot-tools .badge--app img {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  filter: none;
-  opacity: 1;
-}
-
 .card--galeri .shot-tools .badge:nth-child(1) { transform: translateY(15px); }
 .card--galeri .shot-tools .badge:nth-child(2) { transform: translateY(5px); }
 .card--galeri .shot-tools .badge:nth-child(3) { transform: translateY(0); }
@@ -462,7 +453,6 @@ section { scroll-margin-top: 2rem; }
   .card--galeri .shot-tools { gap: 0.85rem; }
   .card--galeri .shot-tools .badge { width: 42px; height: 42px; }
   .card--galeri .shot-tools .badge img { width: 20px; height: 20px; }
-  .card--galeri .shot-tools .badge--app img { width: 24px; height: 24px; border-radius: 6px; }
   .card--galeri .shot-tools .badge:nth-child(1) { transform: translateY(10px); }
   .card--galeri .shot-tools .badge:nth-child(2) { transform: translateY(3px); }
   .card--galeri .shot-tools .badge:nth-child(4) { transform: translateY(3px); }
