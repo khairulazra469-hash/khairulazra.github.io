@@ -780,6 +780,154 @@ a.status-pill:hover {
   text-decoration: underline;
 }
 
+textarea {
+  background: var(--input-bg);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.62rem 0.8rem;
+  font-size: 0.84rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.form-group textarea,
+.prompt-preview textarea {
+  width: 100%;
+}
+
+input[type="color"] {
+  height: 42px;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.settings-details {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.settings-details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.settings-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-summary-note {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.settings-body {
+  padding-top: 0.85rem;
+}
+
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.key-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+  margin-bottom: 1rem;
+  cursor: pointer;
+}
+
+.check-row input {
+  flex-shrink: 0;
+  margin-top: 0.18rem;
+}
+
+.ai-note {
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.ai-status {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.prompt-preview {
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+}
+
+.prompt-preview summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.prompt-preview textarea {
+  margin-top: 0.7rem;
+  margin-bottom: 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.ai-regen-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.ai-source-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
 /* Elemen v2: toggle tema, galeri varian poster, foto produk, masukan */
 .theme-toggle {
   min-width: 2.5rem;

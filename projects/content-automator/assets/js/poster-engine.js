@@ -64,15 +64,43 @@
     { id: "kartu-bawah", name: "Kartu Bawah" },
     { id: "geometris", name: "Geometri Modern" },
     { id: "duotone", name: "Foto Duotone Berani", photo: true },
-    { id: "brutalis", name: "Neo-Brutalism" }
+    { id: "brutalis", name: "Neo-Brutalism" },
+    { id: "ai-visual", name: "AI Visual + Teks Akurat", photo: true, aiOnly: true },
+    { id: "ai-penuh", name: "AI Penuh (Eksperimental)", photo: true, aiOnly: true }
   ];
 
-  function getPalette(id) {
+  function isHexColor(value) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(value || "").trim());
+  }
+
+  function customBrandPalette(data) {
+    const primary = String((data && (data.warnaUtama || (data.brandKit && data.brandKit.warnaUtama))) || "").trim();
+    const accent = String((data && (data.warnaAksen || (data.brandKit && data.brandKit.warnaAksen))) || "").trim();
+    if (!isHexColor(primary) || !isHexColor(accent)) return null;
+    const base = PALETTES[0];
+    return Object.assign({}, base, {
+      id: "brand-custom",
+      name: "Warna Brand Kustom",
+      bgTop: primary,
+      bgMid: primary,
+      bgBottom: "#111827",
+      accent: accent,
+      accent2: primary,
+      badgeBg: accent,
+      badgeText: "#111827",
+      cardBg: "rgba(17, 24, 39, 0.78)"
+    });
+  }
+
+  function getPalette(id, data) {
+    if (id === "brand-custom") return customBrandPalette(data || {}) || PALETTES[0];
     return PALETTES.find((p) => p.id === id) || PALETTES[0];
   }
 
   function preferredPaletteId(data) {
-    if (data && data.paletteId && getPalette(data.paletteId)) return data.paletteId;
+    if (data && data.paletteId === "brand-custom" && customBrandPalette(data)) return "brand-custom";
+    if (data && data.useBrandColors && customBrandPalette(data)) return "brand-custom";
+    if (data && data.paletteId && getPalette(data.paletteId, data)) return data.paletteId;
     return TEMPLATE_TO_PALETTE[(data && data.template) || ""] || "crimson";
   }
 
@@ -382,9 +410,15 @@
     ctx.fillText(periode, x + 50, y + (compact ? h - 24 : h - 48));
   }
 
-  function drawCTA(ctx, pal, x, y, w, label) {
+  function ctaText(data) {
+    const custom = String((data && (data.cta || (data.brandKit && data.brandKit.cta))) || "").trim();
+    if (custom) return custom.toUpperCase();
+    return "DAFTAR / INFO LEBIH LANJUT →";
+  }
+
+  function drawCTA(ctx, pal, x, y, w, label, data) {
     fillRoundRect(ctx, x, y, w, 78, 39, accentGradient(ctx, x, y, w, pal));
-    const text = label || "DAFTAR / INFO LEBIH LANJUT →";
+    const text = label || ctaText(data);
     const size = fitFont(ctx, text, w - 60, 30, 19, "800", BODY_FONT);
     setFont(ctx, "800", size, BODY_FONT);
     ctx.fillStyle = pal.onAccent;
@@ -434,7 +468,7 @@
       let boxY = Math.max(640, after + 28);
       if (boxY > 720) boxY = 720;
       drawPriceCard(ctx, data, pal, 90, boxY, 900, 270, false);
-      drawCTA(ctx, pal, 90, 1025, 520);
+      drawCTA(ctx, pal, 90, 1025, 520, null, data);
       drawFooter(ctx, data, pal, 90, 1225);
     },
 
@@ -477,7 +511,7 @@
       ctx.textAlign = "center";
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, W / 2, Math.min(afterAud + 58, 1010));
       ctx.textAlign = "left";
-      drawCTA(ctx, pal, (W - 560) / 2, 1065, 560);
+      drawCTA(ctx, pal, (W - 560) / 2, 1065, 560, null, data);
       drawFooter(ctx, data, pal, W / 2, 1225, "center");
     },
 
@@ -524,7 +558,7 @@
       let boxY = after + 30;
       if (boxY > 790) boxY = 790;
       drawPriceCard(ctx, data, pal, 80, boxY, 480, 240, true);
-      drawCTA(ctx, pal, 80, 1065, 430);
+      drawCTA(ctx, pal, 80, 1065, 430, null, data);
       drawFooter(ctx, data, pal, 80, 1225);
     },
 
@@ -579,7 +613,7 @@
       setFont(ctx, "600", 25, BODY_FONT);
       ctx.fillStyle = "#e5e5e5";
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 90, pillY + 124);
-      if (pillY < 1060) drawCTA(ctx, pal, 560, pillY + 16, 430);
+      if (pillY < 1060) drawCTA(ctx, pal, 560, pillY + 16, 430, null, data);
     },
 
     "foto-atas"(ctx, data, pal) {
@@ -621,7 +655,7 @@
       if (boxY > 915) boxY = 915;
       drawPriceCard(ctx, data, pal, 90, boxY, 900, 190, true);
       const ctaY = Math.min(boxY + 215, 1130);
-      drawCTA(ctx, pal, 90, ctaY, 520);
+      drawCTA(ctx, pal, 90, ctaY, 520, null, data);
       drawFooter(ctx, data, pal, 90, 1245);
     },
 
@@ -664,7 +698,7 @@
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 90, priceY + 52);
       setFont(ctx, "800", 30, BODY_FONT);
       ctx.fillStyle = pal.accent;
-      ctx.fillText("DAFTAR / INFO LEBIH LANJUT →", 90, 1180);
+      ctx.fillText(ctaText(data), 90, 1180);
       drawFooter(ctx, data, pal, W - 90, 1180, "right");
     },
 
@@ -699,7 +733,7 @@
       ctx.fillStyle = pal.muted;
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, W / 2, afterAud + 190);
       ctx.textAlign = "left";
-      drawCTA(ctx, pal, (W - 560) / 2, 1080, 560);
+      drawCTA(ctx, pal, (W - 560) / 2, 1080, 560, null, data);
       drawFooter(ctx, data, pal, W / 2, 1235, "center");
     },
 
@@ -737,7 +771,7 @@
       ctx.fillText(String(data.periode || "Terbatas"), 0, 66);
       ctx.restore();
       ctx.textAlign = "left";
-      drawCTA(ctx, pal, 90, 1065, 520);
+      drawCTA(ctx, pal, 90, 1065, 520, null, data);
       drawFooter(ctx, data, pal, 90, 1235);
     },
 
@@ -776,7 +810,7 @@
       setFont(ctx, "600", 28, BODY_FONT);
       ctx.fillStyle = pal.muted;
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 125, 1010);
-      drawCTA(ctx, pal, 125, 1055, 520);
+      drawCTA(ctx, pal, 125, 1055, 520, null, data);
       drawFooter(ctx, data, pal, 90, 1245);
     },
 
@@ -811,7 +845,7 @@
       let boxY = after + 30;
       if (boxY > 730) boxY = 730;
       drawPriceCard(ctx, data, pal, 90, boxY, 780, 260, false);
-      drawCTA(ctx, pal, 470, 1065, 520);
+      drawCTA(ctx, pal, 470, 1065, 520, null, data);
       drawFooter(ctx, data, pal, 90, 1235);
     },
 
@@ -844,7 +878,7 @@
       ctx.fillStyle = "#d6d3d1";
       const periodeY = hargaY + 44;
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 140, periodeY);
-      if (periodeY < 1080) drawCTA(ctx, pal, 90, periodeY + 30, 520);
+      if (periodeY < 1080) drawCTA(ctx, pal, 90, periodeY + 30, 520, null, data);
     },
 
     brutalis(ctx, data, pal) {
@@ -929,7 +963,7 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = 5;
       ctx.strokeRect(70, 1079, 520, 78);
-      const cta = "DAFTAR / INFO LEBIH LANJUT →";
+      const cta = ctaText(data);
       const cs = fitFont(ctx, cta, 460, 29, 19, "800", BODY_FONT);
       setFont(ctx, "800", cs, BODY_FONT);
       ctx.fillStyle = pal.onAccent;
@@ -937,13 +971,51 @@
       setFont(ctx, "500", 23, BODY_FONT);
       ctx.fillStyle = "#57534e";
       ctx.fillText(footerText(data), 70, 1245);
+    },
+
+    "ai-visual"(ctx, data, pal) {
+      const bg = data.aiBackgroundSource || data.photoSource;
+      if (!(bg && drawPhotoCover(ctx, bg, 0, 0, W, H))) {
+        gradientBg(ctx, pal, false);
+        decorCircles(ctx, pal);
+      }
+      // Scrim atas-bawah menjaga teks tetap terbaca di atas visual AI apa pun.
+      const topScrim = ctx.createLinearGradient(0, 0, 0, 620);
+      topScrim.addColorStop(0, "rgba(0,0,0,0.62)");
+      topScrim.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = topScrim;
+      ctx.fillRect(0, 0, W, 620);
+      const bottomScrim = ctx.createLinearGradient(0, 650, 0, H);
+      bottomScrim.addColorStop(0, "rgba(0,0,0,0)");
+      bottomScrim.addColorStop(1, "rgba(0,0,0,0.72)");
+      ctx.fillStyle = bottomScrim;
+      ctx.fillRect(0, 650, W, H - 650);
+
+      const inkPal = Object.assign({}, pal, { text: "#ffffff", sub: "#e5e7eb", muted: "#cbd5e1" });
+      drawTopBadges(ctx, data, pal);
+      const after = titleAndAudience(ctx, data, inkPal, 90, 285, 900, 74, 40, 32);
+      const priceY = Math.min(Math.max(after + 38, 780), 835);
+      drawPriceCard(ctx, data, pal, 90, priceY, 900, 235, false);
+      drawCTA(ctx, pal, 90, 1095, 560, null, data);
+      drawFooter(ctx, data, inkPal, 90, 1228);
+    },
+
+    "ai-penuh"(ctx, data, pal) {
+      const bg = data.aiBackgroundSource || data.photoSource;
+      if (!(bg && drawPhotoCover(ctx, bg, 0, 0, W, H))) {
+        gradientBg(ctx, pal, false);
+        decorCircles(ctx, pal);
+        drawTopBadges(ctx, data, pal);
+        titleAndAudience(ctx, data, pal, 90, 285, 900, 74, 40, 32);
+      }
     }
   };
 
   function layoutName(spec, data) {
     const layout = LAYOUTS.find((l) => l.id === spec.layoutId);
     if (!layout) return spec.layoutId;
-    if (layout.photo && !(data && data.photoSource)) {
+    if (layout.aiOnly) return layout.name;
+    if (layout.photo && !(data && (data.photoSource || data.aiBackgroundSource))) {
       return layout.name.replace("Foto", "Gradien");
     }
     return layout.name;
@@ -959,12 +1031,12 @@
     target.width = W;
     target.height = H;
     const ctx = target.getContext("2d");
-    const pal = getPalette((spec && spec.paletteId) || preferredPaletteId(data));
+    const pal = getPalette((spec && spec.paletteId) || preferredPaletteId(data), data || {});
     const layoutId = (spec && spec.layoutId) || "hero";
     const fn = LAYOUT_FNS[layoutId] || LAYOUT_FNS.hero;
     fn(ctx, data || {}, pal);
     drawGrain(ctx);
-    if (layoutId !== "foto-penuh" && layoutId !== "brutalis") drawFrame(ctx, pal);
+    if (layoutId !== "foto-penuh" && layoutId !== "brutalis" && layoutId !== "ai-visual" && layoutId !== "ai-penuh") drawFrame(ctx, pal);
     return target.toDataURL("image/png");
   }
 
@@ -998,10 +1070,10 @@
 
   function generateVariants(data, count) {
     const wanted = count || 6;
-    const hasPhoto = !!(data && data.photoSource);
+    const hasPhoto = !!(data && (data.photoSource || data.aiBackgroundSource));
     const recent = loadRecentLayouts();
 
-    const candidates = shuffle(LAYOUTS).sort((a, b) => {
+    const candidates = shuffle(LAYOUTS.filter((l) => !l.aiOnly)).sort((a, b) => {
       const score = (l) => {
         let s = 0;
         if (recent.indexOf(l.id) >= 0) s += 10;
@@ -1028,7 +1100,7 @@
         layoutId: layout.id,
         paletteId: paletteId,
         layoutName: layoutName(spec, data),
-        paletteName: getPalette(paletteId).name,
+        paletteName: getPalette(paletteId, data).name,
         dataUrl: dataUrl
       };
     });
@@ -1055,6 +1127,15 @@
     },
     getPalettes() {
       return PALETTES.slice();
+    },
+    getPalette(id, data) {
+      return getPalette(id, data);
+    },
+    ctaText(data) {
+      return ctaText(data);
+    },
+    preferredPaletteId(data) {
+      return preferredPaletteId(data);
     }
   };
 })();

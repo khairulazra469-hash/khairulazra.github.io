@@ -19,6 +19,17 @@
     const audiens = data.audiens || "Anda";
     const platform = data.platform || "Instagram";
     const nada = data.nada || "Santai & Ramah";
+    const brandKit = data.brandKit || {};
+    const cta = String(data.cta || brandKit.cta || "").trim();
+    const kontak = String(data.kontak || brandKit.kontak || "").trim();
+    const closingA = cta
+      ? `${cta}${kontak ? ` — ${kontak}` : ""}!`
+      : kontak
+        ? `Hubungi kami di ${kontak} untuk info lebih lanjut!`
+        : "Yuk amankan paketnya sekarang lewat tautan di bio atau hubungi tim kami!";
+    const closingC = kontak
+      ? `Info lebih lanjut: ${kontak}${cta ? ` • ${cta}` : ""}!`
+      : "Info pendaftaran & cek jangkauan wilayah: DM kami sekarang!";
 
     const isTelkom = /telkom|indihome/i.test(`${brand} ${produk}`);
     let hashtagBase;
@@ -54,7 +65,7 @@
       {
         opsi: "Opsi A",
         gaya: "Hook & Manfaat Utama",
-        teks: `${salamA}\n\nNikmati performa maksimal dengan penawaran ${harga} (${periode}). Dirancang khusus agar aktivitas harian maupun pekerjaan berjalan lancar tanpa hambatan.\n\nYuk amankan paketnya sekarang lewat tautan di bio atau hubungi tim kami!`,
+        teks: `${salamA}\n\nNikmati performa maksimal dengan penawaran ${harga} (${periode}). Dirancang khusus agar aktivitas harian maupun pekerjaan berjalan lancar tanpa hambatan.\n\n${closingA}`,
         hashtags: hashtagBase
       },
       {
@@ -66,7 +77,7 @@
       {
         opsi: "Opsi C",
         gaya: "Singkat, Padat & CTA",
-        teks: `${produk} — Cuma ${harga}! (${periode})\n\nPilihan cerdas untuk ${audiens} yang mengutamakan kecepatan, stabilitas, dan kemudahan layanan dalam satu paket.\n\nInfo pendaftaran & cek jangkauan wilayah: DM kami sekarang!`,
+        teks: `${produk} — Cuma ${harga}! (${periode})\n\nPilihan cerdas untuk ${audiens} yang mengutamakan kecepatan, stabilitas, dan kemudahan layanan dalam satu paket.\n\n${closingC}`,
         hashtags: `${hashtagBase} #InfoPromo`
       }
     ];

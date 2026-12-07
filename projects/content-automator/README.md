@@ -1,13 +1,16 @@
-# Content Automator — Trial Publik v2.3
+# Content Automator — Trial Publik v2.4
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
-sosial, caption, dan antrean konten langsung dari browser. Versi ini merupakan
-**Fase A dari roadmap v3.0** di [`V3.md`](V3.md): permukaan publik dibersihkan
-dari fitur setengah jadi sebelum pengembangan AI dan akun database dimulai.
+sosial, caption, design brief, dan antrean konten dari browser. Versi ini
+mencakup **Fase A dan Fase B dari roadmap v3.0** di [`V3.md`](V3.md):
 
-Pada versi ini, poster dan caption dibuat oleh engine lokal di browser. Jadwal
-trial disimpan di `localStorage` perangkat pengguna. Belum ada akun cloud,
-AI provider, WebLLM, maupun auto-posting yang aktif di halaman ini.
+- **Fase A:** permukaan publik dibersihkan dari fitur setengah jadi.
+- **Fase B:** AI provider milik pengguna (BYOK) untuk caption, design brief,
+  dan latar visual opsional dengan teks poster yang tetap akurat.
+
+Tanpa API key, sistem memakai engine lokal. Dengan provider BYOK yang siap,
+panggilan AI dilakukan langsung dari browser pengguna menggunakan kunci
+pengguna sendiri. API key hanya disimpan di perangkat pengguna.
 
 ## Status fitur
 
@@ -16,80 +19,133 @@ AI provider, WebLLM, maupun auto-posting yang aktif di halaman ini.
 | Poster template lokal dan live preview | Aktif |
 | 6 varian poster dengan rotasi layout | Aktif |
 | Foto produk lokal yang opsional | Aktif |
-| 3 variasi caption template lokal | Aktif |
+| Brand Kit lanjutan untuk prompt dan demo | Aktif |
+| Caption template lokal | Aktif |
+| Caption + design brief AI BYOK | Aktif bila provider/model siap |
+| AI Visual + Teks Akurat | Aktif bila model gambar siap dan izin gambar aktif |
+| AI Penuh eksperimental | Opsional eksplisit; teks gambar wajib diperiksa |
 | Kalender dan antrean lokal di browser | Aktif |
 | Unduh PNG dan ekspor jadwal JSON | Aktif |
-| AI provider milik pengguna (BYOK) | Roadmap Fase B — belum aktif |
 | Akun database Supabase | Roadmap Fase C — belum aktif |
 | WebLLM sebagai caption + direktur desain | Roadmap Fase D — belum aktif |
 | Auto-posting ke media sosial | Belum tersedia |
+
+Ketersediaan provider eksternal bergantung pada model, kuota, syarat layanan,
+dan dukungan CORS dari penyedia yang dipilih pengguna. Sistem tidak menjamin
+semua provider dapat dipanggil dari browser.
 
 ## Cara mencoba
 
 1. Buka `index.html` atau salinan halamannya di GitHub Pages.
 2. Ubah **Nama Produk**, **Harga**, **Brand**, **Kota**, dan audiens. Poster
    berubah melalui live preview.
-3. Tambahkan foto produk bila diperlukan. Pada versi ini foto hanya diproses
-   di perangkat dan tidak diunggah.
-4. Pilih satu dari enam varian desain yang ditampilkan.
-5. Pilih platform, nada bahasa, dan palet warna awal.
-6. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
+3. Lengkapi Brand Kit lanjutan bila ada: kategori bisnis/instansi, CTA default,
+   handle/kontak, warna brand khusus, contoh gaya bahasa, dan larangan klaim.
+4. Tambahkan foto produk bila diperlukan. Pada mode demo foto hanya diproses
+   di perangkat. Pada mode AI bergambar Gemini, foto dapat dikirim sebagai
+   referensi langsung ke provider bila pengguna menjalankan generate gambar.
+5. Pilih satu dari enam varian desain yang ditampilkan.
+6. Pilih platform, nada bahasa, dan palet warna awal.
+7. **Opsional — AI BYOK:** pilih **AI Provider Aktif**, pilih Gemini atau
+   OpenAI-compatible, isi API key dan model milik Anda, lalu simpan. Gunakan
+   **Tes Koneksi** untuk memeriksa provider teks. Provider yang terdaftar
+   disimpan terpisah; hanya satu provider aktif pada satu waktu.
+8. Untuk latar AI, isi model gambar dan aktifkan izin generate gambar.
+   Sistem meminta konfirmasi sebelum panggilan gambar pertama untuk
+   provider/model tersebut dan hanya membuat **1 gambar per klik**.
+9. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
    Jadwalkan**.
-7. Unduh poster sebagai PNG atau salin caption yang dipilih.
-8. Tandai konten *Sudah Tayang* setelah benar-benar diposting manual. Jadwal
-   juga dapat diekspor sebagai JSON atau dikembalikan ke data demo dengan
-   **Reset Demo**.
+10. Unduh poster sebagai PNG atau salin caption yang dipilih. Caption dapat
+    dibuat ulang terpisah dengan **Caption Baru**; visual dapat dibuat ulang
+    terpisah dengan **Visual Baru**.
+11. Tandai konten *Sudah Tayang* setelah benar-benar diposting manual. Jadwal
+    juga dapat diekspor sebagai JSON atau dikembalikan ke data demo dengan
+    **Reset Demo**.
 
 Tombol tema di header mengganti tema terang/gelap halaman. Pilihan tema
 tersimpan di browser; pengunjung baru mengikuti setelan sistem. Tema halaman
 tidak mengubah warna poster.
 
-## Privasi dan penyimpanan data versi ini
+## Mode AI BYOK
 
-- Tidak ada login atau database cloud pada Trial Publik v2.3.
-- Jadwal demo, tema, status onboarding, dan riwayat layout terakhir disimpan
-  di `localStorage` browser perangkat ini.
-- Foto produk diproses lokal dan tidak disimpan setelah halaman ditutup.
+Pengaturan AI berada pada bagian **Pengaturan AI Provider (BYOK)**:
+
+- **Gemini** adalah provider default. Isi API key Gemini, model teks, dan
+  model gambar opsional.
+- **OpenAI-compatible** dapat dipakai untuk Groq, OpenRouter, GitHub Models,
+  atau layanan lain yang menyediakan endpoint kompatibel. Isi preset/base URL,
+  API key, model teks, dan model gambar opsional bila didukung.
+- Beberapa provider boleh terdaftar dengan konfigurasi terpisah. Hanya satu
+  provider yang aktif untuk satu operasi generate.
+- Mode poster default adalah **AI Visual + Teks Akurat**: model teks membuat
+  design brief dan caption, model gambar membuat latar/ilustrasi, lalu engine
+  lokal menimpakan nama produk, harga, periode, brand, CTA, dan kontak persis
+  dari data pengguna.
+- **AI Penuh** hanya aktif bila pengguna memilihnya secara eksplisit. Pada
+  mode ini teks ikut dibuat model gambar, sehingga nama/harga/CTA dapat salah
+  dan wajib diperiksa sebelum dipublikasikan.
+- Bila kunci kosong/tidak valid, model belum diisi, kuota habis, CORS diblokir,
+  atau respons provider tidak valid, sistem jatuh ke caption/poster lokal.
+
+Pratinjau prompt tersedia di pengaturan AI agar pengguna dapat melihat konteks
+Brand Kit dan brief yang akan dikirim ke provider pilihannya.
+
+## Privasi dan penyimpanan data
+
+- Tidak ada login atau database cloud pada Trial Publik v2.4.
+- Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
+  `localStorage` browser perangkat pengguna.
+- API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
+  Content Automator, tidak disimpan ke database, tidak ditulis ke repository,
+  dan tidak ikut diekspor bersama jadwal.
+- Metadata jadwal hanya menyimpan label sumber caption/poster, label provider,
+  nama model, mood, dan ringkasan alasan brief. Metadata tersebut tidak
+  menyimpan API key.
+- Panggilan AI dilakukan langsung dari browser pengguna ke provider pilihan
+  pengguna. Prompt yang dikirim mengikuti pratinjau prompt dan Brand Kit.
+- Pada mode demo, foto produk tidak diunggah. Bila generate gambar AI Gemini
+  memakai referensi foto, foto tersebut dikirim langsung ke provider pilihan
+  pengguna untuk proses pada klik itu.
 - Tidak ada auto-posting. Pengguna mengunduh hasil lalu mempostingnya secara
   manual.
-- Roadmap v3.0 merencanakan API key hanya disimpan di perangkat pengguna dan
-  data proyek hanya disimpan permanen bagi pengguna akun database.
 
 ## Struktur file
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Halaman utama, status trial, form, galeri varian, kalender, dan informasi privasi |
+| `index.html` | Halaman utama, status mode, form Brand Kit, pengaturan BYOK, galeri varian, kalender, dan informasi privasi |
 | `assets/js/config.js` | Versi aplikasi, palet bawaan, jadwal contoh, kunci `localStorage`, dan tautan masukan |
-| `assets/js/poster-engine.js` | Engine poster lokal: 12 layout, palet bergradasi, glow/grain, rotasi varian, dan dukungan foto |
-| `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, dan kota |
-| `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, dan status tayang |
-| `assets/js/app.js` | Orkestrasi live preview, galeri varian, foto lokal, unduhan, ekspor JSON, tema, dan kalender |
+| `assets/js/poster-engine.js` | Engine poster lokal: 12 layout template, palet brand kustom, layout AI Visual/AI Penuh, rotasi varian, dan dukungan foto |
+| `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, kota, CTA, dan kontak |
+| `assets/js/ai-provider.js` | Registri BYOK lokal, prompt builder Brand Kit, panggilan teks/gambar provider, validasi JSON, dan keamanan pesan error |
+| `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
+| `assets/js/app.js` | Orkestrasi live preview, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.3 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.3 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.4 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.4 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
-tidak boleh dianggap sebagai fitur trial yang siap pakai. Jalur webhook
-publik telah dihapus dari UI dan JavaScript Trial v2.3 agar pengunjung tidak
-mengisi endpoint atau menerima klaim integrasi yang belum menjadi bagian
-produk publik.
+tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
+v2.4 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+tidak ada endpoint webhook pemilik yang terekspos.
 
-Pengembangan integrasi publik berikutnya mengikuti roadmap v3.0: AI provider
-milik pengguna secara BYOK, kemudian akun database, bukan webhook pemilik
-yang terekspos ke pengunjung.
-
-## Batasan Trial Publik v2.3
+## Batasan Trial Publik v2.4
 
 - Poster difokuskan pada format Instagram feed 1080×1350.
-- Caption masih template lokal; hasil belum dibuat khusus oleh model AI.
+- AI BYOK membutuhkan API key dan model yang valid dari pengguna.
+- Provider/model yang dipilih pengguna dapat berubah syarat, kuota, atau
+  dukungan CORS kapan saja.
+- Provider teks-only menghasilkan caption/brief AI, tetapi poster tetap lokal.
+- Mode AI Penuh dapat menghasilkan teks gambar yang salah; mode default yang
+  aman adalah AI Visual + Teks Akurat.
 - Jadwal hanya tersimpan per browser dan perangkat.
 - Tidak ada sinkronisasi akun, cloud storage, atau auto-posting.
-- Pengguna harus memeriksa kembali nama produk, harga, periode, dan CTA
-  sebelum mempublikasikan konten.
+- Pengguna harus memeriksa kembali nama produk, harga, periode, CTA, kontak,
+  dan — khusus AI Penuh — seluruh teks pada gambar sebelum mempublikasikan
+  konten.
 
 ## Roadmap
 
@@ -103,6 +159,11 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.4 — Fase B AI BYOK:** registri provider lokal multi-provider dengan
+  satu aktif, Gemini dan OpenAI-compatible, API key hanya di perangkat,
+  Brand Kit lanjutan, prompt builder + pratinjau prompt, caption dan design
+  brief AI, AI Visual + Teks Akurat satu gambar per generate, AI Penuh
+  eksplisit, regenerate caption/visual terpisah, dan fallback lokal berlapis.
 - **v2.3 — Fondasi v3.0 Fase A:** UI Mode Live/Webhook dan modal endpoint
   dihapus dari permukaan publik, klaim Drive/Slides/Sheets yang tidak aktif
   dibersihkan, status Demo Lokal dan roadmap ditampilkan jujur, lalu bagian

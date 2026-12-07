@@ -93,11 +93,15 @@
   }
 
   function updateCaptionForSchedule(id, newCaption) {
+    updateScheduleFields(id, { caption: newCaption });
+  }
+
+  function updateScheduleFields(id, patch) {
     const target = schedules.find((s) => s.id === id);
-    if (!target) return;
-    target.caption = newCaption;
+    if (!target || !patch || typeof patch !== "object") return;
+    Object.assign(target, patch);
     saveSchedules();
-    renderQueueList();
+    renderAllScheduler();
   }
 
   function toggleStatus(id) {
@@ -307,6 +311,7 @@
     resetSchedules,
     addOrUpdateSchedule,
     updateCaptionForSchedule,
+    updateScheduleFields,
     renderAllScheduler,
     getSchedules,
     prevMonth,

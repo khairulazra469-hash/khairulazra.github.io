@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.3): ujicoba publik untuk membuat poster lokal, caption template, dan kalender konten di browser. AI BYOK, WebLLM, dan akun cloud tersedia pada roadmap v3.0."
+    content="Content Automator (Trial Publik v2.4): ujicoba publik untuk poster lokal dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -45,11 +45,11 @@
       <div class="brand-mark" aria-hidden="true">&#9889;</div>
       <div>
         <h1>Automated Social Media &amp; Campaign Generator</h1>
-        <span class="subtitle">Trial publik di browser: poster lokal, caption template &amp; kalender lokal</span>
+        <span class="subtitle">Trial publik di browser: poster lokal, AI BYOK opsional &amp; kalender lokal</span>
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-pill" id="versionPill">Trial Publik v2.3</span>
+      <span class="version-pill" id="versionPill">Trial Publik v2.4</span>
       <button
         type="button"
         class="btn-config theme-toggle"
@@ -74,14 +74,14 @@
 
     <div class="trial-status" aria-label="Status pengembangan">
       <div class="trial-status-text">
-        <strong>Mode aktif: Demo Lokal</strong>
-        <span>Poster dan caption dibuat di browser ini. Jadwal trial tersimpan lokal per perangkat; belum ada akun cloud atau auto-posting pada versi ini.</span>
+        <strong id="modeAktifJudul">Mode aktif: Demo Lokal</strong>
+        <span id="modeAktifDeskripsi">Poster dan caption dibuat di browser ini. Jadwal trial tersimpan lokal per perangkat; belum ada akun cloud atau auto-posting pada versi ini.</span>
       </div>
       <div class="status-pills" aria-label="Status fitur roadmap">
-        <span class="status-pill is-active">Demo Lokal • Aktif</span>
-        <span class="status-pill">AI BYOK • Fase B</span>
-        <span class="status-pill">Akun Cloud • Fase C</span>
-        <span class="status-pill">WebLLM • Fase D</span>
+        <span class="status-pill is-active" id="pillDemo">Demo Lokal • Aktif</span>
+        <span class="status-pill is-active" id="pillAiByok">AI BYOK • Fase B Aktif</span>
+        <span class="status-pill" id="pillAkun">Akun Cloud • Fase C</span>
+        <span class="status-pill" id="pillWebllm">WebLLM • Fase D</span>
         <a class="status-pill status-link" href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0 →</a>
       </div>
     </div>
@@ -166,6 +166,146 @@
           <span class="foto-status" id="fotoStatus">Tanpa foto, poster memakai tipografi dan gradasi.</span>
         </div>
 
+        <details class="settings-details" id="brandKitDetails">
+          <summary>Brand Kit Lanjutan <span class="settings-summary-note">dipakai mode AI &amp; demo</span></summary>
+          <div class="settings-body">
+            <div class="form-group">
+              <label for="inpKategori">Kategori Bisnis / Instansi</label>
+              <input type="text" id="inpKategori" placeholder="Contoh: Kedai kopi, layanan internet, klinik" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inpCta">CTA Default</label>
+                <input type="text" id="inpCta" placeholder="Contoh: Pesan Sekarang →" />
+              </div>
+              <div class="form-group">
+                <label for="inpKontak">Handle / Kontak Publik</label>
+                <input type="text" id="inpKontak" placeholder="Contoh: @brandkamu / 08xx" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inpWarnaUtama">Warna Utama Brand</label>
+                <input type="color" id="inpWarnaUtama" value="#7f1d1d" />
+              </div>
+              <div class="form-group">
+                <label for="inpWarnaAksen">Warna Aksen Brand</label>
+                <input type="color" id="inpWarnaAksen" value="#f87171" />
+              </div>
+            </div>
+            <label class="check-row" for="inpPakaiWarnaBrand">
+              <input type="checkbox" id="inpPakaiWarnaBrand" />
+              <span>Gunakan dua warna ini sebagai palet brand khusus</span>
+            </label>
+            <div class="form-group">
+              <label for="inpContohGaya">Contoh Gaya Bahasa Merek</label>
+              <textarea id="inpContohGaya" rows="2" maxlength="700" placeholder="Tempel contoh caption yang gayanya ingin dipertahankan..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="inpLarangan">Larangan &amp; Klaim yang Harus Dihindari</label>
+              <textarea id="inpLarangan" rows="2" maxlength="700" placeholder="Contoh: jangan klaim garansi seumur hidup; jangan sebut kompetitor..."></textarea>
+            </div>
+            <p class="ai-note">Nama bisnis, kota, audiens, nada, palet awal, CTA, kontak, warna, contoh gaya, dan larangan di atas menjadi konteks prompt dan pengarah engine lokal.</p>
+          </div>
+        </details>
+
+        <div class="form-group">
+          <label for="aiSourceMode">Sumber Generate</label>
+          <select id="aiSourceMode" onchange="ubahSumberGenerate(this.value)">
+            <option value="demo">Demo Lokal — template di browser, tanpa kunci</option>
+            <option value="provider">AI Provider Aktif — BYOK milik Anda</option>
+          </select>
+        </div>
+
+        <details class="settings-details" id="aiSettingsDetails">
+          <summary>Pengaturan AI Provider (BYOK) <span class="settings-summary-note" id="aiSettingsSummary">belum dikonfigurasi</span></summary>
+          <div class="settings-body">
+            <div class="form-group">
+              <label for="aiProviderSelect">Provider Aktif</label>
+              <select id="aiProviderSelect" onchange="ubahProviderAI(this.value)">
+                <option value="gemini">Gemini (default)</option>
+                <option value="openai">OpenAI-compatible (Groq / OpenRouter / GitHub Models)</option>
+              </select>
+            </div>
+
+            <div id="geminiFields">
+              <div class="form-group">
+                <label for="inpGeminiApiKey">Gemini API Key</label>
+                <div class="key-row">
+                  <input type="password" id="inpGeminiApiKey" autocomplete="off" placeholder="Tempel API key milik Anda" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpGeminiApiKey', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inpGeminiTextModel">Model Teks Gemini</label>
+                <input type="text" id="inpGeminiTextModel" placeholder="Contoh: gemini-2.0-flash" />
+              </div>
+              <div class="form-group">
+                <label for="inpGeminiImageModel">Model Gambar Gemini (opsional)</label>
+                <input type="text" id="inpGeminiImageModel" placeholder="Isi bila ingin latar AI; kosong = poster lokal" />
+              </div>
+            </div>
+
+            <div id="openaiFields" style="display:none">
+              <div class="form-group">
+                <label for="inpAiPreset">Preset Layanan</label>
+                <select id="inpAiPreset" onchange="ubahPresetOpenAI(this.value)">
+                  <option value="custom">Custom OpenAI-compatible</option>
+                  <option value="groq">Groq</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="github">GitHub Models</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inpOpenAiBaseUrl">Base URL</label>
+                <input type="url" id="inpOpenAiBaseUrl" placeholder="https://api.groq.com/openai/v1" />
+              </div>
+              <div class="form-group">
+                <label for="inpOpenAiApiKey">API Key Provider</label>
+                <div class="key-row">
+                  <input type="password" id="inpOpenAiApiKey" autocomplete="off" placeholder="Tempel API key milik Anda" />
+                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpOpenAiApiKey', this)">Tampilkan</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inpOpenAiTextModel">Model Teks</label>
+                <input type="text" id="inpOpenAiTextModel" placeholder="Nama model sesuai provider Anda" />
+              </div>
+              <div class="form-group">
+                <label for="inpOpenAiImageModel">Model Gambar (opsional)</label>
+                <input type="text" id="inpOpenAiImageModel" placeholder="Kosongkan bila provider hanya teks" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="aiPosterMode">Mode Poster AI</label>
+              <select id="aiPosterMode" onchange="simpanPengaturanAI()">
+                <option value="visual">AI Visual + Teks Akurat (default)</option>
+                <option value="full">AI Penuh — eksperimental, teks gambar bisa salah</option>
+              </select>
+            </div>
+            <label class="check-row" for="inpAllowImageGeneration">
+              <input type="checkbox" id="inpAllowImageGeneration" onchange="simpanPengaturanAI()" />
+              <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
+            </label>
+            <p class="ai-note">
+              API key hanya disimpan di <code>localStorage</code> perangkat ini. Kunci tidak dikirim ke Content Automator,
+              tidak disimpan ke database, dan tidak ikut diekspor. Panggilan AI langsung dari browser Anda ke provider pilihan Anda.
+            </p>
+            <div class="ai-actions">
+              <button type="button" class="btn-mini btn-accent" onclick="simpanPengaturanAI()">Simpan Pengaturan AI</button>
+              <button type="button" class="btn-mini" id="btnTestAi" onclick="tesKoneksiAI()">Tes Koneksi</button>
+              <button type="button" class="btn-mini btn-reset" onclick="hapusKunciAI()">Hapus Kunci Provider Ini</button>
+            </div>
+            <p class="ai-status" id="aiKeyStatus" aria-live="polite">Belum ada API key tersimpan di perangkat ini.</p>
+            <details class="prompt-preview">
+              <summary>Pratinjau prompt yang akan dikirim</summary>
+              <textarea id="aiPromptPreview" rows="9" readonly></textarea>
+              <p class="ai-note">Pratinjau mengikuti isian Brand Kit dan brief saat ini. Foto produk hanya dikirim sebagai referensi bila model gambar Gemini digunakan dan Anda memilih mode AI bergambar.</p>
+            </details>
+          </div>
+        </details>
+
         <hr class="divider" />
 
         <div class="sub-head">
@@ -214,6 +354,10 @@
           <div class="poster-status-bar" id="posterStatusBar" aria-live="polite">
             <span>Siap diunduh sebagai PNG.</span>
           </div>
+          <div class="ai-regen-row">
+            <button type="button" class="btn-mini" id="btnRegenPoster" onclick="buatUlangPosterAI()">&#8635; Visual Baru</button>
+            <span class="ai-source-label" id="posterSourceLabel">Template lokal</span>
+          </div>
         </div>
 
         <!-- Kartu 3 Variasi Caption -->
@@ -221,6 +365,10 @@
           <div class="box-title">
             <span>3 Variasi Caption &amp; Hashtag</span>
             <span class="selected-pill" id="selectedCaptionPill">Opsi A Terpilih</span>
+          </div>
+          <div class="ai-regen-row">
+            <button type="button" class="btn-mini" id="btnRegenCaption" onclick="buatUlangCaptionAI()">&#8635; Caption Baru</button>
+            <span class="ai-source-label" id="captionSourceLabel">Engine lokal</span>
           </div>
           <div class="caption-list" id="captionList">
             <!-- Diisi otomatis oleh caption-engine.js -->
@@ -282,17 +430,17 @@
       <div class="info-grid">
         <article class="info-card">
           <h3>Apa yang sedang Anda coba?</h3>
-          <p>Halaman ini adalah ruang ujicoba publik. Poster dibuat dari template lokal, caption masih memakai template, lalu pengguna mengunduh PNG dan mempostingnya secara manual.</p>
+          <p>Halaman ini adalah ruang ujicoba publik. Tanpa kunci, poster dan caption dibuat engine lokal. Dengan AI BYOK aktif, caption dan design brief dibuat provider milik Anda, lalu teks produk/harga/CTA tetap ditimpakan secara akurat.</p>
           <p>Belum ada auto-posting ke Instagram, Facebook, atau TikTok pada versi ini.</p>
         </article>
         <article class="info-card">
           <h3>Privasi &amp; data</h3>
-          <p>Versi ini tidak memiliki akun cloud. Jadwal demo, tema, dan riwayat layout terakhir disimpan di <code>localStorage</code> browser perangkat ini.</p>
-          <p>Foto produk diproses di perangkat dan tidak diunggah pada versi ini. Tautan masukan hanya membuka aplikasi email bila Anda memilihnya.</p>
+          <p>Versi ini tidak memiliki akun cloud. Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di <code>localStorage</code> browser perangkat ini.</p>
+          <p>API key tidak dikirim ke Content Automator. Pada mode demo foto tidak diunggah; bila AI bergambar Gemini dipakai, prompt dan foto referensi dapat dikirim langsung dari browser Anda ke provider pilihan Anda.</p>
         </article>
         <article class="info-card">
           <h3>Roadmap pengembangan</h3>
-          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi. Tahap berikutnya adalah AI BYOK, akun database Supabase, lalu otomatisasi poster dan WebLLM.</p>
+          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi, dan Fase B menambahkan AI BYOK. Tahap berikutnya adalah akun database Supabase, lalu otomatisasi poster dan WebLLM.</p>
           <p><a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Baca roadmap v3.0 →</a></p>
         </article>
       </div>
@@ -307,7 +455,7 @@
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
-      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.3" target="_blank" rel="noopener noreferrer">
+      <a class="btn-mini btn-accent" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.4" target="_blank" rel="noopener noreferrer">
         &#9998; Beri Masukan
       </a>
     </div>
@@ -318,6 +466,7 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/poster-engine.js"></script>
   <script src="assets/js/caption-engine.js"></script>
+  <script src="assets/js/ai-provider.js"></script>
   <script src="assets/js/scheduler.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
