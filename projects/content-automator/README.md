@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.1
+# Content Automator — Trial Publik v2.2
 
 Generator konten media sosial **static web app** (HTML/CSS/JS murni, tanpa build,
 tanpa login, tanpa server): isi brief kampanye → sistem membuat beberapa varian
@@ -83,6 +83,9 @@ serta kredensial/ID Google yang diganti dengan milik sendiri.
 
 ## Riwayat versi
 
+- **v2.2 — Poles Profesional:** metadata jadwal dihapus dari artwork poster,
+  CTA memakai panah →, pemilih foto custom, label form gaya editorial,
+  teks permukaan yang jujur (tanpa klaim Drive AI yang belum aktif).
 - **v2.1 — Template Modern:** palet bergradasi tiga warna, efek glow/grain,
   kartu kaca ber-shadow, stiker starburst, layout Duotone & Neo-Brutalism.
 - **v2.0 — Trial Publik:** tema portofolio dark/light, 6 varian poster

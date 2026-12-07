@@ -182,9 +182,9 @@ select, input, button {
   background: var(--input-bg);
   color: var(--text-main);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 0.48rem 0.7rem;
-  font-size: 0.84rem;
+  border-radius: 10px;
+  padding: 0.62rem 0.8rem;
+  font-size: 0.86rem;
 }
 
 .mode-switch select {
@@ -219,8 +219,8 @@ button {
 .panel {
   background: var(--bg-panel);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.15rem;
+  border-radius: 14px;
+  padding: 1.35rem;
 }
 
 .schedule-panel {
@@ -282,12 +282,15 @@ button {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  margin-bottom: 0.75rem;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
 }
 
 .form-group label {
-  font-size: 0.78rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -752,10 +755,47 @@ button {
   font-family: var(--mono);
 }
 
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-card);
+  font-family: var(--display);
+  font-size: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file-picker-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.visually-hidden:focus-visible + .file-picker-label {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.6);
+  outline-offset: 2px;
+}
+
+.onboarding-bar .btn-mini {
+  flex-shrink: 0;
+}
+
 .variant-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.8rem;
   font-size: 0.8rem;

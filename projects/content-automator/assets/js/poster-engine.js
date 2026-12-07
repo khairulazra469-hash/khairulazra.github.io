@@ -384,7 +384,7 @@
 
   function drawCTA(ctx, pal, x, y, w, label) {
     fillRoundRect(ctx, x, y, w, 78, 39, accentGradient(ctx, x, y, w, pal));
-    const text = label || "DAFTAR / INFO LEBIH LANJUT ->";
+    const text = label || "DAFTAR / INFO LEBIH LANJUT →";
     const size = fitFont(ctx, text, w - 60, 30, 19, "800", BODY_FONT);
     setFont(ctx, "800", size, BODY_FONT);
     ctx.fillStyle = pal.onAccent;
@@ -392,24 +392,31 @@
     ctx.fillText(text, x + 38, y + 51);
   }
 
+  // Footer poster hanya berisi nama brand (bila ada) — metadata internal
+  // seperti tanggal penjadwalan tidak pernah dicetak ke artwork.
   function footerText(data) {
-    const brand = String(data.brand || "").trim();
-    return `Jadwal Tayang: ${data.tanggalTayang || "-"}${brand ? "  |  " + brand : ""}`;
+    return String((data && data.brand) || "").trim().toUpperCase();
   }
 
   function drawFooter(ctx, data, pal, x, y, align) {
-    setFont(ctx, "500", 23, BODY_FONT);
+    const text = footerText(data);
+    if (!text) return;
+    setFont(ctx, "600", 22, BODY_FONT);
     ctx.fillStyle = pal.muted;
     ctx.textAlign = align || "left";
-    ctx.fillText(footerText(data), x, y);
+    ctx.fillText(text, x, y);
     ctx.textAlign = "left";
+  }
+
+  function audienceText(data) {
+    return String((data && data.audiens) || "").trim() || "kebutuhan digital Anda";
   }
 
   function titleAndAudience(ctx, data, pal, x, y, maxW, titleSize, titleMin, audSize) {
     const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", x, y, maxW, {
       size: titleSize, minSize: titleMin, weight: "800", color: pal.text, family: HEAD_FONT, lineHeight: 1.2, maxLines: 3
     });
-    return drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, x, afterTitle + 34, maxW, {
+    return drawTextBlock(ctx, `${audienceText(data)}`, x, afterTitle + 34, maxW, {
       size: audSize, minSize: 21, weight: "500", color: pal.sub, family: BODY_FONT, lineHeight: 1.35, maxLines: 3
     });
   }
@@ -462,7 +469,7 @@
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", W / 2, 600, 900, {
         size: 56, minSize: 34, weight: "800", color: pal.text, family: HEAD_FONT, lineHeight: 1.2, maxLines: 3, align: "center"
       });
-      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, W / 2, afterTitle + 30, 820, {
+      const afterAud = drawTextBlock(ctx, `${audienceText(data)}`, W / 2, afterTitle + 30, 820, {
         size: 30, minSize: 21, weight: "500", color: pal.sub, family: BODY_FONT, lineHeight: 1.35, maxLines: 2, align: "center"
       });
       setFont(ctx, "600", 27, BODY_FONT);
@@ -550,7 +557,7 @@
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 90, 845, 900, {
         size: 64, minSize: 36, weight: "800", color: white, family: HEAD_FONT, lineHeight: 1.18, maxLines: 2
       });
-      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, 90, afterTitle + 26, 880, {
+      const afterAud = drawTextBlock(ctx, `${audienceText(data)}`, 90, afterTitle + 26, 880, {
         size: 30, minSize: 21, weight: "500", color: "#e5e5e5", family: BODY_FONT, lineHeight: 1.32, maxLines: 2
       });
       const pillY = Math.min(afterAud + 34, 1120);
@@ -643,7 +650,7 @@
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 90, 350, 900, {
         size: 74, minSize: 40, weight: "600", color: pal.text, family: HEAD_FONT, lineHeight: 1.12, maxLines: 3
       });
-      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, 90, afterTitle + 36, 860, {
+      const afterAud = drawTextBlock(ctx, `${audienceText(data)}`, 90, afterTitle + 36, 860, {
         size: 32, minSize: 22, weight: "400", color: pal.sub, family: BODY_FONT, lineHeight: 1.4, maxLines: 2
       });
       const harga = String(data.harga || "Hubungi Kami");
@@ -657,7 +664,7 @@
       ctx.fillText(`Berlaku: ${data.periode || "Periode Terbatas"}`, 90, priceY + 52);
       setFont(ctx, "800", 30, BODY_FONT);
       ctx.fillStyle = pal.accent;
-      ctx.fillText("DAFTAR / INFO LEBIH LANJUT ->", 90, 1180);
+      ctx.fillText("DAFTAR / INFO LEBIH LANJUT →", 90, 1180);
       drawFooter(ctx, data, pal, W - 90, 1180, "right");
     },
 
@@ -676,7 +683,7 @@
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", W / 2, 560, 860, {
         size: 62, minSize: 36, weight: "800", color: pal.text, family: HEAD_FONT, lineHeight: 1.22, maxLines: 3, align: "center"
       });
-      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, W / 2, afterTitle + 28, 800, {
+      const afterAud = drawTextBlock(ctx, `${audienceText(data)}`, W / 2, afterTitle + 28, 800, {
         size: 30, minSize: 21, weight: "500", color: pal.sub, family: BODY_FONT, lineHeight: 1.35, maxLines: 2, align: "center"
       });
       ctx.fillStyle = pal.accent;
@@ -819,7 +826,7 @@
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 90, 815, 900, {
         size: 68, minSize: 36, weight: "800", color: "#ffffff", family: HEAD_FONT, lineHeight: 1.14, maxLines: 2
       });
-      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, 90, afterTitle + 24, 860, {
+      const afterAud = drawTextBlock(ctx, `${audienceText(data)}`, 90, afterTitle + 24, 860, {
         size: 29, minSize: 21, weight: "500", color: "#e7e5e4", family: BODY_FONT, lineHeight: 1.3, maxLines: 2
       });
       const hargaY = afterAud + 66;
@@ -875,7 +882,7 @@
       const afterTitle = drawTextBlock(ctx, data.produk || "Nama Produk Promo", 70, 330, 940, {
         size: 78, minSize: 40, weight: "800", color: ink, family: HEAD_FONT, lineHeight: 1.06, maxLines: 3
       });
-      const afterAud = drawTextBlock(ctx, `Solusi tepat untuk ${data.audiens || "kebutuhan digital Anda"}`, 70, afterTitle + 32, 880, {
+      const afterAud = drawTextBlock(ctx, `${audienceText(data)}`, 70, afterTitle + 32, 880, {
         size: 31, minSize: 21, weight: "500", color: "#44403c", family: BODY_FONT, lineHeight: 1.35, maxLines: 2
       });
 
@@ -922,7 +929,7 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = 5;
       ctx.strokeRect(70, 1079, 520, 78);
-      const cta = "DAFTAR / INFO LEBIH LANJUT ->";
+      const cta = "DAFTAR / INFO LEBIH LANJUT →";
       const cs = fitFont(ctx, cta, 460, 29, 19, "800", BODY_FONT);
       setFont(ctx, "800", cs, BODY_FONT);
       ctx.fillStyle = pal.onAccent;

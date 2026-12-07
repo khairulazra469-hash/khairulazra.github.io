@@ -20,7 +20,7 @@
     STORAGE_ONBOARDING_KEY: "ca_onboarding_dismissed_v1",
     STORAGE_THEME_KEY: "ca_theme_v1",
     STORAGE_RECENT_LAYOUTS_KEY: "ca_recent_layouts_v1",
-    APP_VERSION: "Trial Publik v2.1",
+    APP_VERSION: "Trial Publik v2.2",
     // Tautan masukan penguji. Ganti baris ini dengan URL Google Form Anda
     // bila sudah dibuat; untuk sekarang mengarah ke email pemilik.
     FEEDBACK_URL:
