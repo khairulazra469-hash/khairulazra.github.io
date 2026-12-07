@@ -197,13 +197,14 @@
     }
 
     if (summary) {
-      summary.textContent = desc.readyText
-        ? `Teks: ${desc.providerLabel} • ${desc.textModel}`
-        : desc.readyImage
-          ? `Gambar: ${desc.imageProviderLabel} • ${desc.imageModel}`
-          : desc.hasApiKey || desc.hasImageApiKey
-            ? "kunci tersimpan, model belum lengkap"
-            : "belum siap";
+      const parts = [];
+      if (desc.readyText) parts.push(`Teks: ${desc.providerLabel} • ${desc.textModel}`);
+      if (desc.readyImage) parts.push(`Gambar: ${desc.imageProviderLabel} • ${desc.imageModel}`);
+      summary.textContent = parts.length
+        ? parts.join(" · ")
+        : desc.hasApiKey || desc.hasImageApiKey
+          ? "kunci tersimpan, model belum lengkap"
+          : "belum siap";
     }
     if (keyStatus) {
       const textPart = desc.hasTextApiKey
@@ -365,6 +366,10 @@
 
     const webllmCard = document.getElementById("webllmCard");
     if (webllmCard) webllmCard.hidden = mode !== "webllm";
+    const textSection = document.getElementById("aiTextConfigSection");
+    if (textSection) textSection.style.display = showText ? "" : "none";
+    const imageSection = document.getElementById("aiImageConfigSection");
+    if (imageSection) imageSection.style.display = showImage ? "" : "none";
     const imageActions = document.getElementById("aiImageActions");
     if (imageActions) imageActions.style.display = showImage ? "" : "none";
     const hint = document.getElementById("aiModeHint");
@@ -413,7 +418,9 @@
   function setDirtyLabel(id, dirty, dirtyText) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = dirty ? dirtyText : "Konfigurasi tersimpan di perangkat ini.";
+    // Status hanya ditampilkan saat ada perubahan yang belum disimpan,
+    // agar tidak ada baris "tersimpan" yang berulang di kedua grup.
+    el.textContent = dirty ? dirtyText : "";
     el.classList.toggle("is-dirty", dirty);
   }
 
@@ -911,9 +918,14 @@
     } else if (next.imageProviderId === "nvidia") {
       (ip.nvidia = ip.nvidia || {}).apiKey = "";
     }
+    const wasInherit = next.imageProviderId === "inherit";
     aiSettings = window.ContentAIProvider.saveSettings(next);
     applyAiSettingsToForm();
-    showToast("Kredensial AI Image provider ini dihapus dari perangkat ini.");
+    showToast(
+      wasInherit
+        ? "Model gambar dikosongkan. API key teks tidak diubah karena gambar mengikuti provider teks."
+        : "Kredensial AI Image provider ini dihapus dari perangkat ini."
+    );
   };
 
   // Tes kesiapan AI Image tanpa memanggil generate (tidak memakai kuota):

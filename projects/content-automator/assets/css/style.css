@@ -1971,6 +1971,10 @@ button:disabled {
   transition: width 0.25s ease;
 }
 
+.ai-config-section {
+  margin-bottom: 18px;
+}
+
 .ai-actions-group {
   margin-top: 14px;
 }

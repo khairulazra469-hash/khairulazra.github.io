@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.19): ujicoba publik untuk poster lokal, WebLLM, dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.20): ujicoba publik untuk poster lokal, WebLLM, dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -78,8 +78,8 @@
       <p class="sidebar-mode" id="sidebarModeStatus" aria-live="polite">Mode aktif: DEMO</p>
       <p class="sidebar-mode-note">Mode diganti dari halaman Mode. Kredensial disimpan lewat tombol Simpan AI Text / AI Image.</p>
       <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode penggunaan di halaman Mode" aria-label="Atur mode di halaman Mode">&#9889; Atur Mode &rarr;</a>
-      <span class="version-pill" id="versionPill">Trial Publik v2.19</span>
-      <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.19" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
+      <span class="version-pill" id="versionPill">Trial Publik v2.20</span>
+      <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.20" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
       <p class="sidebar-foot-note">Tanpa login. Data sesi tersimpan lokal di perangkat ini.</p>
     </div>
   </aside>
@@ -92,7 +92,7 @@
       <span class="subtitle" id="pageSubtitle">Brief, poster, dan caption dalam satu layar</span>
     </div>
     <div class="header-actions">
-      <span class="version-pill topbar-version">Trial Publik v2.19</span>
+      <span class="version-pill topbar-version">Trial Publik v2.20</span>
       <button type="button" class="btn-config theme-toggle" id="themeToggle" onclick="gantiTema()" title="Ganti tema terang/gelap" aria-label="Ganti tema terang/gelap">&#9788;</button>
     </div>
   </header>
@@ -438,7 +438,8 @@
         <details class="settings-details" id="aiSettingsDetails">
           <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
           <div class="settings-body">
-            <h3 class="settings-subhead text-subhead">AI Teks &amp; Brief</h3>
+            <section id="aiTextConfigSection" class="ai-config-section">
+            <h3 class="settings-subhead text-subhead">AI Text</h3>
             <div class="form-group" id="wrapAiTextProvider">
               <label for="aiProviderSelect">Provider Teks Aktif</label>
               <select id="aiProviderSelect" onchange="ubahProviderAI(this.value)">
@@ -496,12 +497,23 @@
               </div>
             </div>
 
+            <div class="ai-actions-group" id="aiTextActions">
+              <div class="ai-actions">
+                <button type="button" class="btn-mini btn-accent" id="btnSimpanAiText" onclick="simpanAiText()">Simpan AI Text</button>
+                <button type="button" class="btn-mini" id="btnTestAi" onclick="tesKoneksiAI()">Tes Koneksi Text</button>
+                <button type="button" class="btn-mini btn-reset" onclick="hapusKunciAI()">Hapus Kunci Text</button>
+              </div>
+              <p class="ai-status ai-dirty-status" id="aiDirtyTextStatus" aria-live="polite"></p>
+            </div>
+            </section>
+
+            <section id="aiImageConfigSection" class="ai-config-section">
+            <h3 class="settings-subhead image-subhead">AI Image</h3>
             <label class="check-row allow-image-row" for="inpAllowImageGeneration">
               <input type="checkbox" id="inpAllowImageGeneration" onchange="simpanPengaturanAI()" />
               <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
             </label>
 
-            <h3 class="settings-subhead image-subhead">AI Gambar Poster</h3>
             <div class="form-group ai-source-image-field">
               <label for="aiImageProviderSelect">Provider Gambar</label>
               <select id="aiImageProviderSelect" onchange="ubahProviderGambarAI(this.value)">
@@ -639,29 +651,21 @@
               </div>
             </div>
 
+            <div class="ai-actions-group" id="aiImageActions">
+              <div class="ai-actions">
+                <button type="button" class="btn-mini btn-accent" id="btnSimpanAiImage" onclick="simpanAiImage()">Simpan AI Image</button>
+                <button type="button" class="btn-mini" id="btnTestAiImage" onclick="tesKesiapanAiImage()">Periksa Kesiapan Image</button>
+                <button type="button" class="btn-mini btn-reset" id="btnHapusKunciImage" onclick="hapusKunciGambarAI()">Hapus Kunci Image</button>
+              </div>
+              <p class="ai-note">Periksa kesiapan image hanya memeriksa kelengkapan konfigurasi — tidak memanggil generate gambar dan tidak memakai kuota.</p>
+              <p class="ai-status ai-dirty-status" id="aiDirtyImageStatus" aria-live="polite"></p>
+            </div>
+            </section>
+
             <p class="ai-note">
               API key hanya disimpan di <code>localStorage</code> perangkat ini. Kunci tidak dikirim ke Content Automator,
               tidak disimpan ke database, dan tidak ikut diekspor. Panggilan AI langsung dari browser Anda ke provider pilihan Anda.
             </p>
-            <div class="ai-actions-group" id="aiTextActions">
-              <h4 class="settings-subhead">AI Text</h4>
-              <div class="ai-actions">
-                <button type="button" class="btn-mini btn-accent" id="btnSimpanAiText" onclick="simpanAiText()">Simpan AI Text</button>
-                <button type="button" class="btn-mini" id="btnTestAi" onclick="tesKoneksiAI()">Tes Koneksi Text</button>
-                <button type="button" class="btn-mini btn-reset" onclick="hapusKunciAI()">Hapus Kunci Text</button>
-              </div>
-              <p class="ai-status ai-dirty-status" id="aiDirtyTextStatus" aria-live="polite">Konfigurasi tersimpan di perangkat ini.</p>
-            </div>
-            <div class="ai-actions-group" id="aiImageActions">
-              <h4 class="settings-subhead">AI Image</h4>
-              <div class="ai-actions">
-                <button type="button" class="btn-mini btn-accent" id="btnSimpanAiImage" onclick="simpanAiImage()">Simpan AI Image</button>
-                <button type="button" class="btn-mini" id="btnTestAiImage" onclick="tesKesiapanAiImage()">Tes Kesiapan Image</button>
-                <button type="button" class="btn-mini btn-reset" onclick="hapusKunciGambarAI()">Hapus Kunci Image</button>
-              </div>
-              <p class="ai-note">Tes kesiapan image hanya memeriksa kelengkapan konfigurasi — tidak memanggil generate gambar dan tidak memakai kuota.</p>
-              <p class="ai-status ai-dirty-status" id="aiDirtyImageStatus" aria-live="polite">Konfigurasi tersimpan di perangkat ini.</p>
-            </div>
             <p class="ai-status" id="aiKeyStatus" aria-live="polite">Belum ada API key tersimpan di perangkat ini.</p>
             <details class="prompt-preview">
               <summary>Pratinjau prompt yang akan dikirim</summary>

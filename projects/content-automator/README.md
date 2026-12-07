@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.19
+# Content Automator — Trial Publik v2.20
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -153,7 +153,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.19).
+- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.20).
   Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
   aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
@@ -197,10 +197,10 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.19 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
+v2.20 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
 atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.19
+## Batasan Trial Publik v2.20
 
 - Poster tersedia dalam rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16
   (1080×1920). Rasio 9:16 menyusun desain 4:5 di atas latar blur yang sama
@@ -269,6 +269,12 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.20 — Panel Mode dirapikan per domain:** konfigurasi kini tersusun
+  sebagai dua bagian utuh — **AI Text** dan **AI Image** — masing-masing
+  berisi field, tombol simpan/tes/hapus, dan statusnya sendiri yang hanya
+  muncul saat ada perubahan belum disimpan. Ringkasan panel menampilkan
+  teks dan gambar sekaligus, dan tombol gambar dipertegas sebagai
+  **Periksa Kesiapan Image** (tanpa memakai kuota).
 - **v2.19 — Tombol AI dipisah per domain:** grup tombol Simpan/Tes/Hapus
   menjadi dua — **AI Text** (Simpan AI Text, Tes Koneksi Text, Hapus Kunci
   Text) dan **AI Image** (Simpan AI Image, Tes Kesiapan Image tanpa kuota,
