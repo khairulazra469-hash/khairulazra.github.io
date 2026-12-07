@@ -1350,6 +1350,8 @@
     const btn = document.getElementById("btnSidebarToggle");
     const icon = document.getElementById("sidebarToggleIcon");
     if (icon) icon.textContent = ciut ? "›" : "‹";
+    const lblToggle = document.querySelector(".sidebar-toggle-label");
+    if (lblToggle) lblToggle.textContent = ciut ? "Tampilkan label" : "Ciutkan menu";
     if (btn) {
       btn.setAttribute("aria-expanded", String(!ciut));
       btn.title = ciut ? "Tampilkan label navigasi" : "Ciutkan navigasi (ikon saja)";

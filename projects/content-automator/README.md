@@ -1,4 +1,4 @@
-# Content Automator — Trial Publik v2.12
+# Content Automator — Trial Publik v2.13
 
 Content Automator adalah halaman ujicoba publik untuk membuat poster media
 sosial, caption, design brief, dan antrean konten dari browser. Versi ini
@@ -42,7 +42,8 @@ utama: **Studio** (brief, poster, caption — satu layar), **Brand Kit**,
 **AI Provider**, **Jadwal**, dan **Tentang &amp; Privasi** adalah halaman
 terpisah yang dihubungkan dengan hash routing (`#studio`, `#brand`, `#ai`,
 `#jadwal`, `#tentang`). Di layar kecil, sidebar menjadi menu geser dari
-tombol ☰ di header. Di desktop, tombol ‹ pada header sidebar menciutkan
+tombol ☰ di header. Di desktop, tombol &ldquo;Ciutkan menu&rdquo; di bawah logo
+sidebar menciutkan
 sidebar menjadi rel ikon saja (logo ⚡ dan ikon menu); pilihan itu tersimpan
 di perangkat dan diterapkan lagi saat halaman dibuka. Isi halaman tidak
 dipaksa selebar layar: lebar konten dibatasi sesuai kebutuhan (konten umum
@@ -126,7 +127,7 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 
 ## Privasi dan penyimpanan data
 
-- Tidak ada login atau database cloud pada Trial Publik v2.12.
+- Tidak ada login atau database cloud pada Trial Publik v2.13.
 - Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
   `localStorage` browser perangkat pengguna.
 - API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
@@ -155,18 +156,18 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
 | `assets/js/app.js` | Orkestrasi live preview, routing halaman sidebar, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
-| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.12 dan bukan fitur produksi |
-| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.12 |
+| `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.13 dan bukan fitur produksi |
+| `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.13 |
 
 ## Backend eksperimen (arsip)
 
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.12 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
+v2.13 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna;
 tidak ada endpoint webhook pemilik yang terekspos.
 
-## Batasan Trial Publik v2.12
+## Batasan Trial Publik v2.13
 
 - Poster difokuskan pada format Instagram feed 1080×1350.
 - AI BYOK membutuhkan API key dan model yang valid dari pengguna.
@@ -193,6 +194,13 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 ## Riwayat versi
 
+- **v2.13 — Konten terpusat & mode sidebar diperjelas:** panel tiap halaman
+  kini di tengah area konten (judul halaman sejajar lebar panelnya), tombol
+  ciut sidebar selalu berada di bawah logo sistem — baik saat sidebar
+  terbuka maupun terciut — dengan label &ldquo;Ciutkan menu&rdquo; /
+  &ldquo;Tampilkan label&rdquo;, dan bagian mode di kaki sidebar dinyatakan
+  sebagai status saja dengan tombol &ldquo;Atur Mode AI&rdquo; menuju sakelar
+  sesungguhnya di halaman AI Provider.
 - **v2.12 — Sidebar ciut & lebar konten seperlunya:** tombol ‹/› pada header
   sidebar menciutkan navigasi menjadi ikon saja di desktop (tersimpan lokal,
   tooltip + label aksesibel tetap ada), dan lebar isi halaman dibatasi per
