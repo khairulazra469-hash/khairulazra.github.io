@@ -145,5 +145,33 @@ r = await call("/nvidia/models", { headers: { Origin: ALLOWED } });
 check("11 pemanggil tanpa token: Worker tidak menyuntik token siapa pun", calls[0] && calls[0].auth === null, calls[0] && calls[0].auth);
 check("11 respons tidak di-cache antar pengguna", r.headers.get("cache-control") === "no-store", r.headers.get("cache-control"));
 
+// 12. Kode hasil tombol "Salin Kode Worker" menanam origin halaman ini
+const fs = await import("node:fs");
+const os = await import("node:os");
+const path = await import("node:path");
+const sumber = fs.readFileSync(new URL("./src/index.js", import.meta.url), "utf8");
+const barisOrigin = "const DEFAULT_ALLOWED_ORIGINS = [];";
+check("12 kode Worker punya baris origin cadangan untuk ditanam", sumber.includes(barisOrigin), barisOrigin);
+const originDisalin = "https://pengguna-lain.github.io";
+const dirSalin = fs.mkdtempSync(path.join(os.tmpdir(), "ca-worker-"));
+const fileSalin = path.join(dirSalin, "index.mjs");
+fs.writeFileSync(
+  fileSalin,
+  sumber.replace(barisOrigin, `const DEFAULT_ALLOWED_ORIGINS = [${JSON.stringify(originDisalin)}];`)
+);
+const workerSalinan = (await import(`file://${fileSalin}`)).default;
+globalThis.fetch = async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+let rSalin = await workerSalinan.fetch(new Request(`${BASE}/nvidia/models`, { headers: { Origin: originDisalin } }), {});
+check("12 origin yang ditanam diterima tanpa env ALLOWED_ORIGINS", rSalin.status === 200, rSalin.status);
+rSalin = await workerSalinan.fetch(new Request(`${BASE}/nvidia/models`, { headers: { Origin: "https://evil.example" } }), {});
+check("12 origin lain tetap ditolak pada kode yang disalin", rSalin.status === 403, rSalin.status);
+const healthSalin = await (await workerSalinan.fetch(new Request(`${BASE}/health`), {})).json();
+check(
+  "12 health melaporkan origin yang ditanam",
+  (healthSalin.allowedOrigins || []).includes(originDisalin),
+  healthSalin.allowedOrigins
+);
+fs.rmSync(dirSalin, { recursive: true, force: true });
+
 console.log(`\n${failures === 0 ? "SEMUA TES LULUS" : failures + " TES GAGAL"}`);
 process.exit(failures === 0 ? 0 : 1);

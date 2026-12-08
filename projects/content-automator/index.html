@@ -529,6 +529,20 @@
               <label for="inpImageProxyBase">URL Proxy CORS (Cloudflare Worker)</label>
               <input type="url" id="inpImageProxyBase" autocomplete="off" placeholder="https://ca-ai-image-proxy.namaanda.workers.dev" />
               <p class="ai-note">Cloudflare Workers AI dan NVIDIA NIM menolak CORS dari browser. Isi URL Worker dari folder <code>proxy/ai-image-proxy</code>; kosongkan bila belum di-deploy.</p>
+              <div class="ai-actions">
+                <button type="button" class="btn-mini" id="btnTestImageProxy" onclick="tesProxyGambarAI()">Tes Proxy</button>
+                <button type="button" class="btn-mini" id="btnCopyWorkerCode" onclick="salinKodeWorkerProxy(this)">Salin Kode Worker</button>
+              </div>
+              <ul class="proxy-diag" id="imageProxyDiag" aria-live="polite"></ul>
+              <details class="proxy-setup">
+                <summary>Deploy Worker sendiri tanpa terminal</summary>
+                <ol>
+                  <li>Buka <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages" target="_blank" rel="noopener">Cloudflare → Workers &amp; Pages</a>, lalu <em>Create</em> → <em>Worker</em>.</li>
+                  <li>Klik <strong>Salin Kode Worker</strong> di atas — kode yang disalin sudah memuat origin halaman ini. Tempel menggantikan isi editor, lalu <em>Deploy</em>.</li>
+                  <li>Salin URL <code>*.workers.dev</code> ke kolom di atas, klik <strong>Tes Proxy</strong>, lalu <strong>Simpan AI Image</strong>.</li>
+                </ol>
+                <p class="ai-note">Worker berjalan di akun Cloudflare Anda sendiri dan tidak menyimpan token: header <code>Authorization</code> hanya diteruskan per-request ke provider.</p>
+              </details>
             </div>
             <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: pakai kredensial provider teks aktif — pilih model gambarnya di bawah ini. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
 
@@ -665,6 +679,11 @@
               </div>
               <p class="ai-note">Periksa kesiapan image memverifikasi langsung ke provider (kunci diterima dan model terdaftar) tanpa membuat poster. Khusus Hugging Face disertai satu inference mini 256px sebagai bukti izinnya.</p>
               <p class="ai-status ai-dirty-status" id="aiDirtyImageStatus" aria-live="polite"></p>
+              <label class="check-row ai-note" style="display:flex;gap:0.4rem;align-items:flex-start;">
+                <input type="checkbox" id="chkKonfirmasiBiayaGambar" checked onchange="ubahKonfirmasiBiayaGambar(this.checked)" />
+                <span>Minta konfirmasi sebelum setiap permintaan gambar berbayar.</span>
+              </label>
+              <p class="ai-note" id="aiImageUsageNote" aria-live="polite"></p>
             </div>
             </section>
 

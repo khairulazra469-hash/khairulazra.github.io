@@ -1028,6 +1028,64 @@ button:disabled {
   padding-top: 0.8rem;
 }
 
+.proxy-diag {
+  list-style: none;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.proxy-diag:empty {
+  display: none;
+}
+
+.proxy-diag-item {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+  color: var(--text-muted);
+}
+
+.proxy-diag-item strong {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.proxy-diag-item.is-ok strong {
+  color: var(--accent, #34d399);
+}
+
+.proxy-diag-item.is-fail strong {
+  color: #f87171;
+}
+
+.proxy-setup {
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.proxy-setup summary {
+  cursor: pointer;
+  color: var(--text-soft);
+}
+
+.proxy-setup ol {
+  margin: 0.5rem 0 0.5rem 1.1rem;
+  padding: 0;
+}
+
+.proxy-setup li {
+  margin-bottom: 0.3rem;
+}
+
 .prompt-preview summary {
   cursor: pointer;
   font-size: 0.78rem;

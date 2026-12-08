@@ -33,14 +33,23 @@ const FORWARDED_REQUEST_HEADERS = ["authorization", "content-type", "accept"];
 
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MiB: cukup untuk prompt, bukan upload file.
 
+// Origin cadangan yang ditanam otomatis oleh tombol "Salin Kode Worker" di
+// halaman AI Image (jalur tempel-di-dashboard, tanpa wrangler.toml). Kosong
+// berarti hanya env ALLOWED_ORIGINS yang berlaku.
+const DEFAULT_ALLOWED_ORIGINS = [];
+
 const LOCAL_ORIGIN_PATTERN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
 
 function parseAllowedOrigins(env) {
   const raw = (env && env.ALLOWED_ORIGINS) || "";
-  return String(raw)
-    .split(",")
-    .map((s) => s.trim().replace(/\/+$/, ""))
-    .filter(Boolean);
+  const daftar = String(raw).split(",").concat(DEFAULT_ALLOWED_ORIGINS);
+  return Array.from(
+    new Set(
+      daftar
+        .map((s) => String(s).trim().replace(/\/+$/, ""))
+        .filter(Boolean)
+    )
+  );
 }
 
 function isAllowedOrigin(origin, env) {

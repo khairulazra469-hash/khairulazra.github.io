@@ -39,6 +39,16 @@ per-request). Bila pengguna tidak ingin tokennya melewati operator mana pun, mer
 men-deploy Worker ini sendiri dan mengisi URL Worker mereka di kolom **URL Proxy** pada halaman
 AI Image — kolom itu memang setelan per-browser, bukan konstanta di kode.
 
+### Deploy tanpa terminal (jalur dashboard)
+
+Tombol **Salin Kode Worker** di halaman AI Image mengambil `src/index.js` dari situs, menanam
+origin halaman itu ke `DEFAULT_ALLOWED_ORIGINS`, lalu menyalinnya ke clipboard. Kode hasil salinan
+ditempel di dashboard Cloudflare (Workers & Pages → Create → Worker → Deploy), jadi tidak perlu
+`npm install` maupun `wrangler login`. Baris `DEFAULT_ALLOWED_ORIGINS` sengaja kosong di repo ini;
+bila diisi, origin di dalamnya otomatis diizinkan bersama `ALLOWED_ORIGINS` dari env (gabungan,
+tanpa duplikat). Tombol **Tes Proxy** lalu memeriksa tiga hal berurutan: Worker hidup, origin
+halaman ada di daftar yang dilaporkan `/health`, dan kredensial pengguna diterima provider.
+
 ## Deploy
 
 ```bash

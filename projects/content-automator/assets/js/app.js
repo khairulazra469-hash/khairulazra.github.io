@@ -308,6 +308,7 @@
     // URL proxy hanya relevan untuk dua provider yang diblokir CORS.
     const proxyWrap = document.getElementById("imageProxyFieldWrap");
     if (proxyWrap) proxyWrap.style.display = imageOn && (selected === "cloudflare" || selected === "nvidia") ? "" : "none";
+    renderPemakaianGambar();
   }
 
   const MODE_HINTS = {
@@ -960,6 +961,228 @@
     }
   };
 
+  // --- Proxy CORS: diagnosa & bantuan deploy ------------------------------
+  const WORKER_SOURCE_URL = "../../proxy/ai-image-proxy/src/index.js";
+  const WORKER_DEFAULT_ORIGINS_LINE = "const DEFAULT_ALLOWED_ORIGINS = [];";
+
+  function barisDiagnosa(daftar, label, status, detail) {
+    if (!daftar) return;
+    const li = document.createElement("li");
+    li.className = `proxy-diag-item is-${status}`;
+    const judul = document.createElement("strong");
+    judul.textContent = `${status === "ok" ? "✓" : "✕"} ${label}`;
+    li.appendChild(judul);
+    if (detail) {
+      const isi = document.createElement("span");
+      isi.textContent = detail;
+      li.appendChild(isi);
+    }
+    daftar.appendChild(li);
+  }
+
+  // Diagnosa tiga langkah: Worker hidup -> origin halaman ini diizinkan ->
+  // kredensial diterima provider. Setiap langkah dilaporkan apa adanya.
+  window.tesProxyGambarAI = async function () {
+    const btn = document.getElementById("btnTestImageProxy");
+    const daftar = document.getElementById("imageProxyDiag");
+    if (!window.ContentAIProvider) return;
+    const draft = collectAiSettingsFromForm(false);
+    const base = String(draft.imageProxyBase || "").replace(/\/+$/, "");
+    if (daftar) daftar.textContent = "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Memeriksa…";
+    }
+    try {
+      if (!base) {
+        barisDiagnosa(daftar, "URL proxy kosong", "fail", "Isi URL Worker, atau pakai tombol Salin Kode Worker di panduan di bawah.");
+        return;
+      }
+      let urlValid = true;
+      try {
+        const u = new URL(base);
+        urlValid = u.protocol === "https:" || u.protocol === "http:";
+      } catch (_) {
+        urlValid = false;
+      }
+      barisDiagnosa(daftar, "Format URL", urlValid ? "ok" : "fail", urlValid ? base : "Harus URL lengkap, mis. https://ca-ai-image-proxy.nama.workers.dev");
+      if (!urlValid) return;
+
+      let health = null;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(`${base}/health`, { cache: "no-store", signal: ctrl.signal });
+        clearTimeout(timer);
+        const teks = await res.text();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        health = JSON.parse(teks);
+      } catch (err) {
+        barisDiagnosa(
+          daftar,
+          "Worker dihubungi",
+          "fail",
+          `Tidak bisa menghubungi ${base}/health (${err.userMessage || err.message}). Periksa URL dan pastikan Worker sudah di-Deploy.`
+        );
+        return;
+      }
+      if (!health || health.ok !== true) {
+        barisDiagnosa(daftar, "Worker dihubungi", "fail", "Alamat menjawab, tetapi bukan Worker ca-ai-image-proxy.");
+        return;
+      }
+      barisDiagnosa(daftar, "Worker hidup", "ok", `${(health.routes || []).length} rute diteruskan.`);
+
+      const daftarOrigin = Array.isArray(health.allowedOrigins) ? health.allowedOrigins : [];
+      const origin = location.origin.replace(/\/+$/, "");
+      const originCocok =
+        daftarOrigin.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      barisDiagnosa(
+        daftar,
+        "Origin halaman diizinkan",
+        originCocok ? "ok" : "fail",
+        originCocok
+          ? origin
+          : `Worker hanya menerima: ${daftarOrigin.join(", ") || "(kosong)"}. Tambahkan ${origin} ke ALLOWED_ORIGINS lalu Deploy ulang.`
+      );
+      if (!originCocok) return;
+
+      try {
+        const hasil = await window.ContentAIProvider.probeImageConnection(draft);
+        barisDiagnosa(daftar, "Kredensial diterima provider", "ok", hasil.message);
+      } catch (err) {
+        barisDiagnosa(daftar, "Kredensial diterima provider", "fail", err.userMessage || err.message || "Pemeriksaan gagal.");
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Tes Proxy";
+      }
+    }
+  };
+
+  // Menyalin kode Worker dengan origin halaman ini sudah tertanam, untuk jalur
+  // "tempel di dashboard Cloudflare" tanpa wrangler.toml.
+  window.salinKodeWorkerProxy = async function (btn) {
+    const labelAsli = btn ? btn.textContent : "Salin Kode Worker";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Menyiapkan…";
+    }
+    try {
+      const res = await fetch(WORKER_SOURCE_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let kode = await res.text();
+      if (!kode.includes(WORKER_DEFAULT_ORIGINS_LINE)) {
+        throw new Error("Kode Worker tidak dikenali, salin manual dari folder proxy/ai-image-proxy");
+      }
+      const origin = location.origin.replace(/\/+$/, "");
+      kode = kode.replace(
+        WORKER_DEFAULT_ORIGINS_LINE,
+        `const DEFAULT_ALLOWED_ORIGINS = [${JSON.stringify(origin)}];`
+      );
+      let tersalin = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(kode);
+          tersalin = true;
+        } catch (_) {
+          tersalin = false;
+        }
+      }
+      if (!tersalin) {
+        const area = document.createElement("textarea");
+        area.value = kode;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        tersalin = document.execCommand("copy");
+        area.remove();
+      }
+      showToast(
+        tersalin
+          ? `Kode Worker disalin (origin ${origin} sudah tertanam). Tempel di dashboard Cloudflare, Deploy, lalu isi URL-nya di kolom atas.`
+          : "Browser menolak menyalin otomatis. Buka proxy/ai-image-proxy/src/index.js lalu salin manual."
+      );
+    } catch (err) {
+      showToast(
+        `Gagal menyiapkan kode Worker: ${err.message}. Buka halaman ini lewat GitHub Pages (bukan file://) lalu coba lagi.`
+      );
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = labelAsli;
+      }
+    }
+  };
+
+  // --- Konfirmasi biaya & penghitung permintaan gambar -------------------
+  const IMAGE_USAGE_KEY = "ca_ai_image_usage_v1";
+  const BATAS_LUNAK_GAMBAR = 20;
+
+  function tanggalPemakaianGambar() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function bacaPemakaianGambar() {
+    let data = null;
+    try {
+      data = JSON.parse(localStorage.getItem(IMAGE_USAGE_KEY) || "null");
+    } catch (_) {
+      data = null;
+    }
+    const konfirmasi = !data || data.konfirmasi !== false;
+    if (!data || data.tanggal !== tanggalPemakaianGambar()) {
+      return { tanggal: tanggalPemakaianGambar(), jumlah: 0, konfirmasi };
+    }
+    return { tanggal: data.tanggal, jumlah: Number(data.jumlah) || 0, konfirmasi };
+  }
+
+  function tulisPemakaianGambar(data) {
+    try {
+      localStorage.setItem(IMAGE_USAGE_KEY, JSON.stringify(data));
+    } catch (_) {}
+    renderPemakaianGambar();
+  }
+
+  function renderPemakaianGambar() {
+    const catatan = document.getElementById("aiImageUsageNote");
+    const centang = document.getElementById("chkKonfirmasiBiayaGambar");
+    const data = bacaPemakaianGambar();
+    if (centang) centang.checked = data.konfirmasi;
+    if (!catatan) return;
+    catatan.textContent = data.jumlah
+      ? `${data.jumlah} permintaan gambar AI hari ini (${data.tanggal}). Batas lunak ${BATAS_LUNAK_GAMBAR}/hari, hanya peringatan dan tidak memblokir.`
+      : "Belum ada permintaan gambar AI hari ini. Setiap generate mengirim satu permintaan berbayar ke provider Anda.";
+  }
+
+  window.ubahKonfirmasiBiayaGambar = function (aktif) {
+    const data = bacaPemakaianGambar();
+    data.konfirmasi = !!aktif;
+    tulisPemakaianGambar(data);
+  };
+
+  // Dipanggil tepat sebelum panggilan gambar: menanyakan biaya (bila belum
+  // dimatikan pengguna) dan mencatat permintaan yang benar-benar dikirim.
+  function konfirmasiBiayaGambar(providerLabel) {
+    const data = bacaPemakaianGambar();
+    if (data.konfirmasi) {
+      const peringatan =
+        data.jumlah >= BATAS_LUNAK_GAMBAR
+          ? `\n\nPerhatian: sudah ${data.jumlah} permintaan hari ini (batas lunak ${BATAS_LUNAK_GAMBAR}).`
+          : "";
+      const lanjut = window.confirm(
+        `Generate gambar mengirim 1 permintaan ke ${providerLabel} memakai API key Anda sendiri, dan bisa mengurangi kuota berbayar.${peringatan}\n\nLanjutkan?`
+      );
+      if (!lanjut) return false;
+    }
+    data.jumlah += 1;
+    tulisPemakaianGambar(data);
+    return true;
+  }
+
   window.tesKoneksiAI = async function () {
     const btn = document.getElementById("btnTestAi");
     if (!window.ContentAIProvider) return;
@@ -1074,6 +1297,12 @@
       }
       if (!brief) brief = window.ContentAIProvider.buildLocalBrief(data);
       aiBrief = brief;
+      if (!konfirmasiBiayaGambar(desc.imageProviderLabel || desc.providerLabel || "provider gambar")) {
+        setPosterSourceLabel("Poster lokal (permintaan dibatalkan)");
+        showToast("Permintaan gambar dibatalkan. Poster dibuat engine lokal tanpa biaya.");
+        result.cancelled = true;
+        return result;
+      }
       const imageResult = await window.ContentAIProvider.generateImage(data, brief, aiSettings);
       aiBackgroundSource = imageResult.source;
       aiPosterMeta = {
