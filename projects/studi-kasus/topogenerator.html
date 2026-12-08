@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studi Kasus: TopoGenerator Indonesia | Khairul Azra</title>
+  <meta name="description" content="Studi kasus TopoGenerator Indonesia: generator peta topografi siap cetak dari DEM Terrarium dan OpenStreetMap dengan FastAPI, job queue, cache, token per pengguna, dan ekspor PDF/GeoTIFF/GeoPDF." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <nav>
+        <a href="peta-riau.html">Studi Kasus: Peta Riau</a>
+        <a href="content-automator.html">Studi Kasus: Content Automator</a>
+        <a href="galeri.html">Studi Kasus: Galeri Desain</a>
+      </nav>
+    </header>
+
+    <span class="kicker">Studi Kasus &bull; WebGIS &amp; Kartografi</span>
+    <h1>TopoGenerator Indonesia</h1>
+    <p class="lead">
+      Web GIS yang mengubah pilihan area di peta menjadi lembar topografi siap cetak:
+      DEM + OpenStreetMap &rarr; kontur, hillshade, grid UTM, legenda dinamis, lalu
+      diekspor sebagai PDF, GeoTIFF, atau GeoPDF.
+    </p>
+
+    <dl class="meta">
+      <div><dt>Peran</dt><dd>Perancang &amp; pengembang</dd></div>
+      <div><dt>Periode</dt><dd>2026</dd></div>
+      <div><dt>Status</dt><dd>Live demo (token-gated)</dd></div>
+      <div><dt>Stack</dt><dd>Python, FastAPI, Leaflet, matplotlib</dd></div>
+    </dl>
+
+    <section>
+      <h2>Masalah</h2>
+      <p>
+        Membuat peta topografi siap cetak biasanya menuntut rantai alat yang panjang:
+        unduh DEM, ambil data jalan/sungai, hitung kontur, susun layout, baru ekspor.
+        Prosesnya berulang dan mudah salah saat area, skala, atau ukuran kertas berubah.
+      </p>
+      <p>
+        TopoGenerator menyatukannya dalam satu alur web: <strong>pilih area di peta,
+        atur skala dan kertas, unduh lembar jadi</strong> &mdash; tanpa memasang apa pun
+        di komputer pengguna.
+      </p>
+    </section>
+
+    <section>
+      <h2>Keputusan teknis</h2>
+      <ul>
+        <li>
+          <strong>DEM dan OSM diambil on-demand, lalu di-cache di disk.</strong> Tile DEM
+          (AWS Terrain Tiles, encoding Terrarium) dan respons OSM disimpan dengan TTL;
+          saat jaringan gagal, cache lama tetap dipakai agar peta tidak gagal total.
+        </li>
+        <li>
+          <strong>Zoom DEM adaptif mengikuti skala.</strong> z14 untuk 1:10.000, z13 untuk
+          1:25.000, z12 untuk 1:50.000 &mdash; detail dan waktu render seimbang.
+        </li>
+        <li>
+          <strong>Overpass sebagai sumber utama, OSM API resmi sebagai fallback.</strong>
+          Bila batas 50.000 node tercapai, bbox dipecah otomatis dan digabung kembali.
+        </li>
+        <li>
+          <strong>Kontur mengikuti skala, tetap bisa ditimpa manual.</strong> Default
+          10/25/50/100 m untuk 1:10k/25k/50k/100k; pengguna tetap bisa memilih
+          5/10/12,5/25/50/100 m.
+        </li>
+        <li>
+          <strong>Render berat dipindah ke job async.</strong> UI memakai
+          <code>/generate-topo/jobs</code> (202 + polling + unduhan terpisah); record job
+          dan hasilnya persisten di SQLite, jadi hasil tetap bisa diunduh setelah restart
+          selama TTL. Ini juga yang membuat aplikasi aman di belakang Cloudflare
+          (batas ±100 detik per request).
+        </li>
+        <li>
+          <strong>Render gate non-blocking.</strong> Saat semua slot render terpakai,
+          server mengembalikan HTTP 503 + <code>Retry-After</code>, bukan menumpuk antrean.
+        </li>
+        <li>
+          <strong>Token per pengguna, kuota, dan rate limit bersama.</strong> Admin membuat
+          token di halaman <code>/admin</code>; kuota dan rate limit disimpan di SQLite
+          sehingga konsisten antar-worker. Ada metrik Prometheus dan healthcheck mendalam.
+        </li>
+        <li>
+          <strong>Layout lembar dirancang serius.</strong> Grid UTM empat sisi, kontur indeks
+          berlabel, hillshade, legenda dinamis yang mengikuti layer aktual, colorbar,
+          scale bar, panel sumber data, dan penempatan label anti-tumpang-tindih.
+        </li>
+        <li>
+          <strong>Banyak jalur keluaran.</strong> PDF cetak, GeoTIFF, GeoPDF bergeoreferensi,
+          plus ekspor vektor bersih (GeoPackage/GPX) yang terpisah dari render peta.
+        </li>
+        <li>
+          <strong>Server tetap milik sendiri.</strong> Aplikasi berjalan di laptop, diekspos
+          lewat Cloudflare Tunnel; halaman status di GitHub Pages selalu online dan
+          mengecek <code>/health</code> sebelum menampilkan tombol masuk.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Alur sistem</h2>
+      <div class="alur">
+        <div><strong>Input</strong>Pilih bbox di peta Leaflet, preset kawasan, unggah GPX atau layer vektor (GeoJSON/ZIP shapefile).</div>
+        <div><strong>Validasi</strong>Cek area terhadap skala + ukuran kertas, interval kontur, dan format ekspor sebelum render.</div>
+        <div><strong>Akuisisi data</strong>Tarik tile DEM dan fitur OSM (Overpass/OSM API) dengan cache disk.</div>
+        <div><strong>Render</strong>Kontur, hillshade, jalan, sungai, tutupan lahan, label, grid UTM, legenda, panel info.</div>
+        <div><strong>Keluaran</strong>PDF/GeoTIFF/GeoPDF lewat job queue; preview PNG; ekspor vektor bersih.</div>
+        <div><strong>Akses</strong>Token pengguna, kuota generate, rate limit per IP/token, admin page.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tampilan</h2>
+      <p>Contoh lembar Gunung Marapi, A4 1:25.000 dengan kontur 25 m:</p>
+      <figure style="margin:0 0 1.2rem;">
+        <img src="../../assets/img/karya-topogenerator-sheet.jpg" alt="Contoh lembar peta topografi Gunung Marapi A4 1:25.000" style="width:100%;border:1px solid var(--line);border-radius:10px;display:block;" loading="lazy" />
+      </figure>
+      <p>
+        Antarmuka web: peta pemilihan area, panel pengaturan skala/kertas/interval kontur,
+        toggle analisis OSM, unggah GPX/layer, preview, dan unduhan.
+      </p>
+    </section>
+
+    <section>
+      <h2>Hasil &amp; metrik</h2>
+      <ul>
+        <li>Empat skala cetak (1:10.000 &ndash; 1:100.000) dan empat ukuran kertas (A4/A3/A2/A1).</li>
+        <li>Tiga format ekspor peta (PDF, GeoTIFF, GeoPDF) plus dua ekspor vektor (GeoPackage, GPX).</li>
+        <li>Render terukur di laptop pengembangan: sekitar <strong>10&ndash;20 detik per lembar</strong> pada 1:25.000 (A3/A4) dengan cache hangat.</li>
+        <li>Cache DEM default TTL 30 hari dan cache OSM 7 hari; hasil job default bertahan 1 jam setelah selesai.</li>
+        <li>Satu render bersamaan secara default, dengan antrean job yang dibatasi &mdash; perilaku disengaja agar mesin tetap responsif.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Keterbatasan</h2>
+      <ul>
+        <li>Demo berjalan di laptop admin, jadi tidak selalu online; halaman status akan menampilkan pesan bila server mati.</li>
+        <li>URL quick tunnel bersifat sementara dan tanpa SLA &mdash; cukup untuk demo, bukan produksi.</li>
+        <li>Peta ini alat bantu navigasi dan perencanaan, bukan pengganti survei lapangan; akurasi tergantung DEM dan OSM.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Yang saya pelajari</h2>
+      <p>
+        Memisahkan render berat dari request HTTP adalah kunci agar web tetap responsif:
+        job queue + SQLite membuat hasil tahan restart, sementara cache dan fallback
+        membuat aplikasi tetap berguna saat jaringan buruk. Menyatukan data spasial dari
+        banyak sumber juga lebih banyak soal keputusan (mana yang di-cache, mana yang
+        divalidasi, kapan menolak request) daripada soal menggambar peta.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../topogenerator/index.html">Buka demo live &rarr;</a>
+        <a class="btn" href="../../index.html#karya">&larr; Semua proyek</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Khairul Azra</span>
+      <nav>
+        <a href="../../index.html">Portofolio</a>
+        <a href="peta-riau.html">Peta Riau</a>
+        <a href="content-automator.html">Content Automator</a>
+        <a href="galeri.html">Galeri Desain</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

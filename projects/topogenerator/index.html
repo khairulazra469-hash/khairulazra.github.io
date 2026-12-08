@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopoGenerator Indonesia — Live Demo | Khairul Azra</title>
+  <meta name="description" content="Halaman status dan akses demo TopoGenerator Indonesia: generator peta topografi siap cetak dari DEM dan OpenStreetMap." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #0b0b0d;
+      --line: #1d1d20;
+      --line-strong: #2c2c33;
+      --text: #f4f4f5;
+      --dim: #8b8b92;
+      --dim-2: #5d5d66;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      place-items: center;
+      padding: clamp(1.2rem, 4vw, 2.5rem);
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; text-decoration: none; }
+    ::selection { background: rgba(255,255,255,0.16); }
+    :focus-visible { outline: 2px solid #9a9aa4; outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { width: min(720px, 100%); position: relative; }
+
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.8rem;
+      padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem;
+    }
+    .back {
+      font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--dim);
+      border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.65rem;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    .back:hover { color: var(--text); border-color: var(--line-strong); }
+
+    .kicker {
+      display: inline-block; font-family: var(--mono); font-size: 0.66rem;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim-2); margin-bottom: 0.7rem;
+    }
+    h1 {
+      font-family: var(--display); font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+      line-height: 1.12; letter-spacing: -0.025em; margin-bottom: 0.6rem;
+      background: linear-gradient(180deg, #fff 8%, #b9b9c2 58%, #6c6c75);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { color: var(--dim); font-size: 0.98rem; max-width: 60ch; margin-bottom: 1.6rem; }
+
+    .panel {
+      border: 1px solid var(--line-strong); border-radius: 14px;
+      background: linear-gradient(160deg, #0d0d10 0%, #0a0a0c 60%, #080809 100%);
+      padding: clamp(1.1rem, 3vw, 1.5rem);
+      margin-bottom: 1.6rem;
+    }
+    .status-row { display: flex; gap: 0.9rem; align-items: flex-start; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%; margin-top: 0.45rem; flex-shrink: 0;
+      background: var(--dim-2);
+    }
+    .dot.checking { background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
+    .dot.online { background: var(--ok); box-shadow: 0 0 0 4px rgba(74,222,128,0.12); }
+    .dot.offline { background: var(--bad); box-shadow: 0 0 0 4px rgba(248,113,113,0.12); }
+    @keyframes pulse { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .dot.checking { animation: none; } }
+
+    .status-title { font-family: var(--display); font-size: 1.02rem; font-weight: 600; display: block; }
+    .status-desc { color: var(--dim); font-size: 0.86rem; margin-top: 0.15rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+    .btn {
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1px solid var(--line-strong); border-radius: 9px; padding: 0.6rem 0.9rem;
+      color: var(--text); background: transparent; cursor: pointer;
+      transition: border-color 0.25s, background 0.25s, opacity 0.25s;
+    }
+    .btn:hover { border-color: #4a4a55; }
+    .btn.primary { background: var(--text); color: #0a0a0a; border-color: var(--text); font-weight: 600; }
+    .btn.primary:hover { background: #d9d9de; }
+    .btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+
+    .meta-line {
+      font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.04em;
+      color: var(--dim-2); margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.8rem;
+    }
+
+    .info h2 {
+      font-family: var(--display); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 0.7rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .info h2::before { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, #b9b9c2, transparent); }
+    .info ul { list-style: none; display: grid; gap: 0.5rem; }
+    .info li { color: var(--dim); font-size: 0.85rem; padding-left: 1rem; position: relative; }
+    .info li::before { content: "·"; position: absolute; left: 0.15rem; color: var(--dim-2); }
+    .info strong { color: var(--text); font-weight: 500; }
+
+    footer {
+      margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid var(--line);
+      font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.05em;
+      color: var(--dim-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+    }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <a class="back" href="../../index.html">&larr; Portofolio</a>
+      <a class="back" href="../studi-kasus/topogenerator.html">Studi Kasus</a>
+    </header>
+
+    <span class="kicker">Live Demo &bull; WebGIS</span>
+    <h1>TopoGenerator Indonesia</h1>
+    <p class="lead">
+      Generator peta topografi siap cetak dari DEM dan OpenStreetMap. Halaman ini selalu
+      online; aplikasinya berjalan di laptop admin dan hanya bisa dipakai saat server dinyalakan.
+    </p>
+
+    <section class="panel" aria-live="polite">
+      <div class="status-row">
+        <span id="dot" class="dot checking" aria-hidden="true"></span>
+        <div>
+          <strong id="status-title" class="status-title">Memeriksa server&hellip;</strong>
+          <p id="status-desc" class="status-desc">Menghubungi server di laptop admin.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <a id="open" class="btn primary" href="#" aria-disabled="true">Buka Aplikasi &rarr;</a>
+        <button id="retry" class="btn" type="button">Coba Lagi</button>
+      </div>
+      <p id="meta" class="meta-line">Menunggu hasil pemeriksaan&hellip;</p>
+    </section>
+
+    <section class="info">
+      <h2>Catatan</h2>
+      <ul>
+        <li>Server, UI, dan backend berjalan di <strong>laptop admin</strong> &mdash; bukan di GitHub.</li>
+        <li>Jika server mati, halaman ini menampilkan pesan <strong>&ldquo;Server sedang mati. Minta admin menghidupkan.&rdquo;</strong></li>
+        <li>Generate peta membutuhkan <strong>token API</strong> per pengguna yang dibuat admin.</li>
+        <li>Halaman ini memeriksa status otomatis tiap 30 detik.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Khairul Azra</span>
+      <span><a href="../../index.html">Portofolio</a> &middot; <a href="../studi-kasus/topogenerator.html">Studi Kasus</a></span>
+    </footer>
+  </main>
+
+  <script>
+    // URL Gist publik yang ditulis oleh scripts/start-public.ps1 saat tunnel menyala.
+    const GIST_RAW = 'https://gist.githubusercontent.com/khairulazra469-hash/2c1f9c15f52b71a07915311285a0c8fb/raw/tunnel.json';
+    const RETRY_MS = 30000;
+    const HEALTH_TIMEOUT_MS = 8000;
+
+    const els = {
+      dot: document.getElementById('dot'),
+      title: document.getElementById('status-title'),
+      desc: document.getElementById('status-desc'),
+      open: document.getElementById('open'),
+      retry: document.getElementById('retry'),
+      meta: document.getElementById('meta'),
+    };
+    let retryTimer = null;
+
+    function render(state, detail) {
+      els.dot.className = 'dot ' + state;
+      if (state === 'online') {
+        els.title.textContent = 'Server online';
+        els.desc.textContent = 'Aplikasi siap dipakai. Generate peta membutuhkan token API dari admin.';
+        els.open.href = detail;
+        els.open.setAttribute('aria-disabled', 'false');
+      } else if (state === 'offline') {
+        els.title.textContent = 'Server sedang mati';
+        els.desc.textContent = detail === 'tanpa-url'
+          ? 'Belum ada URL tunnel terdaftar. Minta admin menghidupkan server.'
+          : 'Minta admin menghidupkan server, lalu tekan Coba Lagi.';
+        els.open.removeAttribute('href');
+        els.open.setAttribute('aria-disabled', 'true');
+      } else if (state === 'unknown') {
+        els.title.textContent = 'Status tidak diketahui';
+        els.desc.textContent = 'Gagal membaca status tunnel dari GitHub. Coba lagi nanti.';
+        els.open.removeAttribute('href');
+        els.open.setAttribute('aria-disabled', 'true');
+      } else {
+        els.title.textContent = 'Memeriksa server\u2026';
+        els.desc.textContent = 'Menghubungi server di laptop admin.';
+      }
+    }
+
+    async function readTunnelUrl() {
+      const res = await fetch(GIST_RAW + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      return typeof data.url === 'string' ? data.url.trim() : '';
+    }
+
+    async function isAlive(url) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
+      try {
+        const res = await fetch(url.replace(/\/+$/, '') + '/health', { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) return false;
+        const data = await res.json();
+        return data.status === 'online';
+      } catch (_) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function refresh() {
+      clearTimeout(retryTimer);
+      render('checking');
+      try {
+        const url = await readTunnelUrl();
+        if (!url) {
+          render('offline', 'tanpa-url');
+        } else {
+          render(await isAlive(url) ? 'online' : 'offline', url);
+        }
+      } catch (_) {
+        render('unknown');
+      } finally {
+        els.meta.textContent = 'Terakhir diperiksa ' + new Date().toLocaleTimeString('id-ID') + ' \u00b7 cek otomatis tiap 30 detik';
+        retryTimer = setTimeout(refresh, RETRY_MS);
+      }
+    }
+
+    els.retry.addEventListener('click', refresh);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refresh();
+    });
+    refresh();
+  </script>
+</body>
+</html>
