@@ -6,18 +6,22 @@ tersimpan, dan ke mana data dikirim. Ringkasan singkat juga tersedia di halaman
 
 ## Ringkasan
 
-- Tidak ada server milik Content Automator yang menerima data Anda. Halaman ini
-  adalah aplikasi statis (GitHub Pages).
-- API key AI adalah milik Anda dan hanya disimpan di `localStorage` perangkat
-  Anda. Kunci tidak pernah disimpan ke database, repository, log, atau ekspor.
-- Tanpa akun, semua data hanya berada di perangkat Anda. Akun Supabase bersifat
-  opsional dan hanya menyimpan Brand Kit, jadwal, serta metadata proyek.
+- Halaman ini adalah aplikasi statis (GitHub Pages). AI Text/Image dipanggil
+  lewat Edge Function Supabase `ai-proxy` milik pemilik; tidak ada server lain
+  milik Content Automator.
+- Kunci provider AI adalah milik pemilik sistem dan hanya disimpan sebagai
+  secret Edge Function di Supabase. Kunci tidak pernah dikirim ke browser,
+  disimpan di database, repository, log, atau ekspor.
+- Tanpa akun, semua data hanya berada di perangkat Anda dan mode DEMO/WebLLM
+  tetap berjalan. Akun Supabase menyimpan Brand Kit, jadwal, metadata proyek,
+  dan daftar akses AI.
 
 ## 1. Data yang disimpan di perangkat (localStorage)
 
 | Kunci | Isi |
 |---|---|
-| `ca_ai_settings_v1` | Mode aktif, konfigurasi provider, nama model, **API key BYOK** |
+| `ca_ai_settings_v1` | Mode aktif dan model WebLLM yang dipilih |
+| `ca_ai_active_providers_v1` | Provider AI Text/Image aktif per akun yang pernah masuk di perangkat ini |
 | `ca_schedule_items_v1` | Jadwal/antrean konten, caption, dan metadata sumber hasil |
 | `ca_supabase_session_v1` | Access token, refresh token, `user id`, dan email akun bila Anda masuk |
 | `ca_theme_v1`, `ca_sidebar_collapsed_v1`, `ca_onboarding_dismissed_v1`, `ca_recent_layouts_v1` | Preferensi tampilan |
@@ -26,31 +30,31 @@ tersimpan, dan ke mana data dikirim. Ringkasan singkat juga tersedia di halaman
 Data ini tetap ada sampai Anda menghapus data situs di browser. Data tidak
 tersinkron otomatis antar perangkat kecuali Anda memakai akun.
 
-> Catatan keamanan: API key dan token sesi berada di `localStorage`, sehingga
-> dapat dibaca oleh kode apa pun yang berjalan di origin yang sama (misalnya
-> ekstensi browser yang Anda pasang atau XSS). Kode Content Automator tidak
-> menempatkan input pengguna ke `innerHTML` (seluruh teks dirender lewat
-> `textContent`), tetapi Anda tetap harus memakai perangkat yang Anda percayai
-> dan menghapus kunci setelah selesai bila memakai perangkat bersama.
+> Catatan keamanan: token sesi Supabase berada di `localStorage`, sedangkan
+> kunci provider AI tidak pernah ada di perangkat. Siapa pun yang memegang
+> token sesi dapat memakai AI selama akunnya ada di allowlist; karena itu
+> jangan masuk di perangkat publik dan klik Keluar bila selesai.
 
-## 2. API key AI (BYOK)
+## 2. AI sistem dan kunci provider
 
-- Hanya disimpan di perangkat Anda melalui tombol **Simpan AI Text / Simpan AI
-  Image**; tidak pernah dikirim ke Content Automator.
-- Dikirim hanya ke provider AI yang Anda pilih, sebagai header otorisasi
-  (`Authorization: Bearer …` atau `x-goog-api-key`) pada panggilan dari browser
-  Anda.
-- Tidak ikut ke database Supabase, tidak masuk repository, tidak ditulis ke log
-  (kode aplikasi tidak memakai `console.*`), dan tidak ikut diekspor bersama
-  jadwal atau paket konten.
-- Pesan error provider diredaksi: bila kunci muncul dalam pesan provider, kunci
-  diganti `[kunci disembunyikan]` sebelum ditampilkan.
-- Tersedia **Hapus Kunci Text / Image** untuk menghapusnya kapan saja.
+- Kunci API provider (Gemini, Groq, Hugging Face, Cloudflare) adalah milik
+  pemilik sistem dan hanya disimpan sebagai **secret Edge Function** di
+  Supabase. Kunci tidak pernah dikirim ke browser pengguna.
+- Browser hanya mengirim **access token Supabase** milik akun yang sedang
+  masuk, ditambah prompt dan pilihan provider, ke Edge Function `ai-proxy`.
+- Fungsi memverifikasi token, mencocokkan email akun dengan tabel `app_access`,
+  lalu memanggil provider. Respons yang kembali ke browser hanya teks/gambar
+  hasil, nama provider, dan nama model.
+- Tidak ada kunci di `localStorage`, database tabel, repository, atau ekspor.
+  Pesan error provider diredaksi sebelum ditampilkan.
+- Pengguna tidak dapat melihat, mengganti, atau menghapus kunci provider.
+  Akses dicabut dengan menghapus email dari tabel `app_access`.
 
 ## 3. Prompt dan foto
 
-Saat Anda menjalankan AI, prompt dikirim langsung dari browser ke provider
-pilihan Anda. Prompt dapat berisi Brand Kit (nama bisnis, kategori, kota,
+Saat Anda menjalankan AI, prompt dikirim dari browser ke Edge Function
+`ai-proxy` milik pemilik, lalu diteruskan fungsi itu ke provider AI yang
+dipilih. Prompt dapat berisi Brand Kit (nama bisnis, kategori, kota,
 audiens, nada, CTA, kontak, warna, contoh gaya, larangan), brief konten (produk,
 harga, periode, platform), dan teks yang harus dipertahankan. Pratinjau prompt
 tersedia di halaman Mode sebelum Anda memakai AI.
@@ -84,12 +88,16 @@ dikonfigurasi di `assets/js/config.js`:
   Kata sandi tidak disimpan aplikasi.
 - **Database:** tabel `brand_kits`, `projects`, dan `schedules` menyimpan data
   milik Anda. Setiap baris terikat `user_id` dan dilindungi Row Level Security
-  (hanya pemilik dapat membaca/menulis/menghapus).
-- **Tidak disimpan ke Supabase:** API key AI, prompt mentah, foto produk, dan
-  poster ukuran penuh. Satu **thumbnail poster kecil** (JPEG, lebar ±240 px)
-  dapat ikut tersimpan di metadata proyek agar riwayat akun berguna; bila
-  pembuatannya gagal, proyek tetap tersimpan tanpa thumbnail. Bucket `posters`
-  disiapkan untuk tahap aset berikutnya tetapi belum dipakai UI saat ini.
+  (hanya pemilik dapat membaca/menulis/menghapus). Tabel `app_access` menyimpan
+  daftar email yang boleh memakai AI, dan `ai_providers` menyimpan katalog
+  provider/model (metadata, tanpa kunci).
+- **AI:** Edge Function `ai-proxy` memverifikasi token akun, membaca allowlist,
+  lalu memanggil provider memakai secret yang hanya tersedia di server.
+- **Tidak disimpan ke tabel Supabase:** API key provider, prompt mentah, foto
+  produk, dan poster ukuran penuh. Satu **thumbnail poster kecil** (JPEG, lebar
+  ±240 px) dapat ikut tersimpan di metadata proyek agar riwayat akun berguna;
+  bila pembuatannya gagal, proyek tetap tersimpan tanpa thumbnail. Bucket
+  `posters` disiapkan untuk tahap aset berikutnya tetapi belum dipakai UI.
 - **Riwayat & pengelolaan:** halaman Akun dapat memuat riwayat proyek, membuka
   kembali proyek ke Studio, menghapus proyek, mengunduh seluruh data akun
   sebagai JSON, menghapus semua data cloud, dan menghapus akun permanen.
@@ -109,8 +117,8 @@ dijalankan; fungsi itu hanya dapat menghapus akun pemanggil sendiri.
 | Google Fonts | Selalu | Alamat IP dan permintaan font dari browser |
 | jsDelivr | Hanya saat model WebLLM dimuat | Permintaan pustaka WebLLM |
 | Server model WebLLM (MLC/Hugging Face) | Hanya saat unduhan model WebLLM disetujui | Unduhan bobot model |
-| Provider AI pilihan Anda | Saat Anda memakai AI | Prompt, API key Anda, dan (khusus Gemini bergambar) foto referensi |
-| Supabase | Saat Anda masuk atau memakai fitur akun | Email, token sesi, Brand Kit, jadwal, metadata proyek |
+| Provider AI sistem (Gemini/Groq/Hugging Face/Cloudflare) | Saat Anda memakai AI Text/Image setelah login dan diizinkan | Prompt dan (khusus Gemini bergambar) foto referensi; kunci tetap di server |
+| Supabase (Auth, database, Edge Function `ai-proxy`) | Saat Anda masuk atau memakai AI/akun | Email, token sesi, allowlist, katalog provider, Brand Kit, jadwal, metadata proyek, prompt yang diteruskan |
 
 Kebijakan privasi masing-masing pihak ketiga berlaku untuk layanan yang mereka
 sediakan.
@@ -121,8 +129,8 @@ sediakan.
   jadwal sebagai JSON dari halaman Jadwal, atau seluruh data akun (Brand Kit,
   proyek, jadwal) sebagai JSON dari halaman Akun. Metadata ekspor tidak memuat
   API key, prompt mentah, token sesi, atau kata sandi.
-- **Penghapusan lokal:** hapus data situs di browser, atau gunakan tombol hapus
-  kunci/permodel di halaman Mode.
+- **Penghapusan lokal:** hapus data situs di browser, atau gunakan tombol
+  **Hapus Cache Model** untuk cache WebLLM di halaman Mode.
 - **Penghapusan data cloud:** hapus per proyek, hapus semua data cloud (akun
   tetap), atau hapus akun permanen dari halaman Akun. Penghapusan akun
   memerlukan konfirmasi ganda dan fungsi `delete_own_account()` di database.

@@ -20,14 +20,21 @@
     STORAGE_SIDEBAR_KEY: "ca_sidebar_collapsed_v1",
     STORAGE_RECENT_LAYOUTS_KEY: "ca_recent_layouts_v1",
     STORAGE_AI_SETTINGS_KEY: "ca_ai_settings_v1",
+    STORAGE_AI_ACTIVE_PROVIDERS_KEY: "ca_ai_active_providers_v1",
     STORAGE_SUPABASE_SESSION_KEY: "ca_supabase_session_v1",
     // Fase C — akun database Supabase. Proyek yang dipakai adalah proyek
     // Peta Riau (berbagi user pool auth dengan aplikasi peta tersebut).
     // URL/anon key di bawah adalah kunci publik frontend; keamanannya
     // dijaga Row Level Security. Tabel brand_kits/projects/schedules dibuat
     // dengan menjalankan supabase/schema.sql di SQL Editor proyek itu.
+    //
+    // AI sistem (managed AI): kunci provider TIDAK ada di file ini. Kunci
+    // disimpan sebagai secret Edge Function Supabase dan hanya dikirim ke
+    // browser sebagai hasil generate. Jalankan supabase/managed-ai.sql dan
+    // deploy fungsi ai-proxy (lihat README).
     SUPABASE_URL: "https://vwuofdphlgyjbscrwtrl.supabase.co",
     SUPABASE_ANON_KEY: "sb_publishable_mB-V8Hd4ko8hU4F0KB9aIw_aGujlK8A",
+    AI_PROXY_FUNCTION: "ai-proxy",
     APP_VERSION: "Trial Publik v2.22",
     // Tautan masukan penguji. Ganti baris ini dengan URL Google Form Anda
     // bila sudah dibuat; untuk sekarang mengarah ke email pemilik.

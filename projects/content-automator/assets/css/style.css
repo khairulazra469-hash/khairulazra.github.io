@@ -2058,6 +2058,77 @@ button:disabled {
   margin-bottom: 18px;
 }
 
+/* AI sistem: status akun + katalog provider dengan tombol Gunakan */
+.managed-ai-status {
+  border: 1px solid var(--border, #2a2f3a);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.managed-ai-status a {
+  color: var(--accent-strong, #38bdf8);
+  font-weight: 600;
+}
+
+.managed-ai-status.is-locked {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.managed-ai-status.is-ready {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.ai-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.ai-provider-card {
+  border: 1px solid var(--border, #2a2f3a);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(127, 127, 160, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-provider-card.is-active {
+  border-color: var(--accent-strong, #38bdf8);
+  box-shadow: inset 0 0 0 1px var(--accent-strong, #38bdf8);
+}
+
+.ai-provider-card h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ai-provider-card .ai-provider-model {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  opacity: 0.8;
+  word-break: break-all;
+}
+
+.ai-provider-card .ai-note {
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.ai-provider-card .btn-mini {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+
 .ai-actions-group {
   margin-top: 14px;
 }

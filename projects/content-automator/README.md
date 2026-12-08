@@ -5,19 +5,19 @@ sosial, caption, design brief, dan antrean konten dari browser. Versi ini
 mencakup **Fase A–D dari roadmap v3.0** di [`V3.md`](V3.md):
 
 - **Fase A:** permukaan publik dibersihkan dari fitur setengah jadi.
-- **Fase B:** AI provider milik pengguna (BYOK) untuk caption, design brief,
-  dan latar visual opsional dengan teks poster yang tetap akurat.
+- **Fase B (AI sistem):** AI Text dan AI Image memakai kunci milik pemilik di
+  server (Supabase Edge Function `ai-proxy`); caption, design brief, dan latar
+  visual opsional tetap dengan teks poster yang akurat.
 - **Fase D:** menu **Mode** satu dropdown (DEMO, WebLLM, AI Text Generate,
   AI Text + Image Generate, FULL AI), WebLLM bawaan sebagai caption +
   direktur desain, rasio Feed 4:5 dan Story/Reels 9:16, ekstraksi warna
   otomatis dengan validasi kontras, pemilihan layout otomatis, perlakuan
   foto, dan ekspor paket (PNG + caption + metadata JSON).
 
-Tanpa API key, sistem memakai engine lokal atau WebLLM. Dengan provider BYOK
-yang siap, panggilan AI dilakukan langsung dari browser pengguna menggunakan
-kunci pengguna sendiri. API key hanya disimpan di perangkat pengguna dan baru
-dipakai setelah tombol **Simpan AI Text** / **Simpan AI Image** ditekan
-(masing-masing hanya menyimpan domainnya).
+Tanpa akun, sistem memakai engine lokal atau WebLLM. AI Text/Image hanya untuk
+akun yang sudah masuk **dan** terdaftar di allowlist (`app_access`); provider
+dipilih dengan tombol **Gunakan**. Kunci provider hanya tersimpan sebagai
+secret Edge Function di server dan tidak pernah dikirim ke browser.
 
 ## Status fitur
 
@@ -25,8 +25,8 @@ dipakai setelah tombol **Simpan AI Text** / **Simpan AI Image** ditekan
 |---|---|
 | Navigasi sidebar multi-halaman (Studio, Brand Kit, Mode, Jadwal, Akun, Tentang & Privasi) | Aktif |
 | Dropdown Mode: DEMO / WebLLM / AI Text / AI Text + Image / FULL AI | Aktif, langsung berlaku |
-| Simpan AI Text / Simpan AI Image (simpan kredensial/model per domain) | Aktif |
-| Tes Koneksi Text (jaringan) dan Periksa Kesiapan Image (verifikasi provider tanpa generate) | Aktif |
+| Katalog provider AI sistem (Text & Image) dengan tombol Gunakan | Aktif; butuh `managed-ai.sql` + Edge Function |
+| Tes provider teks dan periksa kesiapan provider gambar lewat server | Aktif setelah fungsi `ai-proxy` dideploy |
 | Poster template lokal dan live preview | Aktif |
 | 6 varian poster dengan pemilihan layout otomatis + rotasi anti-berulang | Aktif |
 | Rasio Feed 4:5 (1080×1350) dan Story/Reels 9:16 (1080×1920) | Aktif |
@@ -35,12 +35,12 @@ dipakai setelah tombol **Simpan AI Text** / **Simpan AI Image** ditekan
 | Ekstraksi warna logo/foto + validasi kontras palet brand | Aktif |
 | Caption template lokal | Aktif |
 | WebLLM bawaan: caption + direktur desain (model 1,5B/3B, lazy-load) | Aktif bila WebGPU didukung; tanpa itu fallback lokal |
-| Caption + design brief AI BYOK | Aktif bila provider/model tersimpan siap |
-| AI Visual + Teks Akurat | Aktif bila model gambar siap dan izin gambar aktif |
+| Caption + design brief AI sistem | Aktif bila login, akun di allowlist, dan provider teks dipilih |
+| AI Visual + Teks Akurat | Aktif bila provider gambar dipilih dan izin gambar aktif |
 | AI Penuh eksperimental | Opsional eksplisit; teks gambar wajib diperiksa |
 | Kalender dan antrean lokal di browser | Aktif |
 | Unduh PNG, paket ZIP (PNG + caption + metadata), dan ekspor jadwal JSON | Aktif |
-| Akun database Supabase (Fase C) | Terhubung ke proyek Peta Riau (`vwuofdphlgyjbscrwtrl`) — jalankan `supabase/schema.sql` versi terbaru untuk tabel, RLS, dan fungsi hapus akun |
+| Akun database Supabase (Fase C) | Terhubung ke proyek Peta Riau (`vwuofdphlgyjbscrwtrl`) — jalankan `supabase/schema.sql` dan `supabase/managed-ai.sql` |
 | Riwayat proyek akun, ekspor data, hapus data/akun | Kode aktif; butuh skema terbaru + uji browser |
 | Auto-posting ke media sosial | Belum tersedia |
 
@@ -76,21 +76,15 @@ form kampanye; keduanya dikelola dari halaman masing-masing.
 6. Pilih platform, nada bahasa, dan palet warna awal.
 7. **Pilih Mode** di halaman Mode: **DEMO** (tanpa konfigurasi), **WebLLM**
    (AI lokal bawaan; pilih model 1,5B/3B lalu Muat Model sekali), **AI Text
-   Generate** (hanya form teks), **AI Text + Image Generate** atau **FULL AI**
-   (form teks dan gambar). Dropdown langsung berlaku; kredensial/model baru
-   dipakai setelah **Simpan AI Text** / **Simpan AI Image** ditekan (ada
-   penanda perubahan yang belum disimpan per grup). Untuk BYOK: pilih Gemini atau OpenAI-compatible,
-   isi API key dan model teks, lalu gunakan **Tes Koneksi**.
+   Generate**, **AI Text + Image Generate**, atau **FULL AI**. Untuk AI
+   sistem, masuk dulu ke akun yang diizinkan, lalu klik **Gunakan** pada kartu
+   provider AI Text dan/atau AI Image. Tidak ada API key yang diisi pengguna.
 8. **AI Gambar dalam mode Text + Image / FULL AI:** pilih provider gambar
-   secara independen — mengikuti provider teks, Gemini/OpenAI-compatible
-   khusus, Cloudflare Workers AI, Hugging Face Inference, atau NVIDIA NIM.
-   Isi hanya kredensial/model untuk provider yang dipilih. Poster dibuat
-   langsung saat Generate/Visual Baru diklik (tanpa dialog konfirmasi) dan
+   (Gemini Image, Hugging Face FLUX, atau Cloudflare Workers AI) dengan tombol
+   **Gunakan**. Poster dibuat langsung saat Generate/Visual Baru diklik dan
    sistem hanya membuat **1 gambar per klik**.
 
-Pengguna tidak perlu mengisi semua field di panel AI. Field yang tidak relevan
-dengan mode/provider terpilih disembunyikan; base URL, model custom, dan
-pratinjau prompt berada di bagian konfigurasi lanjutan.
+Pratinjau prompt yang akan dikirim tersedia di bagian bawah halaman Mode.
 9. Atur **Tanggal Publikasi** dan PIC, lalu klik **Generate Poster, Caption &
    Jadwalkan**.
 10. Unduh poster sebagai PNG atau salin caption yang dipilih. Caption dapat
@@ -104,96 +98,76 @@ Tombol tema di header mengganti tema terang/gelap halaman. Pilihan tema
 tersimpan di browser; pengunjung baru mengikuti setelan sistem. Tema halaman
 tidak mengubah warna poster.
 
-## Mode AI BYOK
+## Mode AI sistem
 
-Pengaturan AI berada pada halaman **Mode**. Satu dropdown memilih mode
-(DEMO, WebLLM, AI Text Generate, AI Text + Image Generate, FULL AI) dan
-langsung berlaku; form konfigurasi hanya tampil pada mode yang memerlukannya.
-Kredensial dan model disimpan secara eksplisit lewat **Simpan AI Text** /
-**Simpan AI Image**; masing-masing grup juga punya tes (koneksi jaringan
-untuk teks, kesiapan konfigurasi tanpa kuota untuk gambar) dan hapus kunci
-sendiri.
+Pengaturan AI berada pada halaman **Mode**. Satu dropdown memilih mode (DEMO,
+WebLLM, AI Text Generate, AI Text + Image Generate, FULL AI). AI Text/Image
+memakai kunci milik pemilik di server, jadi pengguna tidak pernah mengisi API
+key atau nama model secara manual.
 
-- **Gemini** adalah provider default. Isi API key Gemini, model teks, dan
-  model gambar opsional.
-- **OpenAI-compatible** dapat dipakai untuk Groq, OpenRouter, GitHub Models,
-  atau layanan lain yang menyediakan endpoint kompatibel. Isi preset/base URL,
-  API key, model teks, dan model gambar opsional bila didukung.
-- AI teks dan AI gambar memakai konfigurasi terpisah. Hanya satu provider teks
-  aktif dan satu provider gambar aktif pada satu waktu; keduanya dapat dipilih
-  dari layanan yang berbeda.
-- Provider gambar **Ikuti provider teks** memakai kredensial dan model gambar
-  pada konfigurasi provider teks. Pilihan khusus gambar tersedia untuk Gemini,
-  OpenAI-compatible, Cloudflare Workers AI (Account ID + token), Hugging Face
-  Inference (token + model repo), dan NVIDIA NIM (API key + model).
-- Model teks dan gambar dipilih dari dropdown yang disesuaikan dengan
-  provider/preset. Pilih **Model lain / custom** untuk mengetik nama model
-  manual bila model yang dipakai tidak ada di daftar.
-- Mode DEMO dan WebLLM tidak menampilkan form provider sama sekali. Pada
-  mode berbasis provider, satu provider teks dan satu provider gambar aktif.
+- **Wajib masuk dan terdaftar.** Hanya akun Supabase yang emailnya ada di
+  tabel `app_access` yang boleh memakai AI. Pendaftaran akun baru tetap
+  dinonaktifkan; pemilik membuat akun lewat Supabase Auth.
+- **Pilih provider dengan tombol Gunakan.** Kartu AI Text dan AI Image berasal
+  dari tabel `ai_providers` (metadata saja, tanpa kunci). Mengganti provider
+  cukup satu klik; pilihan tersimpan per akun di perangkat.
+- **Kunci di server.** Kunci provider disimpan sebagai secret Edge Function
+  (`GEMINI_API_KEY`, `GROQ_API_KEY`, `HF_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+  `CLOUDFLARE_AI_TOKEN`). Browser hanya mengirim access token akun + prompt ke
+  fungsi `ai-proxy`, yang memverifikasi akun lalu memanggil provider.
+- **AI Image** memakai adapter server terpisah untuk Gemini Image, Hugging Face
+  FLUX, dan Cloudflare Workers AI. Semua provider gambar dipanggil dari server,
+  sehingga pemblokiran CORS browser tidak lagi berlaku.
+- **Model** diatur di tabel `ai_providers`, bukan di kode. Bila provider
+  mengganti nama model, cukup perbarui baris di SQL Editor.
+- **Mode DEMO dan WebLLM** tetap berjalan tanpa login. WebLLM membuat caption
+  dan direktur desain lokal setelah model diunduh; poster tetap digambar engine
+  lokal.
 - Bila provider teks belum siap tetapi mode bergambar dipilih, brief dibuat
-  lokal secara deterministik lalu dikirim ke provider gambar. Bila AI teks
-  siap pada mode AI Text, caption/brief AI tetap dipakai dan poster digambar
-  engine lokal.
-- **WebLLM** tertanam tanpa konfigurasi: pengguna memilih model ±1,5B/3B dan
-  menyetujui unduhan pertama sekali per perangkat. WebLLM membuat caption dan
-  direktur desain (layout/palet terpilih divalidasi terhadap allowlist);
-  bila WebGPU tidak tersedia atau model gagal dimuat, sistem jatuh ke DEMO.
-- Mode poster default adalah **AI Visual + Teks Akurat**: caption/brief dapat
-  berasal dari AI teks atau brief lokal, model gambar membuat latar/ilustrasi,
-  lalu engine lokal menimpakan nama produk, harga, periode, brand, CTA, dan
-  kontak persis dari data pengguna.
-- **AI Penuh** hanya aktif bila pengguna memilihnya secara eksplisit. Pada
-  mode ini teks ikut dibuat model gambar, sehingga nama/harga/CTA dapat salah
-  dan wajib diperiksa sebelum dipublikasikan.
-- Bila kunci kosong/tidak valid, model belum diisi, kuota habis, CORS diblokir,
-  atau respons provider tidak valid, sistem jatuh ke caption/poster lokal.
+  lokal secara deterministik lalu dikirim ke provider gambar.
+- Bila AI gagal (kunci server salah, kuota habis, model tidak ada, respons
+  tidak valid), sistem jatuh ke caption/poster lokal dengan pesan yang jujur.
 
-Pratinjau prompt tersedia di pengaturan AI agar pengguna dapat melihat konteks
-Brand Kit dan brief yang akan dikirim ke provider pilihannya.
+Pratinjau prompt tetap tersedia di halaman Mode.
 
 ## Privasi dan penyimpanan data
 
-- Login bersifat opsional. Tanpa akun, data hanya tersimpan lokal (Trial Publik v2.22).
-  Penyimpanan database hanya tersedia bagi pengguna yang masuk (Fase C), dan hanya
-  aktif setelah pemilik menjalankan skema Supabase pada bagian Fase C di bawah.
-- Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di
+- Login bersifat opsional untuk data lokal dan wajib untuk AI Text/Image
+  sistem. Hanya akun yang diizinkan yang dapat memakai AI.
+- Jadwal demo, tema, riwayat layout, dan pilihan mode/model WebLLM disimpan di
   `localStorage` browser perangkat pengguna.
-- API key provider hanya berada di perangkat pengguna. Kunci tidak dikirim ke
-  Content Automator, tidak disimpan ke database, tidak ditulis ke repository,
-  dan tidak ikut diekspor bersama jadwal.
-- Metadata jadwal hanya menyimpan label sumber caption/poster, label provider,
-  nama model, mood, dan ringkasan alasan brief. Metadata tersebut tidak
-  menyimpan API key.
-- Panggilan AI dilakukan langsung dari browser pengguna ke provider pilihan
-  pengguna. Prompt yang dikirim mengikuti pratinjau prompt dan Brand Kit.
+- Kunci provider AI tidak pernah berada di perangkat pengguna. Kunci hanya
+  tersimpan sebagai secret Edge Function di Supabase; tidak masuk database,
+  repository, atau ekspor.
+- Prompt dikirim dari browser ke Edge Function `ai-proxy`, lalu diteruskan ke
+  provider AI yang dipilih. Prompt dapat memuat Brand Kit dan brief konten.
 - Pada mode demo, foto produk tidak diunggah. Bila generate gambar AI Gemini
-  memakai referensi foto, foto tersebut dikirim langsung ke provider pilihan
-  pengguna untuk proses pada klik itu.
-- Tidak ada auto-posting. Pengguna mengunduh hasil lalu mempostingnya secara
-  manual.
+  memakai referensi foto, foto diperkecil dan dikirim lewat fungsi ke provider.
+- Tidak ada auto-posting. Pengguna mengunduh hasil lalu mempostingnya manual.
 
 ## Struktur file
 
 | File | Fungsi |
 |---|---|
-| `index.html` | App shell bersidebar: halaman Studio (form kampanye, galeri varian poster, caption), Brand Kit, Mode (dropdown mode + konfigurasi BYOK + kartu WebLLM), Jadwal, Akun, dan Tentang & Privasi |
+| `index.html` | App shell bersidebar: halaman Studio (form kampanye, galeri varian poster, caption), Brand Kit, Mode (dropdown mode + kartu provider AI + kartu WebLLM), Jadwal, Akun, dan Tentang & Privasi |
 | `assets/js/config.js` | Versi aplikasi, palet bawaan, jadwal contoh, kunci `localStorage`, dan tautan masukan |
 | `assets/js/color-utils.js` | Ekstraksi warna dominan dari logo/foto dan validasi/perbaikan kontras palet |
 | `assets/js/layout-director.js` | Pemilihan layout otomatis berbasis isi brief + anti-berulang |
 | `assets/js/poster-engine.js` | Engine poster lokal: 13 layout template, rasio Feed/Story, palet brand kustom terkontras, layout AI Visual/AI Penuh, varian otomatis, dan dukungan foto |
 | `assets/js/caption-engine.js` | Caption dan hashtag template lokal per platform, nada, brand, kota, CTA, dan kontak |
-| `assets/js/ai-provider.js` | Mode global, registri BYOK lokal, prompt builder Brand Kit, panggilan teks/gambar provider, validasi JSON, dan keamanan pesan error |
+| `assets/js/ai-provider.js` | Mode global, katalog provider AI sistem, pilihan provider aktif per akun, prompt builder Brand Kit, panggilan teks/gambar lewat Edge Function, validasi JSON, dan keamanan pesan error |
 | `assets/js/webllm-engine.js` | WebLLM bawaan: deteksi WebGPU, lazy-load model, caption + direktur desain tervalidasi |
 | `assets/js/scheduler.js` | Kalender lokal, antrean konten, filter tanggal, status tayang, dan metadata sumber hasil |
-| `assets/js/supabase-client.js` | Fase C: sesi akun Supabase (Auth REST) dan sinkronisasi Brand Kit, jadwal, serta proyek ke PostgREST dengan RLS |
+| `assets/js/supabase-client.js` | Fase C + AI sistem: sesi akun Supabase (Auth REST), sinkronisasi Brand Kit/jadwal/proyek ke PostgREST dengan RLS, katalog provider, cek allowlist, dan pemanggilan Edge Function `ai-proxy` |
 | `supabase/schema.sql` | Skema database Fase C untuk dijalankan pemilik di SQL Editor Supabase (tabel, RLS, trigger, bucket privat) |
+| `supabase/managed-ai.sql` | Tabel katalog `ai_providers` + allowlist `app_access` untuk AI sistem (tanpa kunci) |
+| `supabase/functions/ai-proxy/index.ts` | Edge Function: verifikasi akun + allowlist, lalu panggil Gemini/Groq/Hugging Face/Cloudflare dengan secret server |
 | `assets/js/app.js` | Orkestrasi live preview, routing halaman sidebar, Brand Kit, pengaturan AI, fallback berlapis, regenerate terpisah, galeri, unduhan, ekspor JSON, dan tema |
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
 | `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.17 dan bukan fitur produksi |
 | `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.17 |
-| `PRIVACY.md` | Rincian data yang diproses lokal, dikirim ke provider pilihan pengguna, atau disimpan ke akun Supabase |
-| `TROUBLESHOOTING.md` | Penanganan masalah CORS, kuota, kunci, WebGPU/WebLLM, login, dan unduhan |
+| `PRIVACY.md` | Rincian data yang diproses lokal, dikirim ke Edge Function/provider, atau disimpan ke akun Supabase |
+| `TROUBLESHOOTING.md` | Penanganan masalah akun/allowlist, provider AI, WebGPU/WebLLM, login, dan unduhan |
 | `AUDIT-FASE-E.md` | Audit Fase E: hasil pemeriksaan, temuan, dan checklist QA rilis v3.0 |
 
 ## Backend eksperimen (arsip)
@@ -201,8 +175,8 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 Folder `backend/` masih dipertahankan sebagai arsip pengembangan pemilik,
 tetapi file-file tersebut **tidak dihubungkan ke halaman publik saat ini** dan
 tidak boleh dianggap sebagai fitur trial yang siap pakai. Integrasi publik
-v2.22 berjalan langsung dari browser pengguna ke provider BYOK milik pengguna
-atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
+v2.22 memakai Edge Function Supabase `ai-proxy` (di `supabase/functions/`) atau
+model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 
 ## Batasan Trial Publik v2.22
 
@@ -212,9 +186,10 @@ atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 - WebLLM membutuhkan browser dengan WebGPU dan unduhan model pertama
   (±1–2 GB, sekali per perangkat setelah disetujui). Tanpa WebGPU, mode
   WebLLM jatuh ke engine lokal.
-- AI BYOK membutuhkan API key dan model yang valid dari pengguna.
-- Provider/model yang dipilih pengguna dapat berubah syarat, kuota, atau
-  dukungan CORS kapan saja.
+- AI Text/Image membutuhkan akun yang masuk dan terdaftar di `app_access`,
+  serta provider yang dipilih di halaman Mode.
+- Ketersediaan provider/model dan kuotanya ditentukan oleh kunci server milik
+  pemilik; bila kuota habis, sistem jatuh ke mode lokal.
 - Provider teks-only menghasilkan caption/brief AI, tetapi poster tetap lokal.
 - Mode AI Penuh dapat menghasilkan teks gambar yang salah; mode default yang
   aman adalah AI Visual + Teks Akurat.
@@ -235,7 +210,7 @@ diisi dengan URL + anon/public key proyek **Peta Riau**
 termasuk berbagi user pool auth-nya. Anon key aman berada di frontend karena
 RLS yang melindunginya — jangan pernah memakai `service_role` key di browser.
 
-Satu langkah tersisa di sisi pemilik:
+Langkah setup di sisi pemilik:
 
 1. Jalankan seluruh isi [`supabase/schema.sql`](supabase/schema.sql) di
    **SQL Editor** proyek Peta Riau. Skema itu membuat tabel `profiles`,
@@ -246,9 +221,25 @@ Satu langkah tersisa di sisi pemilik:
    sehingga tabel aplikasi peta yang sudah ada tidak tersentuh. Jalankan
    ulang file ini setelah pembaruan agar fungsi hapus akun tersedia.
 2. Di **Authentication** proyek yang sama, pastikan provider Email aktif,
-   lalu buat akun-akun yang diizinkan melalui **Users &gt; Add user**.
-   Pendaftaran dari halaman Akun sengaja dinonaktifkan: hanya akun yang
-   sudah ada di database yang bisa masuk.
+   buat akun yang diizinkan melalui **Users &gt; Add user**, dan matikan
+   **Allow new users to sign up** agar tidak ada pendaftaran liar lewat API.
+3. Jalankan [`supabase/managed-ai.sql`](supabase/managed-ai.sql), lalu
+   daftarkan email yang boleh memakai AI:
+   ```sql
+   insert into public.app_access (email, note)
+   values ('email-anda@contoh.com', 'pemilik')
+   on conflict (email) do nothing;
+   ```
+4. Deploy Edge Function dan pasang kunci provider sebagai secret (bukan di
+   repository):
+   ```bash
+   supabase functions deploy ai-proxy --no-verify-jwt
+   supabase secrets set GEMINI_API_KEY=... GROQ_API_KEY=... HF_TOKEN=... \
+     CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_AI_TOKEN=...
+   ```
+   `--no-verify-jwt` hanya memindahkan verifikasi token ke dalam fungsi (fungsi
+   tetap menolak request tanpa akun valid). Model provider diatur di tabel
+   `ai_providers`, bukan di kode.
 
 Setelah aktif, pengguna yang akunya sudah dibuat pemilik dapat masuk dari
 halaman Akun (atau tautan
@@ -264,17 +255,17 @@ halaman Akun (atau tautan
 - menghapus semua data cloud (akun tetap) atau menghapus akun permanen
   melalui konfirmasi ganda dan RPC `delete_own_account`.
 
-Batas yang disengaja: kunci API AI (BYOK) **tidak pernah** disinkronkan ke
-database — ia tetap hanya di `localStorage` perangkat. Berkas foto/poster
-juga belum diunggah ke bucket `posters`; skema dan kebijakannya sudah
-disiapkan untuk tahap aset berikutnya.
+Batas yang disengaja: kunci API provider **tidak** disimpan di tabel database
+maupun di perangkat pengguna — ia hanya ada sebagai secret Edge Function.
+Berkas foto/poster juga belum diunggah ke bucket `posters`; skema dan
+kebijakannya sudah disiapkan untuk tahap aset berikutnya.
 
 ## Roadmap
 
 Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 
 1. Fase A — Kredibilitas dan pembersihan permukaan publik.
-2. Fase B — AI caption dan poster BYOK.
+2. Fase B — AI caption dan poster (kini AI sistem lewat Edge Function).
 3. Fase C — Akun database Supabase.
 4. Fase D — Otomatisasi poster dan WebLLM.
 5. Fase E — QA, keamanan, dokumentasi, dan rilis v3.0.
@@ -285,6 +276,13 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **AI sistem (belum dirilis):** AI Text/Image kini dilayani Edge Function
+  `ai-proxy` dengan kunci provider pemilik di server. User wajib masuk dan
+  berada di allowlist `app_access`; provider dipilih dengan tombol **Gunakan**
+  dari katalog `ai_providers`. Form API key/BYOK dihapus. Provider gambar
+  (Gemini Image, Hugging Face FLUX, Cloudflare Workers AI) dipanggil dari
+  server sehingga tidak lagi terhambat CORS browser. DEMO dan WebLLM tetap
+  tanpa login.
 - **Fase E (belum dirilis) — pengelolaan data akun (F-05):** halaman Akun kini
   punya riwayat proyek dengan thumbnail, tombol **Muat ke Studio** dan hapus per
   proyek, ekspor seluruh data akun sebagai JSON, hapus semua data cloud, serta

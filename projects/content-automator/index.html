@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.22): ujicoba publik untuk poster lokal, WebLLM, dan AI BYOK milik pengguna, caption, design brief, serta kalender konten di browser."
+    content="Content Automator (Trial Publik v2.22): ujicoba publik untuk poster lokal, WebLLM, dan AI sistem untuk akun terdaftar, caption, design brief, serta kalender konten di browser."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -65,9 +65,9 @@
       <p class="side-nav-label">Menu aplikasi</p>
           <a class="side-nav-link is-active" data-nav="studio" href="#studio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg><span class="side-nav-text"><strong>Studio</strong><small>Brief, poster &amp; caption</small></span></a>
           <a class="side-nav-link" data-nav="brand" href="#brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M12 21c4 0 9-3.5 9-9"/></svg><span class="side-nav-text"><strong>Brand Kit</strong><small>Identitas &amp; warna</small></span></a>
-          <a class="side-nav-link" data-nav="ai" href="#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="side-nav-text"><strong>Mode</strong><small>Demo · WebLLM · BYOK</small></span></a>
+          <a class="side-nav-link" data-nav="ai" href="#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="side-nav-text"><strong>Mode</strong><small>Demo · WebLLM · AI sistem</small></span></a>
           <a class="side-nav-link" data-nav="jadwal" href="#jadwal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="side-nav-text"><strong>Jadwal</strong><small>Kalender &amp; antrean</small></span></a>
-          <a class="side-nav-link" data-nav="akun" href="#akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="side-nav-text"><strong>Akun</strong><small>Masuk opsional, simpan data</small></span></a>
+          <a class="side-nav-link" data-nav="akun" href="#akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="side-nav-text"><strong>Akun</strong><small>Masuk untuk AI &amp; simpan data</small></span></a>
           <a class="side-nav-link" data-nav="tentang" href="#tentang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg><span class="side-nav-text"><strong>Tentang &amp; Privasi</strong><small>Cara data dijaga</small></span></a>
     </nav>
     <div class="sidebar-footer">
@@ -80,7 +80,7 @@
       <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode penggunaan di halaman Mode" aria-label="Atur mode di halaman Mode">&#9889; Atur Mode &rarr;</a>
       <span class="version-pill" id="versionPill">Trial Publik v2.22</span>
       <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.22" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
-      <p class="sidebar-foot-note">Login opsional. Data sesi tersimpan lokal di perangkat ini.</p>
+      <p class="sidebar-foot-note">Login wajib untuk AI sistem; DEMO &amp; WebLLM tetap tanpa login.</p>
     </div>
   </aside>
   <button type="button" class="sidebar-scrim" id="sidebarScrim" aria-label="Tutup menu navigasi" onclick="tutupSidebarMobile()" hidden></button>
@@ -101,7 +101,7 @@
 <div class="onboarding-bar" id="onboardingBar">
       <p>
         <strong>&#128075; Coba dalam 30 detik:</strong>
-        <span>Ubah produk, harga, atau foto — poster berubah langsung. Pilih varian yang disukai, lalu klik <em>Generate</em>. Tanpa login, tanpa server.</span>
+        <span>Ubah produk, harga, atau foto — poster berubah langsung. Pilih varian yang disukai, lalu klik <em>Generate</em>. Mode DEMO tanpa login.</span>
       </p>
       <button type="button" class="btn-mini" onclick="tutupOnboarding()">Mengerti &times;</button>
     </div>
@@ -114,7 +114,7 @@
       </div>
       <div class="status-pills" aria-label="Status fitur roadmap">
         <span class="status-pill is-active" id="pillDemo">DEMO • Aktif</span>
-        <span class="status-pill" id="pillAiByok">AI BYOK • Tersedia</span>
+        <span class="status-pill" id="pillAiByok">AI Sistem • Tersedia</span>
         <span class="status-pill" id="pillAkun">Akun Cloud • Fase C</span>
         <span class="status-pill" id="pillWebllm">WebLLM • Fase D</span>
         <a class="status-pill status-link" href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0 →</a>
@@ -385,21 +385,21 @@
     <section class="app-page page-ai" data-page-section="ai" id="page-ai" hidden>
       <div class="page-head">
         <p class="page-kicker">Mode Penggunaan</p>
-        <h2 class="page-title" id="judulHalamanAi" tabindex="-1">Satu mode, tanpa ribet</h2>
-        <p class="page-desc">Pilih mode dari dropdown — pilihan langsung berlaku. Form konfigurasi provider hanya muncul pada mode yang membutuhkannya, dan kredensial baru disimpan setelah Anda menekan tombol simpan pada grup AI Text atau AI Image.</p>
+        <h2 class="page-title" id="judulHalamanAi" tabindex="-1">Pilih mode, lalu pilih AI</h2>
+        <p class="page-desc">DEMO dan WebLLM berjalan tanpa login. AI Text dan AI Image memakai kunci milik pemilik di server dan hanya untuk akun yang sudah masuk serta terdaftar.</p>
       </div>
 <section class="panel side-panel" id="aiProviderPanel">
       <div class="panel-head">
         <span class="step-badge" aria-hidden="true">&#9889;</span>
-        <h2>Mode</h2>
+        <h2>Mode &amp; Provider AI</h2>
       </div>
-      <p class="side-panel-desc">Semua mode opsional. DEMO tetap berfungsi penuh tanpa kunci, tanpa model yang diunduh, dan tanpa konfigurasi apa pun.</p>
+      <p class="side-panel-desc">Pilih mode dari dropdown. Untuk AI sistem, pilih provider dengan tombol Gunakan.</p>
       <div class="form-group mode-select-group">
         <label for="aiModeSelect">Mode Penggunaan</label>
         <select id="aiModeSelect" onchange="ubahModePenggunaan(this.value)">
           <option value="demo">DEMO — template lokal, tanpa AI</option>
           <option value="webllm">WebLLM — AI lokal di browser, tanpa kunci</option>
-          <option value="text">AI Text Generate — caption &amp; brief dari provider Anda</option>
+          <option value="text">AI Text Generate — caption &amp; brief dari AI sistem</option>
           <option value="text-image">AI Text + Image Generate — latar AI + teks akurat</option>
           <option value="full">FULL AI — teks dan gambar dari AI (eksperimental)</option>
         </select>
@@ -426,255 +426,49 @@
 
       <p class="ai-status ai-quick-status" id="aiQuickStatus" aria-live="polite">DEMO aktif. Poster dan caption dibuat engine lokal.</p>
 
-      <!-- Nilai tersinkron dari dropdown Mode (disembunyikan; mode adalah sumber kebenaran UI). -->
-      <div class="form-group ai-source-text-field" style="display:none">
-          <label for="aiSourceMode">Sumber Caption &amp; Brief (AI Teks)</label>
-          <select id="aiSourceMode" onchange="ubahSumberGenerate(this.value)">
-            <option value="demo">Demo Lokal — caption template, tanpa kunci</option>
-            <option value="webllm">WebLLM — AI lokal di browser</option>
-            <option value="provider">AI Teks BYOK — pakai API key Anda</option>
-          </select>
-        </div>
-        <details class="settings-details" id="aiSettingsDetails">
-          <summary>Konfigurasi provider &amp; kunci <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
-          <div class="settings-body">
-            <section id="aiTextConfigSection" class="ai-config-section">
+      <div class="managed-ai-status is-locked" id="managedAiStatus" role="status" aria-live="polite">
+        Memeriksa status akun…
+      </div>
+
+      <details class="settings-details" id="aiSettingsDetails" open>
+        <summary>Provider AI sistem <span class="settings-summary-note" id="aiSettingsSummary">belum siap</span></summary>
+        <div class="settings-body">
+          <section id="aiTextConfigSection" class="ai-config-section">
             <h3 class="settings-subhead text-subhead">AI Text</h3>
-            <div class="form-group" id="wrapAiTextProvider">
-              <label for="aiProviderSelect">Provider Teks Aktif</label>
-              <select id="aiProviderSelect" onchange="ubahProviderAI(this.value)">
-                <option value="gemini">Gemini (default)</option>
-                <option value="openai">OpenAI-compatible (Groq / OpenRouter / GitHub Models)</option>
-              </select>
+            <p class="ai-note">Satu provider aktif untuk caption dan design brief. Klik Gunakan untuk mengganti.</p>
+            <div class="ai-provider-grid" id="aiTextProviderGrid"></div>
+            <div class="ai-actions">
+              <button type="button" class="btn-mini" id="btnTestAi" onclick="tesKoneksiAI()">Tes Provider Teks</button>
             </div>
+            <p class="ai-status" id="aiTextStatus" aria-live="polite"></p>
+          </section>
 
-            <div id="geminiFields" class="text-provider-block">
-              <div class="form-group">
-                <label for="inpGeminiApiKey">Gemini API Key</label>
-                <div class="key-row">
-                  <input type="password" id="inpGeminiApiKey" autocomplete="off" placeholder="Tempel API key milik Anda" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpGeminiApiKey', this)">Tampilkan</button>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="selGeminiTextModel">Model Teks Gemini</label>
-                <select id="selGeminiTextModel" onchange="ubahPilihanModel('gemini', 'text')"></select>
-              </div>
-              <div class="form-group" id="wrapGeminiTextCustom" style="display:none">
-                <label for="inpGeminiTextModel">Model Teks Gemini Custom</label>
-                <input type="text" id="inpGeminiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
-              </div>
-            </div>
-
-            <div id="openaiFields" class="text-provider-block" style="display:none">
-              <div class="form-group">
-                <label for="inpAiPreset">Preset Layanan</label>
-                <select id="inpAiPreset" onchange="ubahPresetOpenAI(this.value)">
-                  <option value="custom">Custom OpenAI-compatible</option>
-                  <option value="groq">Groq</option>
-                  <option value="openrouter">OpenRouter</option>
-                  <option value="github">GitHub Models</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="inpOpenAiBaseUrl">Base URL</label>
-                <input type="url" id="inpOpenAiBaseUrl" placeholder="https://api.groq.com/openai/v1" />
-              </div>
-              <div class="form-group">
-                <label for="inpOpenAiApiKey">API Key Provider</label>
-                <div class="key-row">
-                  <input type="password" id="inpOpenAiApiKey" autocomplete="off" placeholder="Tempel API key milik Anda" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpOpenAiApiKey', this)">Tampilkan</button>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="selOpenAiTextModel">Model Teks</label>
-                <select id="selOpenAiTextModel" onchange="ubahPilihanModel('openai', 'text')"></select>
-              </div>
-              <div class="form-group" id="wrapOpenAiTextCustom" style="display:none">
-                <label for="inpOpenAiTextModel">Model Teks Custom</label>
-                <input type="text" id="inpOpenAiTextModel" placeholder="Tulis nama model persis dari provider Anda" />
-              </div>
-            </div>
-
-            <div class="ai-actions-group" id="aiTextActions">
-              <div class="ai-actions">
-                <button type="button" class="btn-mini btn-accent" id="btnSimpanAiText" onclick="simpanAiText()">Simpan AI Text</button>
-                <button type="button" class="btn-mini" id="btnTestAi" onclick="tesKoneksiAI()">Tes Koneksi Text</button>
-                <button type="button" class="btn-mini btn-reset" onclick="hapusKunciAI()">Hapus Kunci Text</button>
-              </div>
-              <p class="ai-status ai-dirty-status" id="aiDirtyTextStatus" aria-live="polite"></p>
-            </div>
-            </section>
-
-            <section id="aiImageConfigSection" class="ai-config-section">
+          <section id="aiImageConfigSection" class="ai-config-section">
             <h3 class="settings-subhead image-subhead">AI Image</h3>
             <label class="check-row allow-image-row" for="inpAllowImageGeneration">
-              <input type="checkbox" id="inpAllowImageGeneration" />
-              <span>Izinkan generate gambar AI — 1 gambar per klik memakai kuota/API key saya</span>
+              <input type="checkbox" id="inpAllowImageGeneration" onchange="perbaruiIzinGambarAi()" />
+              <span>Izinkan generate gambar AI (1 gambar per klik, memakai kuota AI sistem)</span>
             </label>
-
-            <div class="form-group ai-source-image-field">
-              <label for="aiImageProviderSelect">Provider Gambar</label>
-              <select id="aiImageProviderSelect" onchange="ubahProviderGambarAI(this.value)">
-                <option value="inherit">Ikuti provider teks aktif</option>
-                <option value="gemini">Gemini khusus gambar</option>
-                <option value="openai">OpenAI-compatible khusus gambar</option>
-                <option value="cloudflare">Cloudflare Workers AI</option>
-                <option value="huggingface">Hugging Face Inference</option>
-                <option value="nvidia">NVIDIA NIM</option>
-              </select>
+            <p class="ai-note">Klik Gunakan pada provider gambar yang ingin dipakai.</p>
+            <div class="ai-provider-grid" id="aiImageProviderGrid"></div>
+            <div class="ai-actions">
+              <button type="button" class="btn-mini" id="btnTestAiImage" onclick="tesKesiapanAiImage()">Periksa Provider Gambar</button>
             </div>
-            <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: pakai kredensial provider teks aktif — pilih model gambarnya di bawah ini. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
+            <p class="ai-status" id="aiImageStatus" aria-live="polite"></p>
+          </section>
 
-            <div id="inheritGeminiImageFields" style="display:none">
-              <div class="form-group inherit-image-field">
-                <label for="selGeminiImageModel">Model Gambar Gemini (bila gambar mengikuti teks)</label>
-                <select id="selGeminiImageModel" onchange="ubahPilihanModel('gemini', 'image')"></select>
-              </div>
-              <div class="form-group inherit-image-field" id="wrapGeminiImageCustom" style="display:none">
-                <label for="inpGeminiImageModel">Model Gambar Gemini Custom</label>
-                <input type="text" id="inpGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
-              </div>
-            </div>
-
-            <div id="inheritOpenAiImageFields" style="display:none">
-              <div class="form-group inherit-image-field">
-                <label for="selOpenAiImageModel">Model Gambar (bila gambar mengikuti teks)</label>
-                <select id="selOpenAiImageModel" onchange="ubahPilihanModel('openai', 'image')"></select>
-              </div>
-              <div class="form-group inherit-image-field" id="wrapOpenAiImageCustom" style="display:none">
-                <label for="inpOpenAiImageModel">Model Gambar Custom</label>
-                <input type="text" id="inpOpenAiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
-              </div>
-            </div>
-
-            <div id="dedicatedGeminiImageFields" style="display:none">
-              <div class="form-group">
-                <label for="inpDedicatedGeminiImageApiKey">Gemini API Key (gambar khusus)</label>
-                <div class="key-row">
-                  <input type="password" id="inpDedicatedGeminiImageApiKey" autocomplete="off" placeholder="Tempel API key khusus gambar" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpDedicatedGeminiImageApiKey', this)">Tampilkan</button>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="selDedicatedGeminiImageModel">Model Gambar Gemini</label>
-                <select id="selDedicatedGeminiImageModel" onchange="ubahPilihanModel('dedicated-gemini', 'image')"></select>
-              </div>
-              <div class="form-group" id="wrapDedicatedGeminiImageCustom" style="display:none">
-                <label for="inpDedicatedGeminiImageModel">Model Gambar Gemini Custom</label>
-                <input type="text" id="inpDedicatedGeminiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
-              </div>
-            </div>
-
-            <div id="dedicatedOpenAiImageFields" style="display:none">
-              <div class="form-group">
-                <label for="inpDedicatedOpenAiImageBaseUrl">Base URL Gambar</label>
-                <input type="url" id="inpDedicatedOpenAiImageBaseUrl" placeholder="https://api.openai.com/v1" />
-              </div>
-              <div class="form-group">
-                <label for="inpDedicatedOpenAiImageApiKey">API Key Gambar</label>
-                <div class="key-row">
-                  <input type="password" id="inpDedicatedOpenAiImageApiKey" autocomplete="off" placeholder="Tempel API key khusus gambar" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpDedicatedOpenAiImageApiKey', this)">Tampilkan</button>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="selDedicatedOpenAiImageModel">Model Gambar</label>
-                <select id="selDedicatedOpenAiImageModel" onchange="ubahPilihanModel('dedicated-openai', 'image')"></select>
-              </div>
-              <div class="form-group" id="wrapDedicatedOpenAiImageCustom" style="display:none">
-                <label for="inpDedicatedOpenAiImageModel">Model Gambar Custom</label>
-                <input type="text" id="inpDedicatedOpenAiImageModel" placeholder="Tulis nama model gambar persis dari provider Anda" />
-              </div>
-            </div>
-
-            <div id="cloudflareImageFields" style="display:none">
-              <div class="form-group">
-                <label for="inpCloudflareAccountId">Cloudflare Account ID</label>
-                <input type="text" id="inpCloudflareAccountId" autocomplete="off" placeholder="Account ID Cloudflare Anda" />
-              </div>
-              <div class="form-group">
-                <label for="inpCloudflareApiToken">Cloudflare API Token</label>
-                <div class="key-row">
-                  <input type="password" id="inpCloudflareApiToken" autocomplete="off" placeholder="Tempel token Workers AI Anda" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpCloudflareApiToken', this)">Tampilkan</button>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="selCloudflareImageModel">Model Gambar Cloudflare</label>
-                <select id="selCloudflareImageModel" onchange="ubahPilihanModel('cloudflare', 'image')"></select>
-              </div>
-              <div class="form-group" id="wrapCloudflareImageCustom" style="display:none">
-                <label for="inpCloudflareImageModel">Model Gambar Cloudflare Custom</label>
-                <input type="text" id="inpCloudflareImageModel" placeholder="Contoh: @cf/black-forest-labs/flux-1-schnell" />
-              </div>
-            </div>
-
-            <div id="huggingfaceImageFields" style="display:none">
-              <div class="form-group">
-                <label for="inpHfApiToken">Hugging Face Token</label>
-                <div class="key-row">
-                  <input type="password" id="inpHfApiToken" autocomplete="off" placeholder="Tempel token Hugging Face Anda" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpHfApiToken', this)">Tampilkan</button>
-                </div>
-                <p class="ai-note">Tempel token saja (tanpa awalan “Bearer ”). Token fine-grained perlu izin Inference Providers dan akses ke model yang dipilih.</p>
-              </div>
-              <div class="form-group">
-                <label for="inpHfBaseUrl">Hugging Face Base URL</label>
-                <input type="url" id="inpHfBaseUrl" value="https://router.huggingface.co/hf-inference/models" />
-              </div>
-              <div class="form-group">
-                <label for="selHfImageModel">Model Gambar Hugging Face</label>
-                <select id="selHfImageModel" onchange="ubahPilihanModel('huggingface', 'image')"></select>
-              </div>
-              <div class="form-group" id="wrapHfImageCustom" style="display:none">
-                <label for="inpHfImageModel">Model Gambar Hugging Face Custom</label>
-                <input type="text" id="inpHfImageModel" placeholder="Contoh: black-forest-labs/FLUX.1-schnell" />
-              </div>
-            </div>
-
-            <div id="nvidiaImageFields" style="display:none">
-              <div class="form-group">
-                <label for="inpNvidiaApiKey">NVIDIA API Key</label>
-                <div class="key-row">
-                  <input type="password" id="inpNvidiaApiKey" autocomplete="off" placeholder="Tempel API key NVIDIA Anda" />
-                  <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpNvidiaApiKey', this)">Tampilkan</button>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="selNvidiaImageModel">Model Gambar NVIDIA</label>
-                <select id="selNvidiaImageModel" onchange="ubahPilihanModel('nvidia', 'image')"></select>
-              </div>
-              <div class="form-group" id="wrapNvidiaImageCustom" style="display:none">
-                <label for="inpNvidiaImageModel">Model Gambar NVIDIA Custom</label>
-                <input type="text" id="inpNvidiaImageModel" placeholder="Contoh: black-forest-labs/flux1-schnell" />
-              </div>
-            </div>
-
-            <div class="ai-actions-group" id="aiImageActions">
-              <div class="ai-actions">
-                <button type="button" class="btn-mini btn-accent" id="btnSimpanAiImage" onclick="simpanAiImage()">Simpan AI Image</button>
-                <button type="button" class="btn-mini" id="btnTestAiImage" onclick="tesKesiapanAiImage()">Periksa Kesiapan Image</button>
-                <button type="button" class="btn-mini btn-reset" id="btnHapusKunciImage" onclick="hapusKunciGambarAI()">Hapus Kunci Image</button>
-              </div>
-              <p class="ai-note">Periksa kesiapan image memverifikasi langsung ke provider (kunci diterima dan model terdaftar) tanpa membuat poster. Khusus Hugging Face disertai satu inference mini 256px sebagai bukti izinnya.</p>
-              <p class="ai-status ai-dirty-status" id="aiDirtyImageStatus" aria-live="polite"></p>
-            </div>
-            </section>
-
-            <p class="ai-note">
-              API key hanya disimpan di <code>localStorage</code> perangkat ini. Kunci tidak dikirim ke Content Automator,
-              tidak disimpan ke database, dan tidak ikut diekspor. Panggilan AI langsung dari browser Anda ke provider pilihan Anda.
-            </p>
-            <p class="ai-status" id="aiKeyStatus" aria-live="polite">Belum ada API key tersimpan di perangkat ini.</p>
-            <details class="prompt-preview">
-              <summary>Pratinjau prompt yang akan dikirim</summary>
-              <textarea id="aiPromptPreview" rows="9" readonly aria-label="Pratinjau prompt yang akan dikirim"></textarea>
-              <p class="ai-note">Pratinjau mengikuti isian Brand Kit dan brief saat ini. Foto produk hanya dikirim sebagai referensi bila model gambar Gemini digunakan dan Anda memilih mode AI bergambar.</p>
-            </details>
-          </div>
-        </details>
+          <p class="ai-note">
+            Kunci API provider dikelola pemilik di server (Supabase Edge Function Secrets). Kunci tidak pernah
+            dikirim ke browser, tidak disimpan di database, dan tidak bisa diunduh pengguna.
+          </p>
+          <p class="ai-status" id="aiKeyStatus" aria-live="polite">AI sistem hanya untuk akun yang masuk.</p>
+          <details class="prompt-preview">
+            <summary>Pratinjau prompt yang akan dikirim</summary>
+            <textarea id="aiPromptPreview" rows="9" readonly aria-label="Pratinjau prompt yang akan dikirim"></textarea>
+            <p class="ai-note">Pratinjau mengikuti isian Brand Kit dan brief saat ini. Foto produk hanya dikirim sebagai referensi bila provider gambar mendukung dan Anda memilih mode AI bergambar.</p>
+          </details>
+        </div>
+      </details>
     </section>
     </section>
 
@@ -734,7 +528,7 @@
       <div class="page-head">
         <p class="page-kicker">Akun</p>
         <h2 class="page-title" id="judulHalamanAkun" tabindex="-1">Simpan data Anda ke akun</h2>
-        <p class="page-desc">Login bersifat opsional. Tanpa akun, semua fitur tetap berjalan dan data hanya tersimpan di perangkat ini. Masuk hanya bila Anda ingin Brand Kit, jadwal, dan proyek tersimpan di database akun Anda.</p>
+        <p class="page-desc">Login opsional untuk menyimpan data, tetapi wajib untuk AI Text/Image sistem. Tanpa akun, data hanya tersimpan di perangkat ini dan mode DEMO/WebLLM tetap berjalan. Masuk bila Anda ingin memakai AI atau menyimpan Brand Kit, jadwal, dan proyek di database akun.</p>
       </div>
       <div class="akun-layout">
         <section class="panel akun-panel">
@@ -757,7 +551,7 @@
               <button type="button" class="btn-mini btn-reset" id="btnKeluarAkun" onclick="keluarAkun()" style="display:none">Keluar</button>
             </div>
           </form>
-          <p class="ai-note">Hanya akun yang sudah ada di database yang dapat masuk — pendaftaran pengguna baru dinonaktifkan di halaman ini dan akun hanya dibuat pemilik melalui Supabase Auth. Sesi masuk tersimpan di perangkat ini; jangan masuk di perangkat publik dan klik Keluar bila selesai.</p>
+          <p class="ai-note">Hanya akun yang sudah ada di database yang dapat masuk — pendaftaran pengguna baru dinonaktifkan di halaman ini dan akun hanya dibuat pemilik melalui Supabase Auth. AI sistem juga memerlukan email akun di tabel <code>app_access</code>. Sesi masuk tersimpan di perangkat ini; jangan masuk di perangkat publik dan klik Keluar bila selesai.</p>
         </section>
 
         <section class="panel akun-panel">
@@ -765,7 +559,7 @@
             <span class="step-badge" aria-hidden="true">&#128451;&#65039;</span>
             <h2>Penyimpanan Akun (Database)</h2>
           </div>
-          <p class="side-panel-desc">Tindakan di bawah hanya bekerja setelah Anda masuk. Kunci API AI (BYOK) tidak pernah ikut disinkronkan dan tetap hanya di perangkat ini.</p>
+          <p class="side-panel-desc">Tindakan di bawah hanya bekerja setelah Anda masuk. Kunci provider AI dikelola pemilik di server dan tidak pernah masuk database akun.</p>
           <div class="akun-actions akun-actions-stack">
             <button type="button" class="btn-mini" id="btnSimpanBrandCloud" onclick="simpanBrandKitCloud()">Simpan Brand Kit Saat Ini ke Akun</button>
             <button type="button" class="btn-mini" id="btnMuatBrandCloud" onclick="muatBrandKitCloud()">Muat Brand Kit Terakhir dari Akun</button>
@@ -813,17 +607,17 @@
       <div class="info-grid">
         <article class="info-card">
           <h3>Apa yang sedang Anda coba?</h3>
-          <p>Halaman ini adalah ruang ujicoba publik. Tanpa kunci, poster dan caption dibuat engine lokal. Dengan AI BYOK aktif, caption dan design brief dibuat provider milik Anda, lalu teks produk/harga/CTA tetap ditimpakan secara akurat.</p>
+          <p>Halaman ini adalah ruang ujicoba publik. Tanpa akun, poster dan caption dibuat engine lokal. Dengan AI sistem aktif (setelah masuk dan memilih provider), caption dan design brief dibuat provider AI, lalu teks produk/harga/CTA tetap ditimpakan secara akurat.</p>
           <p>Belum ada auto-posting ke Instagram, Facebook, atau TikTok pada versi ini.</p>
         </article>
         <article class="info-card">
           <h3>Privasi &amp; data</h3>
-          <p>Akun cloud bersifat opsional. Tanpa akun, jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di <code>localStorage</code> browser perangkat ini. Bila Anda masuk ke akun Supabase, Brand Kit, jadwal, dan metadata proyek dapat disimpan ke akun Anda; API key AI tidak pernah ikut tersimpan di sana.</p>
-          <p>API key tidak dikirim ke Content Automator. Pada mode demo foto tidak diunggah; bila AI bergambar Gemini dipakai, prompt dan foto referensi dapat dikirim langsung dari browser Anda ke provider pilihan Anda.</p>
+          <p>Akun cloud bersifat opsional untuk data, tetapi wajib untuk AI Text/Image sistem. Tanpa akun, jadwal demo, tema, riwayat layout, dan pilihan mode AI disimpan di <code>localStorage</code> browser perangkat ini. Bila Anda masuk ke akun Supabase, Brand Kit, jadwal, dan metadata proyek dapat disimpan ke akun Anda; kunci provider AI tidak pernah tersimpan di database akun.</p>
+          <p>Kunci provider AI hanya ada di server (Supabase Edge Function Secrets) dan tidak pernah dikirim ke browser. Pada mode demo foto tidak diunggah; bila AI bergambar Gemini dipakai, prompt dan foto referensi dikirim lewat Edge Function ke provider AI.</p>
         </article>
         <article class="info-card">
           <h3>Roadmap pengembangan</h3>
-          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi, Fase B menambahkan AI BYOK, Fase C menghubungkan akun database Supabase, dan Fase D menghadirkan menu Mode (DEMO, WebLLM, AI Text, AI Text + Image, FULL AI), rasio Story/Reels, warna otomatis, layout otomatis, dan ekspor paket. Tahap terakhir adalah QA dan rilis v3.0 (Fase E).</p>
+          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi, Fase B menambahkan AI caption/poster (kini AI sistem lewat Edge Function), Fase C menghubungkan akun database Supabase, dan Fase D menghadirkan menu Mode (DEMO, WebLLM, AI Text, AI Text + Image, FULL AI), rasio Story/Reels, warna otomatis, layout otomatis, dan ekspor paket. Tahap terakhir adalah QA dan rilis v3.0 (Fase E).</p>
           <p><a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Baca roadmap v3.0 →</a></p>
         </article>
       </div>

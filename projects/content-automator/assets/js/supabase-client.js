@@ -4,8 +4,9 @@
   // ke Supabase Auth + PostgREST dari browser memakai anon key publik dari
   // config.js. Anon key aman terekspos di frontend karena Row Level Security
   // (lihat supabase/schema.sql) membatasi setiap baris hanya untuk pemiliknya.
-  // API key provider AI (BYOK) TIDAK PERNAH ikut modul ini dan tidak pernah
-  // disinkronkan — ia tetap hanya di localStorage perangkat pengguna.
+  // AI sistem: kunci provider AI hanya ada di secret Edge Function ai-proxy
+  // (tidak pernah di repo, database, atau browser). Modul ini hanya mengirim
+  // access token user yang sedang login ke fungsi tersebut.
   const cfg = window.ContentAutomatorConfig || {};
   const SESSION_KEY = cfg.STORAGE_SUPABASE_SESSION_KEY || "ca_supabase_session_v1";
 
@@ -352,6 +353,75 @@
     clearSession();
   }
 
+  // --- AI sistem (managed AI) ------------------------------------------------
+  // Katalog provider dapat dibaca publik (hanya metadata, tanpa kunci).
+  async function listAiProviders() {
+    if (!isConfigured()) throw makeError("Akun cloud belum dikonfigurasi pemilik situs.");
+    const rows = await request(
+      "/rest/v1/ai_providers?enabled=eq.true&order=sort_order.asc&select=id,kind,label,model,notes"
+    );
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  // Mengembalikan status izin akun untuk memakai AI sistem.
+  async function checkAiAccess() {
+    if (!isConfigured()) return { allowed: false, reason: "not-configured" };
+    const usr = getUser();
+    if (!usr || !usr.email) return { allowed: false, reason: "signed-out" };
+    try {
+      await refreshSessionIfNeeded();
+      const rows = await request(
+        "/rest/v1/app_access?select=email&email=eq." + encodeURIComponent(usr.email.toLowerCase()),
+        { auth: true }
+      );
+      return Array.isArray(rows) && rows.length
+        ? { allowed: true, reason: "allowed" }
+        : { allowed: false, reason: "not-listed" };
+    } catch (err) {
+      return {
+        allowed: false,
+        reason: "error",
+        message: friendlyMessage(err, "Tidak dapat memeriksa izin akun.")
+      };
+    }
+  }
+
+  // Satu-satunya jalur panggilan AI eksternal. Kunci provider tetap di server.
+  async function callAiProxy(payload) {
+    requireReady();
+    await refreshSessionIfNeeded();
+    if (!session || !session.access_token) throw makeError("Sesi akun tidak tersedia. Masuk lagi.");
+    const fn = cfg.AI_PROXY_FUNCTION || "ai-proxy";
+    let resp;
+    try {
+      resp = await fetch(baseUrl() + "/functions/v1/" + fn, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.SUPABASE_ANON_KEY || "",
+          Authorization: "Bearer " + session.access_token
+        },
+        body: JSON.stringify(payload || {})
+      });
+    } catch (_) {
+      throw makeError("Tidak dapat menghubungi layanan AI. Periksa koneksi internet Anda lalu coba lagi.");
+    }
+    let data = null;
+    try {
+      const text = await resp.text();
+      data = text ? JSON.parse(text) : null;
+    } catch (_) {
+      data = null;
+    }
+    if (!resp.ok) {
+      const msg =
+        (data && (data.error || data.message)) ||
+        "Layanan AI mengembalikan kesalahan " + resp.status + ".";
+      throw makeError(String(msg).slice(0, 320));
+    }
+    return data;
+  }
+
   // --- UI ---------------------------------------------------------------------
   function setDisabled(id, disabled) {
     const node = el(id);
@@ -366,8 +436,8 @@
       statusEl.textContent = !conf
         ? "Akun cloud belum dikonfigurasi pemilik situs. Semua data trial tetap tersimpan lokal di perangkat ini; fitur akun akan aktif setelah SUPABASE_URL dan anon key diisi di config.js."
         : usr
-          ? "Masuk sebagai " + (usr.email || usr.id) + ". Brand Kit, jadwal, dan proyek hasil generate dapat disimpan ke akun ini. Kunci API AI tidak pernah ikut disinkronkan."
-          : "Belum masuk. Login bersifat opsional — tanpa akun, seluruh fitur tetap berjalan dengan data lokal di perangkat ini.";
+          ? "Masuk sebagai " + (usr.email || usr.id) + ". Brand Kit, jadwal, dan proyek hasil generate dapat disimpan ke akun ini. AI sistem memakai kunci provider milik pemilik di server dan hanya untuk akun yang diizinkan."
+          : "Belum masuk. Login bersifat opsional untuk menyimpan data dan wajib untuk AI Text/Image sistem. Mode DEMO dan WebLLM tetap berjalan tanpa akun.";
     }
     const sidebarEl = el("sidebarAkunStatus");
     if (sidebarEl) {
@@ -712,6 +782,9 @@
     fetchAllAccountData,
     deleteAllCloudData,
     deleteAccount,
+    listAiProviders,
+    checkAiAccess,
+    callAiProxy,
     updateUI
   };
 

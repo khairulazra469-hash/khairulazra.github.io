@@ -1,68 +1,98 @@
 # Troubleshooting — Content Automator (Trial Publik v2.22)
 
-Pesan error aplikasi sengaja dibedakan menurut penyebabnya. Gunakan tabel di
-bawah untuk mencocokkan gejala dengan solusi.
+Pesan error aplikasi sengaja dibedakan menurut penyebabnya. AI Text/Image kini
+memakai Edge Function `ai-proxy` di Supabase, jadi error bisa berasal dari
+akun, allowlist, secret server, katalog model, atau provider itu sendiri.
 
-> Jangan pernah menempelkan API key ke laporan masalah, tangkapan layar publik,
-> atau percakapan dengan pihak lain. Hapus kunci dari perangkat bila ragu.
+> Jangan pernah menempelkan API key atau token ke laporan masalah, tangkapan
+> layar publik, atau percakapan dengan pihak lain.
 
-## AI teks
+## AI teks (AI sistem)
 
 | Gejala / pesan | Penyebab umum | Solusi |
 |---|---|---|
-| “API key … belum diisi” | Kunci belum disimpan untuk provider aktif | Isi kunci di grup **AI Text**, lalu klik **Simpan AI Text** |
-| “Model teks … belum diisi” | Model kosong atau opsi custom kosong | Pilih model dari dropdown atau isi nama model persis |
-| “API key ditolak atau tidak memiliki izin” (401/403) | Kunci salah, kedaluwarsa, atau model tidak diizinkan | Buat kunci baru di provider, periksa model, simpan ulang |
-| “Model/endpoint tidak ditemukan” (404) | Nama model atau base URL salah | Periksa nama model persis dan base URL (akhiri dengan `/v1` bila provider meminta) |
-| “Base URL … belum valid” | URL kosong atau bukan `https://` | Isi URL lengkap, mis. `https://api.groq.com/openai/v1` |
-| “Kuota atau rate limit … habis” (429) | Kuota/limit provider tercapai | Tunggu, ganti model, atau pakai mode DEMO |
-| “Tidak dapat menghubungi … (jaringan/CORS)” | Provider memblokir CORS dari browser atau jaringan mati | Coba provider lain yang mendukung CORS; periksa koneksi; lihat bagian CORS |
-| “Respons AI tidak dapat dibaca sebagai JSON” | Model tidak mengikuti format JSON | Coba model lain atau ulangi; sistem otomatis jatuh ke caption lokal |
+| “Masuk ke akun dulu untuk memakai AI sistem” | Belum login | Masuk dari halaman **Akun**. Mode DEMO dan WebLLM tetap bisa tanpa login |
+| “Pilih provider AI Text dulu…” | Belum ada provider aktif | Buka **Mode**, klik **Gunakan** pada provider teks |
+| “Akun ini belum diizinkan memakai AI” | Email tidak ada di tabel `app_access` | Pemilik menambahkan email ke `app_access` (lihat `supabase/managed-ai.sql`) |
+| “Kunci server … belum dipasang” | Secret Edge Function kosong | Pemilik mengisi secret di Dashboard Supabase → Edge Functions → Secrets |
+| “Gemini gagal (HTTP 404)…” | Nama model di `ai_providers` salah | Perbarui kolom `model` baris provider di SQL Editor |
+| “Provider gagal (HTTP 401/403)” | Kunci server salah/kedaluwarsa | Pemilik mengganti secret provider |
+| “Kuota atau rate limit” (429) | Limit provider tercapai | Tunggu, ganti provider di halaman Mode, atau pakai DEMO/WebLLM |
+| “Respons AI tidak dapat dibaca sebagai JSON” | Model tidak mengikuti format JSON | Ulangi atau ganti model; sistem otomatis jatuh ke caption lokal |
 | “Caption AI belum lengkap (harus 3 variasi)” | Model mengembalikan kurang dari 3 caption | Ulangi atau ganti model; caption lokal tetap dipakai |
 | “Design brief AI tidak memiliki visual prompt” | Respons brief tidak lengkap | Ulangi; poster lokal tetap dipakai |
 
-**Tips:** tombol **Tes Koneksi Text** memanggil provider dengan prompt kecil dan
-melaporkan hasil nyata. Tombol ini memakai isian form saat ini; klik **Simpan AI
-Text** bila ingin konfigurasi itu dipakai untuk Generate.
+**Tips:** tombol **Tes Provider Teks** memanggil provider aktif lewat server
+dengan prompt kecil dan melaporkan hasil nyata.
 
 ## AI gambar
 
 | Gejala / pesan | Penyebab umum | Solusi |
 |---|---|---|
-| “Izin generate gambar AI belum aktif” | Checkbox izin belum dicentang | Centang **Izinkan generate gambar AI** di grup **AI Image**, lalu simpan |
-| “Model gambar … belum diisi” | Model gambar kosong | Pilih model gambar atau isi nama custom |
-| “Kunci/token gambar … belum diisi” | Kredensial provider gambar kosong | Isi kredensial khusus gambar atau pilih provider lain |
-| “Poster Lokal” / gambar tidak dipanggil | Mode teks-only atau `posterMode` lokal | Pilih mode **AI Text + Image Generate** atau **FULL AI** |
-| “Provider tidak mengembalikan gambar…” | Model tidak mendukung output gambar / format respons berbeda | Coba model gambar lain atau provider lain; poster lokal tetap tersedia |
-| “Gambar hasil AI tidak dapat dimuat di browser” | URL gambar memblokir hotlink/CORS | Unduh lewat provider lain atau pakai poster lokal |
-| Unduh PNG/ZIP gagal | Canvas tercemar gambar lintas-origin | Pilih varian poster lokal atau provider gambar yang mengizinkan CORS |
-| Hasil gambar selalu gagal di Hugging Face | Token/model bermasalah | Lihat bagian Hugging Face |
+| “Izin generate gambar AI belum aktif” | Checkbox izin belum dicentang | Centang **Izinkan generate gambar AI** di halaman Mode |
+| “Pilih provider AI Image dulu…” | Belum ada provider gambar aktif | Klik **Gunakan** pada kartu provider gambar |
+| “Poster Lokal” / gambar tidak dipanggil | Mode teks-only | Pilih mode **AI Text + Image Generate** atau **FULL AI** |
+| “Provider tidak mengembalikan gambar…” | Model tidak menghasilkan gambar | Klik **Periksa Provider Gambar**, lalu ganti model/provider |
+| “Model … tidak ada dalam daftar model” | Nama model salah atau tidak tersedia untuk kunci server | Perbarui baris `ai_providers` sesuai model yang benar-benar tersedia |
+| Hasil gambar selalu gagal di Hugging Face | Token/akses model bermasalah | Lihat bagian Hugging Face |
+| Unduh PNG/ZIP gagal | Canvas tercemar | Pilih varian poster lokal atau ulangi generate |
 
-**Periksa Kesiapan Image** memverifikasi kunci dan model ke provider tanpa
-membuat poster (khusus Hugging Face disertai satu inference mini 256 px). Kata
-“terverifikasi” hanya muncul bila pemeriksaan itu benar-benar berhasil. Satu
-klik generate selalu membuat **satu gambar** untuk menghemat kuota.
+Satu klik generate selalu membuat **satu gambar** untuk menghemat kuota.
 
 ## Hugging Face
 
 | Pesan | Arti | Tindakan |
 |---|---|---|
-| “Token Hugging Face tidak valid atau kedaluwarsa” | Token salah/kedaluwarsa | Buat token baru di `huggingface.co/settings/tokens` (Fine-grained, izin Inference) |
-| “Model … gated/terbatas” | Lisensi model belum disetujui akun pemilik token | Buka halaman model, setujui syarat, coba lagi |
-| “Token diterima, tetapi ditolak untuk inference/model ini” | Token tidak punya izin Inference/akses model | Aktifkan izin Inference atau pilih model yang dapat diakses |
-| “Model sedang dimuat di server” (503) | Model cold start | Tunggu lalu coba lagi |
+| “Hugging Face gagal (HTTP 401)” | `HF_TOKEN` salah/kedaluwarsa | Buat token baru (Fine-grained, izin Inference Providers) lalu ganti secret |
+| “Model … gated/terbatas” | Lisensi model belum disetujui | Buka halaman model, setujui syarat dengan akun pemilik token |
+| “403 / ditolak untuk inference” | Token tanpa izin Inference/akses model | Aktifkan izin Inference atau pilih model lain |
+| “503 / sedang dimuat” | Model cold start | Tunggu lalu coba lagi |
+
+## Cloudflare Workers AI
+
+Butuh dua secret: `CLOUDFLARE_ACCOUNT_ID` dan `CLOUDFLARE_AI_TOKEN`. Token harus
+punya izin Workers AI. Bila model tidak ditemukan, periksa nama model persis
+(contoh: `@cf/black-forest-labs/flux-1-schnell`).
+
+## Gemini Image
+
+- Pastikan model yang dipilih memang model **image-capable** (contoh keluarga
+  `gemini-*-image`), bukan model teks biasa.
+- Model `imagen-*` memakai endpoint `:predict` dan rasio 3:4 / 9:16, bukan 4:5.
+- Foto produk hanya dikirim sebagai referensi pada adapter Gemini.
 
 ## CORS dan browser
 
-Provider eksternal hanya dapat dipanggil dari browser bila mengizinkan CORS.
-Gejalanya: pesan jaringan/CORS, atau permintaan gagal tanpa respons yang terbaca
-di DevTools (tab Network). Yang dapat dilakukan:
+Browser tidak lagi memanggil provider AI secara langsung: semua lewat Edge
+Function, sehingga CORS provider tidak lagi menjadi masalah. Bila muncul error
+jaringan:
 
-1. Pakai provider/model yang memang mendukung pemanggilan dari browser.
-2. Coba mode OpenAI-compatible hanya bila endpoint-nya mengizinkan CORS.
-3. Jalankan **Tes Koneksi** untuk memastikan status nyata, bukan tebakan.
-4. Bila tetap diblokir, gunakan DEMO/WebLLM atau provider lain. Content Automator
-   tidak memiliki server perantara yang bisa memanggil provider untuk Anda.
+1. Pastikan fungsi `ai-proxy` sudah dideploy ke proyek Supabase yang benar.
+2. Pastikan `SUPABASE_URL` dan anon key di `assets/js/config.js` sesuai proyek.
+3. Bila dipanggil dari domain lain, tambahkan origin itu ke secret
+   `ALLOWED_ORIGINS` (dipisah koma).
+4. Cek **DevTools → Network**: respons fungsi berisi pesan JSON yang jelas.
+
+## Deploy Edge Function dan SQL
+
+```bash
+# Dari folder projects/content-automator
+supabase login
+supabase link --project-ref <ref-proyek>
+supabase functions deploy ai-proxy --no-verify-jwt
+supabase secrets set GEMINI_API_KEY=... GROQ_API_KEY=... HF_TOKEN=... \
+  CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_AI_TOKEN=...
+```
+
+Lalu jalankan `supabase/schema.sql` dan `supabase/managed-ai.sql` di SQL Editor.
+
+| Gejala | Solusi |
+|---|---|
+| “Tabel app_access belum siap” | Jalankan `supabase/managed-ai.sql` |
+| “Tabel ai_providers belum siap” | Jalankan `supabase/managed-ai.sql` |
+| “Adapter untuk provider … belum tersedia” | Provider id belum didaftarkan di `ADAPTERS` pada Edge Function |
+| 401 saat memanggil fungsi | Sesi kedaluwarsa; masuk ulang |
+| 403 dari fungsi | Email akun belum ada di `app_access` |
 
 ## WebLLM / WebGPU
 
@@ -74,36 +104,36 @@ di DevTools (tab Network). Yang dapat dilakukan:
 | Ingin menghemat ruang | Klik **Hapus Cache Model** di halaman Mode |
 | Hasil caption aneh | Model kecil terbatas; caption lokal tetap tersedia sebagai cadangan |
 
+WebLLM dan DEMO tidak memerlukan login.
+
 ## Login dan akun (Supabase)
 
 | Gejala | Solusi |
 |---|---|
 | “Email atau kata sandi salah” | Hanya akun yang sudah dibuat pemilik yang dapat masuk; periksa email/kata sandi |
-| “Tabel database … belum dibuat” | Pemilik harus menjalankan `supabase/schema.sql` di SQL Editor proyek Supabase |
+| “Tabel database … belum dibuat” | Pemilik harus menjalankan `supabase/schema.sql` di SQL Editor |
 | “Sesi akun kedaluwarsa” | Masuk ulang dari halaman Akun |
 | “Akun cloud belum dikonfigurasi” | `SUPABASE_URL`/anon key kosong di `assets/js/config.js` |
-| Data tidak muncul di perangkat lain | Tanpa akun, data hanya lokal; dengan akun, hanya Brand Kit/jadwal/metadata proyek yang tersinkron |
+| Login berhasil tetapi AI ditolak | Tambahkan email ke `app_access` |
 
-Jangan pernah memakai `service_role` key di frontend. Kunci yang dipakai aplikasi
-hanya anon/publishable key, dan keamanannya bergantung pada Row Level Security.
+Pendaftaran akun baru sengaja dinonaktifkan. Jangan pernah memakai
+`service_role` key di frontend; kunci itu hanya boleh ada di server/Edge
+Function.
 
 ## Data hilang atau tidak tersimpan
 
 - Data trial tersimpan **per browser dan per perangkat** di `localStorage`.
   Mode incognito, pembersihan data situs, atau pembaruan privasi browser dapat
   menghapusnya.
-- API key tidak ikut diekspor dan tidak tersinkron ke akun.
+- Tidak ada kunci provider di perangkat; jangan mencari API key di localStorage.
 - Jadwal dari akun mengganti jadwal lokal setelah konfirmasi; ekspor JSON dulu
   bila ingin menyimpan salinan.
-- Muat ulang halaman setelah menyimpan konfigurasi AI bila status tampak belum
-  berubah.
 
 ## Unduhan
 
 - **PNG:** pastikan poster sedang tampil di kanvas utama dan bukan varian AI
   yang gambarnya memblokir canvas.
-- **Paket ZIP:** berisi PNG, caption terpilih, dan metadata JSON; API key tidak
-  pernah ikut.
+- **Paket ZIP:** berisi PNG, caption terpilih, dan metadata JSON.
 - **Ekspor JSON jadwal:** tersedia di halaman Jadwal.
 
 ## Masih bermasalah?
