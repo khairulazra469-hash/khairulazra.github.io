@@ -146,6 +146,19 @@
       .slice(0, maxLength || 1500);
   }
 
+  // Kunci/token sering ditempel dengan awalan "Bearer ", tanda kutip, spasi,
+  // atau karakter zero-width. Bersihkan agar header Authorization valid.
+  function normalizeSecret(value, maxLength) {
+    let v = String(value == null ? "" : value)
+      .replace(/[\u200b-\u200d\u2060\ufeff]/g, "")
+      .trim();
+    v = v.replace(/^["'`\s]+|["'`\s]+$/g, "");
+    v = v.replace(/^Bearer[\s:]+/i, "");
+    v = v.replace(/^["'`\s]+|["'`\s]+$/g, "");
+    v = v.replace(/\s+/g, "");
+    return v.slice(0, maxLength || 600);
+  }
+
   function aiError(message, code) {
     const err = new Error(message);
     err.code = code || "AI_PROVIDER_ERROR";
@@ -249,26 +262,26 @@
     const pick = (id) => (src[id] && typeof src[id] === "object" ? src[id] : {});
     return {
       gemini: {
-        apiKey: safeString(pick("gemini").apiKey || "", 600),
+        apiKey: normalizeSecret(pick("gemini").apiKey || "", 600),
         imageModel: safeString(pick("gemini").imageModel || defaults.gemini.imageModel, 220)
       },
       openai: {
         baseUrl: normalizeBaseUrl(pick("openai").baseUrl || ""),
-        apiKey: safeString(pick("openai").apiKey || "", 600),
+        apiKey: normalizeSecret(pick("openai").apiKey || "", 600),
         imageModel: safeString(pick("openai").imageModel || defaults.openai.imageModel, 220)
       },
       cloudflare: {
         accountId: safeString(pick("cloudflare").accountId || "", 120),
-        apiToken: safeString(pick("cloudflare").apiToken || pick("cloudflare").apiKey || "", 600),
+        apiToken: normalizeSecret(pick("cloudflare").apiToken || pick("cloudflare").apiKey || "", 600),
         imageModel: safeString(pick("cloudflare").imageModel || defaults.cloudflare.imageModel, 260)
       },
       huggingface: {
-        apiToken: safeString(pick("huggingface").apiToken || pick("huggingface").apiKey || "", 600),
+        apiToken: normalizeSecret(pick("huggingface").apiToken || pick("huggingface").apiKey || "", 600),
         baseUrl: normalizeBaseUrl(pick("huggingface").baseUrl || defaults.huggingface.baseUrl),
         imageModel: safeString(pick("huggingface").imageModel || defaults.huggingface.imageModel, 260)
       },
       nvidia: {
-        apiKey: safeString(pick("nvidia").apiKey || pick("nvidia").apiToken || "", 600),
+        apiKey: normalizeSecret(pick("nvidia").apiKey || pick("nvidia").apiToken || "", 600),
         imageModel: safeString(pick("nvidia").imageModel || defaults.nvidia.imageModel, 260)
       }
     };
@@ -286,7 +299,7 @@
     const p = provider && typeof provider === "object" ? provider : {};
     const out = {
       label: safeString(p.label || base.label || id, 80),
-      apiKey: safeString(p.apiKey || "", 600),
+      apiKey: normalizeSecret(p.apiKey || "", 600),
       textModel: safeString(p.textModel || base.textModel || "", 220),
       imageModel: safeString(p.imageModel || "", 220)
     };
@@ -656,7 +669,7 @@
       raw.includes("bad credentials")
     ) {
       return aiError(
-        `Token Hugging Face tidak valid atau kedaluwarsa. Buat token baru di huggingface.co/settings/tokens (jenis Fine-grained dengan izin Inference), lalu simpan ulang pada grup AI Image. ${detail}`.trim(),
+        `Token Hugging Face tidak valid atau kedaluwarsa. Buat token baru di huggingface.co/settings/tokens (Fine-grained, izin Inference Providers dan akses ke model yang dipilih), pastikan token tersalin utuh, lalu simpan ulang pada grup AI Image. ${detail}`.trim(),
         "AI_HF_TOKEN_INVALID"
       );
     }
@@ -667,14 +680,16 @@
       raw.includes("need to agree") ||
       raw.includes("access to this model")
     ) {
+      const modelUrl = config && config.imageModel ? `https://huggingface.co/${config.imageModel}` : "halaman model Hugging Face";
       return aiError(
-        `Model Hugging Face ini gated/terbatas. Buka halaman modelnya, setujui syarat lisensi dengan akun pemilik token, lalu gunakan lagi. ${detail}`.trim(),
+        `Model Hugging Face ini gated/terbatas. Buka ${modelUrl} , setujui syarat lisensi dengan akun pemilik token, lalu gunakan lagi. ${detail}`.trim(),
         "AI_HF_GATED"
       );
     }
     if (status === 403) {
+      const modelUrl = config && config.imageModel ? `https://huggingface.co/${config.imageModel}` : "halaman model Hugging Face";
       return aiError(
-        `Token Hugging Face diterima, tetapi ditolak untuk inference/model ini. Pastikan token fine-grained memiliki izin Inference dan akses ke model yang dipilih. ${detail}`.trim(),
+        `Token Hugging Face diterima, tetapi ditolak untuk inference/model ini. Pastikan token fine-grained memiliki izin Inference dan akses ke model yang dipilih (${modelUrl}). ${detail}`.trim(),
         "AI_HF_FORBIDDEN"
       );
     }
@@ -843,7 +858,7 @@
 
     if (c.id === "gemini") {
       const json = await fetchJson(
-        "https://generativelanguage.googleapis.com/v1beta/models",
+        "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",
         { method: "GET", headers: { "x-goog-api-key": c.apiKey } },
         c,
         20000
@@ -891,16 +906,13 @@
       // 1) Token benar-benar valid? (menangkap token salah/kedaluwarsa)
       const who = await fetchJson("https://huggingface.co/api/whoami-v2", { method: "GET", headers }, c, 20000);
       const whoName = (who && (who.name || who.email)) || "akun token";
-      // 2) Repo model ada dan tidak gated?
+      // 2) Repo model ada? Status `gated` adalah properti repo, bukan status
+      // akses akun: akun yang sudah disetujui tetap melihat gated: "auto".
+      // Jangan gagal di sini — bukti akses sebenarnya adalah inference mini.
       const repoPath = String(c.imageModel).split("/").map(encodeURIComponent).join("/");
       const repo = await fetchJson(`https://huggingface.co/api/models/${repoPath}`, { method: "GET", headers }, c, 20000);
       if (!repo || !repo.id) throw notFound();
-      if (repo.gated) {
-        throw aiError(
-          `Model ${c.imageModel} bersifat gated (status ${repo.gated}). Buka halaman modelnya di Hugging Face, setujui syarat lisensi dengan akun ${whoName}, lalu periksa lagi.`,
-          "AI_HF_GATED"
-        );
-      }
+      const gatedStatus = repo.gated ? String(repo.gated) : "";
       // 3) Bukti akhir: satu inference mini 256px. Hanya dipanggil dari
       // tombol Periksa Kesiapan Image; hasilnya dibuang, bukan dipakai poster.
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -937,8 +949,11 @@
       try {
         if (resp.body && typeof resp.body.cancel === "function") await resp.body.cancel();
       } catch (_) {}
+      const gatedNote = gatedStatus
+        ? ` Model gated (${gatedStatus}) dan akses akun ${whoName} sudah diberikan.`
+        : "";
       return done(
-        `${c.label} terverifikasi bisa dipakai — token akun ${whoName} valid dan inference mini berhasil (${c.imageModel}).`
+        `${c.label} terverifikasi bisa dipakai — token akun ${whoName} valid dan inference mini berhasil (${c.imageModel}).${gatedNote}`
       );
     }
 
@@ -1110,7 +1125,9 @@
           headers: { "Content-Type": "application/json", "x-goog-api-key": config.apiKey },
           body: JSON.stringify({
             instances: [{ prompt }],
-            parameters: { sampleCount: 1, aspectRatio: "4:5" }
+            // Imagen tidak menerima rasio 4:5; 3:4 adalah portrait terdekat
+            // untuk feed dan 9:16 untuk Story/Reels.
+            parameters: { sampleCount: 1, aspectRatio: (data && data.ratio) === "story" ? "9:16" : "3:4" }
           })
         },
         config,
@@ -1215,7 +1232,7 @@
       return "";
     }
     if (typeof value === "object") {
-      const keys = ["b64_json", "bytesBase64Encoded", "image", "image_url", "url", "artifacts", "images", "data", "result"];
+      const keys = ["b64_json", "bytesBase64Encoded", "base64", "b64", "image", "image_url", "url", "artifacts", "images", "data", "result"];
       for (const key of keys) {
         if (key in value) {
           const found = findImageInJson(value[key], depth - 1);

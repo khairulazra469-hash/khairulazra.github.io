@@ -1197,6 +1197,85 @@
     renderMainPoster(data, null);
   };
 
+  // --- Muat kembali proyek dari akun ke Studio (Fase E/F-05) ----------------
+  function pisahCaptionTersimpan(raw) {
+    const text = String(raw || "").trim();
+    const idx = text.lastIndexOf("\n\n#");
+    if (idx >= 0) return { teks: text.slice(0, idx).trim(), hashtags: text.slice(idx + 2).trim() };
+    return { teks: text, hashtags: "" };
+  }
+
+  window.muatProyekKeStudio = function (project) {
+    const data = project && project.data && typeof project.data === "object" ? project.data : project || {};
+    const bk = data.brandKit && typeof data.brandKit === "object" ? data.brandKit : {};
+    setelNilaiInput("inpProduk", data.produk || "");
+    setelNilaiInput("inpHarga", data.harga || "");
+    setelNilaiInput("inpPeriode", data.periode || "");
+    setelNilaiInput("inpAudiens", data.audiens || "");
+    setelNilaiInput("inpBrand", data.brand || "");
+    setelNilaiInput("inpKota", data.kota || "");
+    setelNilaiInput("inpTanggalTayang", data.tanggalTayang || todayStr());
+    setelNilaiInput("inpPic", data.pic || "");
+    setelNilaiInput("inpKategori", bk.kategori || data.kategori || "");
+    setelNilaiInput("inpCta", bk.cta || data.cta || "");
+    setelNilaiInput("inpKontak", bk.kontak || data.kontak || "");
+    setelNilaiInput("inpWarnaUtama", bk.warnaUtama || data.warnaUtama || "#7f1d1d");
+    setelNilaiInput("inpWarnaAksen", bk.warnaAksen || data.warnaAksen || "#f87171");
+    setelNilaiInput("inpContohGaya", bk.contohGaya || data.contohGaya || "");
+    setelNilaiInput("inpLarangan", bk.larangan || data.larangan || "");
+    const pakaiWarna = document.getElementById("inpPakaiWarnaBrand");
+    if (pakaiWarna) pakaiWarna.checked = !!(bk.useBrandColors || data.useBrandColors);
+    const setSelect = (id, value) => {
+      const node = document.getElementById(id);
+      if (!node || !value) return;
+      if (Array.prototype.some.call(node.options, (o) => o.value === value)) node.value = value;
+    };
+    setSelect("inpPlatform", data.platform);
+    setSelect("inpNada", data.nada);
+    setSelect("inpTemplate", data.template);
+    setSelect("inpRasio", data.ratio);
+
+    // Foto produk tidak disimpan di akun: kosongkan agar poster lama tidak
+    // tercampur dengan proyek yang dimuat.
+    posterPhotoSource = null;
+    if (posterPhotoObjectUrl) {
+      URL.revokeObjectURL(posterPhotoObjectUrl);
+      posterPhotoObjectUrl = "";
+    }
+    const fotoInput = document.getElementById("inpFoto");
+    if (fotoInput) fotoInput.value = "";
+    const btnHapusFoto = document.getElementById("btnHapusFoto");
+    if (btnHapusFoto) btnHapusFoto.style.display = "none";
+    const fotoStatus = document.getElementById("fotoStatus");
+    if (fotoStatus) fotoStatus.textContent = "Proyek dimuat tanpa foto (foto tidak disimpan di akun).";
+    aiBackgroundSource = null;
+    aiBrief = null;
+    aiPosterMeta = null;
+
+    const cap = pisahCaptionTersimpan(data.caption);
+    currentCaptions = [
+      {
+        opsi: "Opsi A",
+        gaya: "Tersimpan di akun",
+        teks: cap.teks || "(caption kosong)",
+        hashtags: cap.hashtags
+      }
+    ];
+    selectedCaptionIndex = 0;
+    renderKartuCaption(currentCaptions);
+
+    activeScheduleId =
+      data.scheduleId && window.ContentScheduler.getSchedules().some((s) => s.id === data.scheduleId)
+        ? data.scheduleId
+        : null;
+
+    window.tampilkanHalamanAplikasi("studio", true, true);
+    renderVarianPoster(bacaInputForm());
+    perbaruiPratinjauPrompt();
+    perbaruiPratinjauBrand();
+    showToast("Proyek dari akun dimuat ke Studio. Periksa teks sebelum generate ulang.");
+  };
+
   function renderKartuCaption(list) {
     currentCaptions = list || [];
     const container = document.getElementById("captionList");
@@ -1446,6 +1525,12 @@
           platform: formData.platform,
           nada: formData.nada || "",
           template: formData.template || "",
+          ratio: formData.ratio || "feed",
+          cta: formData.cta || "",
+          kontak: formData.kontak || "",
+          brandKit: formData.brandKit,
+          scheduleId: newId,
+          thumbnail: buatThumbnailPoster(240),
           tanggalTayang: formData.tanggalTayang,
           pic: formData.pic || "",
           varianLayout: formData.variantLayout || "",
@@ -1564,16 +1649,48 @@
     }
   };
 
+  // Ekspor canvas aman: canvas yang tercemar gambar lintas-origin tanpa CORS
+  // membuat toDataURL melempar SecurityError. Beri pesan jujur, jangan crash.
+  function canvasPngDataUrl(canvas) {
+    try {
+      return canvas.toDataURL("image/png");
+    } catch (_) {
+      showToast("Poster tidak dapat diekspor karena gambar AI berasal dari sumber yang membatasi akses canvas. Pilih varian poster lokal atau coba provider gambar lain.");
+      return "";
+    }
+  }
+
+  // Thumbnail kecil untuk riwayat proyek akun. Bila canvas tercemar gambar AI
+  // lintas-origin, kembalikan string kosong — riwayat tetap tampil tanpa gambar.
+  function buatThumbnailPoster(maxWidth) {
+    const canvas = document.getElementById("posterCanvas");
+    if (!canvas) return "";
+    try {
+      const scale = Math.min(1, (maxWidth || 240) / Math.max(1, canvas.width));
+      const cnv = document.createElement("canvas");
+      cnv.width = Math.max(1, Math.round(canvas.width * scale));
+      cnv.height = Math.max(1, Math.round(canvas.height * scale));
+      const ctx = cnv.getContext("2d");
+      if (!ctx) return "";
+      ctx.drawImage(canvas, 0, 0, cnv.width, cnv.height);
+      return cnv.toDataURL("image/jpeg", 0.72);
+    } catch (_) {
+      return "";
+    }
+  }
+
   window.unduhPosterPNG = function () {
-    const produk = (document.getElementById("inpProduk").value || "poster-promo")
+    const produkInput = document.getElementById("inpProduk");
+    const produk = ((produkInput && produkInput.value) || "poster-promo")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-");
-    const link = document.createElement("a");
-    link.download = `poster-${produk}.png`;
-
     const canvas = document.getElementById("posterCanvas");
     if (!canvas) return;
-    link.href = canvas.toDataURL("image/png");
+    const dataUrl = canvasPngDataUrl(canvas);
+    if (!dataUrl) return;
+    const link = document.createElement("a");
+    link.download = `poster-${produk || "poster-promo"}.png`;
+    link.href = dataUrl;
     link.click();
     showToast("File poster PNG berhasil diunduh.");
   };
@@ -1666,8 +1783,10 @@
       catatan: "Metadata ini tidak memuat API key, prompt mentah, atau data akun."
     };
     const encoder = new TextEncoder();
+    const pngDataUrl = canvasPngDataUrl(canvas);
+    if (!pngDataUrl) return;
     const files = [
-      { name: `poster-${slug}.png`, data: base64ToBytes(canvas.toDataURL("image/png").split(",")[1] || "") },
+      { name: `poster-${slug}.png`, data: base64ToBytes(pngDataUrl.split(",")[1] || "") },
       {
         name: `caption-${slug}.txt`,
         data: encoder.encode(caption ? `${caption.teks}\n\n${caption.hashtags}` : "(caption belum dibuat)")

@@ -86,6 +86,7 @@
   function clearSession() {
     session = null;
     saveSession();
+    clearProjectList();
     updateUI();
     notifyChange();
   }
@@ -145,6 +146,9 @@
       if (resp.status === 404 && (/PGRST205/.test(String(msg)) || /Could not find the table/i.test(String(msg)))) {
         throw makeError("Tabel database Content Automator belum dibuat di proyek Supabase ini. Jalankan supabase/schema.sql di SQL Editor proyeknya terlebih dahulu.");
       }
+      if (resp.status === 404 && (/PGRST202/.test(String(msg)) || /Could not find the function/i.test(String(msg)))) {
+        throw makeError("Fungsi hapus akun belum tersedia di database. Jalankan supabase/schema.sql versi terbaru di SQL Editor, atau hubungi pemilik untuk menghapus akun Anda.");
+      }
       throw makeError(msg ? "Server akun menolak permintaan: " + String(msg).slice(0, 160) : "Server akun mengembalikan kesalahan " + resp.status + ".");
     }
     return data;
@@ -190,6 +194,7 @@
       body: { email, password }
     });
     setSessionFromAuth(resp);
+    clearProjectList();
     return getUser();
   }
 
@@ -290,6 +295,63 @@
     return rows && rows[0] ? rows[0] : null;
   }
 
+  async function loadProjects(limit) {
+    requireReady();
+    const uid = encodeURIComponent(getUser().id);
+    const rows = await db(
+      "projects?user_id=eq." + uid + "&order=created_at.desc&limit=" + encodeURIComponent(limit || 50),
+      "GET"
+    );
+    return rows || [];
+  }
+
+  async function deleteProject(id) {
+    requireReady();
+    if (!id) throw makeError("ID proyek kosong.");
+    await db(
+      "projects?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(getUser().id),
+      "DELETE",
+      null,
+      "return=minimal"
+    );
+  }
+
+  // Seluruh data cloud milik pengguna (bukan API key, bukan token sesi).
+  async function fetchAllAccountData() {
+    requireReady();
+    const uid = encodeURIComponent(getUser().id);
+    const [brandKits, projects, schedules] = await Promise.all([
+      db("brand_kits?user_id=eq." + uid + "&order=created_at.desc", "GET"),
+      db("projects?user_id=eq." + uid + "&order=created_at.desc", "GET"),
+      db("schedules?user_id=eq." + uid + "&order=tanggal.asc", "GET")
+    ]);
+    return {
+      aplikasi: "Content Automator",
+      versi: cfg.APP_VERSION || "",
+      dieksporPada: new Date().toISOString(),
+      akun: { id: getUser().id, email: getUser().email || "" },
+      catatan: "Ekspor ini tidak memuat API key, kata sandi, atau token sesi.",
+      brand_kits: brandKits || [],
+      projects: projects || [],
+      schedules: schedules || []
+    };
+  }
+
+  async function deleteAllCloudData() {
+    requireReady();
+    const uid = encodeURIComponent(getUser().id);
+    await db("schedules?user_id=eq." + uid, "DELETE", null, "return=minimal");
+    await db("projects?user_id=eq." + uid, "DELETE", null, "return=minimal");
+    await db("brand_kits?user_id=eq." + uid, "DELETE", null, "return=minimal");
+  }
+
+  async function deleteAccount() {
+    requireReady();
+    // RPC security definer di schema.sql; hanya menghapus akun pemanggil.
+    await request("/rest/v1/rpc/delete_own_account", { method: "POST", body: {}, auth: true });
+    clearSession();
+  }
+
   // --- UI ---------------------------------------------------------------------
   function setDisabled(id, disabled) {
     const node = el(id);
@@ -319,6 +381,16 @@
     setDisabled("btnMuatBrandCloud", !cloudReady);
     setDisabled("btnSyncJadwalCloud", !cloudReady);
     setDisabled("btnMuatJadwalCloud", !cloudReady);
+    setDisabled("btnMuatProyekCloud", !cloudReady);
+    setDisabled("btnEksporDataCloud", !cloudReady);
+    setDisabled("btnHapusSemuaDataCloud", !cloudReady);
+    setDisabled("btnHapusAkunCloud", !cloudReady);
+    const proyekStatus = el("akunProyekStatus");
+    if (proyekStatus && !usr) {
+      proyekStatus.textContent = conf
+        ? "Masuk untuk melihat riwayat proyek dan mengelola data akun."
+        : "Akun cloud belum dikonfigurasi pemilik situs.";
+    }
     const keluarBtn = el("btnKeluarAkun");
     if (keluarBtn) keluarBtn.style.display = usr ? "" : "none";
   }
@@ -451,6 +523,179 @@
     }
   };
 
+  // --- Riwayat proyek & pengelolaan data akun (Fase E/F-05) -----------------
+  let projectCache = [];
+
+  function clearProjectList() {
+    projectCache = [];
+    const wrap = el("akunProjectList");
+    if (wrap) wrap.innerHTML = "";
+    const status = el("akunProyekStatus");
+    if (status) status.textContent = "Riwayat proyek akun akan tampil di sini setelah dimuat.";
+  }
+
+  function formatTanggalAkun(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  // Hanya data URL gambar yang dikenal yang boleh dipakai sebagai src.
+  function thumbnailAman(src) {
+    const v = String(src || "");
+    return /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : "";
+  }
+
+  function renderProjectList(rows) {
+    projectCache = Array.isArray(rows) ? rows : [];
+    const wrap = el("akunProjectList");
+    const status = el("akunProyekStatus");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    if (status) {
+      status.textContent = projectCache.length
+        ? projectCache.length + " proyek tersimpan di akun ini. Muat kembali ke Studio atau hapus per proyek."
+        : "Belum ada proyek tersimpan di akun ini.";
+    }
+    projectCache.forEach((row) => {
+      const data = row && row.data && typeof row.data === "object" ? row.data : {};
+      const card = document.createElement("article");
+      card.className = "akun-project-card";
+
+      const thumbSrc = thumbnailAman(data.thumbnail);
+      if (thumbSrc) {
+        const img = document.createElement("img");
+        img.className = "akun-project-thumb";
+        img.src = thumbSrc;
+        img.alt = "Thumbnail poster proyek " + (row.title || "tanpa judul");
+        img.loading = "lazy";
+        card.appendChild(img);
+      }
+
+      const info = document.createElement("div");
+      info.className = "akun-project-info";
+      const title = document.createElement("strong");
+      title.textContent = row.title || data.produk || "Proyek tanpa judul";
+      const meta = document.createElement("span");
+      meta.className = "akun-project-meta";
+      meta.textContent = [formatTanggalAkun(row.created_at), data.platform || "", data.harga || ""].filter(Boolean).join(" • ");
+      const snippet = document.createElement("span");
+      snippet.className = "akun-project-snippet";
+      const cap = String(data.caption || "").replace(/\s+/g, " ").trim();
+      snippet.textContent = cap ? cap.slice(0, 160) + (cap.length > 160 ? "…" : "") : "Tanpa caption tersimpan.";
+      info.appendChild(title);
+      info.appendChild(meta);
+      info.appendChild(snippet);
+      card.appendChild(info);
+
+      const actions = document.createElement("div");
+      actions.className = "akun-project-actions";
+
+      const btnMuat = document.createElement("button");
+      btnMuat.type = "button";
+      btnMuat.className = "btn-mini btn-accent";
+      btnMuat.textContent = "Muat ke Studio";
+      btnMuat.onclick = () => {
+        if (window.muatProyekKeStudio) window.muatProyekKeStudio(row);
+      };
+
+      const btnHapus = document.createElement("button");
+      btnHapus.type = "button";
+      btnHapus.className = "btn-mini btn-reset";
+      btnHapus.textContent = "Hapus";
+      btnHapus.onclick = async () => {
+        const yakin = window.confirm('Hapus proyek "' + (row.title || "tanpa judul") + '" dari akun? Tindakan ini tidak dapat dibatalkan.');
+        if (!yakin) return;
+        btnHapus.disabled = true;
+        try {
+          await deleteProject(row.id);
+          toast("Proyek dihapus dari akun.");
+          renderProjectList(projectCache.filter((r) => r.id !== row.id));
+        } catch (err) {
+          toast(friendlyMessage(err, "Gagal menghapus proyek."));
+          btnHapus.disabled = false;
+        }
+      };
+
+      actions.appendChild(btnMuat);
+      actions.appendChild(btnHapus);
+      card.appendChild(actions);
+      wrap.appendChild(card);
+    });
+  }
+
+  window.muatRiwayatProyekCloud = async function () {
+    try {
+      const rows = await withBusy("btnMuatProyekCloud", "Memuat…", () => loadProjects());
+      renderProjectList(rows);
+      toast(rows.length ? rows.length + " proyek dimuat dari akun." : "Belum ada proyek tersimpan di akun ini.");
+    } catch (err) {
+      toast(friendlyMessage(err, "Gagal memuat riwayat proyek."));
+    }
+  };
+
+  window.eksporDataAkunCloud = async function () {
+    try {
+      const data = await withBusy("btnEksporDataCloud", "Menyiapkan…", () => fetchAllAccountData());
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "content-automator-akun-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast("Data akun diunduh sebagai JSON (tanpa API key atau token).");
+    } catch (err) {
+      toast(friendlyMessage(err, "Gagal mengekspor data akun."));
+    }
+  };
+
+  window.hapusSemuaDataCloud = async function () {
+    const usr = getUser();
+    if (!usr) return;
+    const yakin = window.confirm(
+      "Hapus SEMUA data cloud akun " +
+        (usr.email || usr.id) +
+        " (Brand Kit, proyek, jadwal)? Akun tetap ada. Tindakan ini tidak dapat dibatalkan."
+    );
+    if (!yakin) return;
+    try {
+      await withBusy("btnHapusSemuaDataCloud", "Menghapus…", () => deleteAllCloudData());
+      clearProjectList();
+      const st = el("akunProyekStatus");
+      if (st) st.textContent = "Semua data cloud sudah dihapus. Akun tetap aktif.";
+      toast("Semua data cloud dihapus. Akun Anda tetap aktif.");
+    } catch (err) {
+      toast(friendlyMessage(err, "Gagal menghapus data cloud."));
+    }
+  };
+
+  window.hapusAkunCloud = async function () {
+    const usr = getUser();
+    if (!usr) return;
+    const email = usr.email || usr.id;
+    const ketik = window.prompt(
+      "Hapus akun " +
+        email +
+        " PERMANEN beserta seluruh data cloud? Akun Supabase akan dihapus dan tidak dapat dipulihkan.\n\nKetik HAPUS untuk melanjutkan."
+    );
+    if (ketik !== "HAPUS") {
+      toast("Penghapusan akun dibatalkan.");
+      return;
+    }
+    const yakin = window.confirm("Konfirmasi terakhir: hapus akun " + email + " sekarang?");
+    if (!yakin) return;
+    try {
+      await withBusy("btnHapusAkunCloud", "Menghapus akun…", () => deleteAccount());
+      toast("Akun berhasil dihapus. Anda telah keluar dari perangkat ini.");
+    } catch (err) {
+      toast(friendlyMessage(err, "Gagal menghapus akun."));
+    }
+  };
+
   window.ContentAccount = {
     isConfigured,
     isSignedIn,
@@ -462,6 +707,11 @@
     syncSchedules,
     loadSchedulesCloud,
     saveProject,
+    loadProjects,
+    deleteProject,
+    fetchAllAccountData,
+    deleteAllCloudData,
+    deleteAccount,
     updateUI
   };
 

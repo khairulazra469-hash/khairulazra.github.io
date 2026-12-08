@@ -80,7 +80,7 @@
       <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode penggunaan di halaman Mode" aria-label="Atur mode di halaman Mode">&#9889; Atur Mode &rarr;</a>
       <span class="version-pill" id="versionPill">Trial Publik v2.22</span>
       <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.22" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
-      <p class="sidebar-foot-note">Tanpa login. Data sesi tersimpan lokal di perangkat ini.</p>
+      <p class="sidebar-foot-note">Login opsional. Data sesi tersimpan lokal di perangkat ini.</p>
     </div>
   </aside>
   <button type="button" class="sidebar-scrim" id="sidebarScrim" aria-label="Tutup menu navigasi" onclick="tutupSidebarMobile()" hidden></button>
@@ -256,7 +256,7 @@
             <button type="button" class="btn-mini" onclick="unduhPaketKonten()" title="Unduh PNG, caption, dan metadata proyek sekaligus">Paket (.zip)</button>
           </div>
           <div class="canvas-wrapper">
-            <canvas id="posterCanvas" width="540" height="675"></canvas>
+            <canvas id="posterCanvas" width="540" height="675" role="img" aria-label="Pratinjau poster hasil generate"></canvas>
           </div>
           <div class="variant-head">
             <span>Pilih varian desain</span>
@@ -618,6 +618,7 @@
                   <input type="password" id="inpHfApiToken" autocomplete="off" placeholder="Tempel token Hugging Face Anda" />
                   <button type="button" class="btn-mini" onclick="toggleVisibilitasKunci('inpHfApiToken', this)">Tampilkan</button>
                 </div>
+                <p class="ai-note">Tempel token saja (tanpa awalan “Bearer ”). Token fine-grained perlu izin Inference Providers dan akses ke model yang dipilih.</p>
               </div>
               <div class="form-group">
                 <label for="inpHfBaseUrl">Hugging Face Base URL</label>
@@ -669,7 +670,7 @@
             <p class="ai-status" id="aiKeyStatus" aria-live="polite">Belum ada API key tersimpan di perangkat ini.</p>
             <details class="prompt-preview">
               <summary>Pratinjau prompt yang akan dikirim</summary>
-              <textarea id="aiPromptPreview" rows="9" readonly></textarea>
+              <textarea id="aiPromptPreview" rows="9" readonly aria-label="Pratinjau prompt yang akan dikirim"></textarea>
               <p class="ai-note">Pratinjau mengikuti isian Brand Kit dan brief saat ini. Foto produk hanya dikirim sebagai referensi bila model gambar Gemini digunakan dan Anda memilih mode AI bergambar.</p>
             </details>
           </div>
@@ -773,6 +774,28 @@
           </div>
           <p class="ai-note">Sinkronisasi jadwal memperbarui baris yang sudah ada berdasarkan ID jadwal, bukan menggandakan. Memuat jadwal dari akun meminta konfirmasi karena daftar lokal perangkat ini akan diganti.</p>
         </section>
+
+        <section class="panel akun-panel akun-projects-panel">
+          <div class="panel-head">
+            <span class="step-badge" aria-hidden="true">&#128196;</span>
+            <h2>Riwayat Proyek &amp; Pengelolaan Data</h2>
+          </div>
+          <p class="side-panel-desc">Setiap generate yang berhasil saat Anda masuk menyimpan satu baris proyek (termasuk thumbnail poster kecil bila tersedia). Muat kembali ke Studio, unduh seluruh data akun, atau hapus data.</p>
+          <div class="akun-actions">
+            <button type="button" class="btn-mini" id="btnMuatProyekCloud" onclick="muatRiwayatProyekCloud()">Muat Riwayat Proyek</button>
+            <button type="button" class="btn-mini" id="btnEksporDataCloud" onclick="eksporDataAkunCloud()">Unduh Seluruh Data Akun (JSON)</button>
+          </div>
+          <p class="ai-status" id="akunProyekStatus" aria-live="polite">Riwayat proyek akun akan tampil di sini setelah dimuat.</p>
+          <div class="akun-project-list" id="akunProjectList"></div>
+          <div class="akun-danger-zone">
+            <h3 class="settings-subhead">Zona berbahaya</h3>
+            <p class="ai-note">Hapus data cloud tetap menyisakan akun. Hapus akun permanen menghapus akun Supabase beserta seluruh datanya dan tidak dapat dibatalkan.</p>
+            <div class="akun-actions">
+              <button type="button" class="btn-mini btn-reset" id="btnHapusSemuaDataCloud" onclick="hapusSemuaDataCloud()">Hapus Semua Data Cloud</button>
+              <button type="button" class="btn-mini btn-reset" id="btnHapusAkunCloud" onclick="hapusAkunCloud()">Hapus Akun Permanen</button>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -795,7 +818,7 @@
         </article>
         <article class="info-card">
           <h3>Privasi &amp; data</h3>
-          <p>Versi ini tidak memiliki akun cloud. Jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di <code>localStorage</code> browser perangkat ini.</p>
+          <p>Akun cloud bersifat opsional. Tanpa akun, jadwal demo, tema, riwayat layout, dan pengaturan AI BYOK disimpan di <code>localStorage</code> browser perangkat ini. Bila Anda masuk ke akun Supabase, Brand Kit, jadwal, dan metadata proyek dapat disimpan ke akun Anda; API key AI tidak pernah ikut tersimpan di sana.</p>
           <p>API key tidak dikirim ke Content Automator. Pada mode demo foto tidak diunggah; bila AI bergambar Gemini dipakai, prompt dan foto referensi dapat dikirim langsung dari browser Anda ke provider pilihan Anda.</p>
         </article>
         <article class="info-card">

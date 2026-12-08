@@ -146,3 +146,31 @@ create policy "Poster hanya milik sendiri"
   for all
   using (bucket_id = 'posters' and auth.uid()::text = (storage.foldername(name))[1])
   with check (bucket_id = 'posters' and auth.uid()::text = (storage.foldername(name))[1]);
+
+-- Fase E/F-05: hapus akun sendiri beserta seluruh data cloud-nya.
+-- Dipanggil dari halaman Akun melalui POST /rest/v1/rpc/delete_own_account.
+-- Security definer diperlukan karena pengguna biasa tidak boleh menghapus
+-- auth.users; fungsi ini hanya menghapus baris milik pemanggil (auth.uid()).
+-- Tabel profiles/brand_kits/projects/schedules ikut terhapus lewat cascade.
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Harus masuk untuk menghapus akun.';
+  end if;
+  -- Aset poster (bila kelak diunggah) mengikuti path pemilik di bucket privat.
+  delete from storage.objects
+   where bucket_id = 'posters'
+     and (storage.foldername(name))[1] = uid::text;
+  delete from auth.users where id = uid;
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public;
+grant execute on function public.delete_own_account() to authenticated;

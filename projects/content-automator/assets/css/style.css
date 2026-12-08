@@ -1759,6 +1759,89 @@ button:disabled {
   padding: 0.55rem 0.75rem;
 }
 
+/* Fase E/F-05: riwayat proyek & zona berbahaya di halaman Akun. */
+.akun-projects-panel {
+  grid-column: 1 / -1;
+}
+
+.akun-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.akun-project-card {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+}
+
+.akun-project-thumb {
+  width: 72px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.akun-project-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.akun-project-info strong {
+  font-size: 0.9rem;
+}
+
+.akun-project-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.akun-project-snippet {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.akun-project-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.akun-danger-zone {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+
+@media (max-width: 640px) {
+  .akun-project-card {
+    flex-wrap: wrap;
+  }
+  .akun-project-actions {
+    flex-direction: row;
+    width: 100%;
+  }
+}
+
 .sidebar-akun-link {
   align-self: flex-start;
   text-decoration: none;

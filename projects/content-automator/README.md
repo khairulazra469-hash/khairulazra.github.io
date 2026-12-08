@@ -40,7 +40,8 @@ dipakai setelah tombol **Simpan AI Text** / **Simpan AI Image** ditekan
 | AI Penuh eksperimental | Opsional eksplisit; teks gambar wajib diperiksa |
 | Kalender dan antrean lokal di browser | Aktif |
 | Unduh PNG, paket ZIP (PNG + caption + metadata), dan ekspor jadwal JSON | Aktif |
-| Akun database Supabase (Fase C) | Terhubung ke proyek Peta Riau (`vwuofdphlgyjbscrwtrl`) — tinggal menjalankan `supabase/schema.sql` di SQL Editor proyek itu |
+| Akun database Supabase (Fase C) | Terhubung ke proyek Peta Riau (`vwuofdphlgyjbscrwtrl`) — jalankan `supabase/schema.sql` versi terbaru untuk tabel, RLS, dan fungsi hapus akun |
+| Riwayat proyek akun, ekspor data, hapus data/akun | Kode aktif; butuh skema terbaru + uji browser |
 | Auto-posting ke media sosial | Belum tersedia |
 
 Ketersediaan provider eksternal bergantung pada model, kuota, syarat layanan,
@@ -191,6 +192,9 @@ Brand Kit dan brief yang akan dikirim ke provider pilihannya.
 | `assets/css/style.css` | Tema halaman dark/light dan seluruh gaya antarmuka |
 | `backend/apps-script.js` | Arsip eksperimen backend pemilik; tidak terhubung ke UI publik v2.17 dan bukan fitur produksi |
 | `backend/n8n-workflow.json` | Arsip kerangka workflow eksperimen; tidak dipakai oleh UI publik v2.17 |
+| `PRIVACY.md` | Rincian data yang diproses lokal, dikirim ke provider pilihan pengguna, atau disimpan ke akun Supabase |
+| `TROUBLESHOOTING.md` | Penanganan masalah CORS, kuota, kunci, WebGPU/WebLLM, login, dan unduhan |
+| `AUDIT-FASE-E.md` | Audit Fase E: hasil pemeriksaan, temuan, dan checklist QA rilis v3.0 |
 
 ## Backend eksperimen (arsip)
 
@@ -214,8 +218,11 @@ atau model lokal WebLLM; tidak ada endpoint webhook pemilik yang terekspos.
 - Provider teks-only menghasilkan caption/brief AI, tetapi poster tetap lokal.
 - Mode AI Penuh dapat menghasilkan teks gambar yang salah; mode default yang
   aman adalah AI Visual + Teks Akurat.
-- Jadwal hanya tersimpan per browser dan perangkat.
-- Tidak ada sinkronisasi akun, cloud storage, atau auto-posting.
+- Jadwal tersimpan per browser dan perangkat; sinkronisasi ke akun Supabase
+  bersifat manual setelah masuk.
+- Sinkronisasi akun terbatas pada Brand Kit, jadwal, dan metadata proyek
+  (setelah skema Supabase dijalankan); belum ada unggahan poster/aset ke
+  cloud, riwayat proyek di UI, atau auto-posting.
 - Pengguna harus memeriksa kembali nama produk, harga, periode, CTA, kontak,
   dan — khusus AI Penuh — seluruh teks pada gambar sebelum mempublikasikan
   konten.
@@ -234,9 +241,10 @@ Satu langkah tersisa di sisi pemilik:
    **SQL Editor** proyek Peta Riau. Skema itu membuat tabel `profiles`,
    `brand_kits`, `projects`, dan `schedules`, mengaktifkan Row Level Security
    dengan kebijakan &ldquo;hanya pemilik&rdquo;, trigger profil otomatis,
-   serta bucket privat `posters` untuk aset kelak. File ini idempoten
-   (`if not exists` / drop policy seperlunya) sehingga tabel aplikasi peta
-   yang sudah ada tidak tersentuh.
+   bucket privat `posters`, serta fungsi `delete_own_account()` untuk hapus
+   akun. File ini idempoten (`if not exists` / drop policy seperlunya)
+   sehingga tabel aplikasi peta yang sudah ada tidak tersentuh. Jalankan
+   ulang file ini setelah pembaruan agar fungsi hapus akun tersedia.
 2. Di **Authentication** proyek yang sama, pastikan provider Email aktif,
    lalu buat akun-akun yang diizinkan melalui **Users &gt; Add user**.
    Pendaftaran dari halaman Akun sengaja dinonaktifkan: hanya akun yang
@@ -250,7 +258,11 @@ halaman Akun (atau tautan
 - menyinkronkan jadwal lokal ke database, atau memuat jadwal akun
   (meminta konfirmasi karena daftar lokal akan diganti);
 - setiap generate yang berhasil saat masuk juga menyimpan satu baris proyek
-  (produk, harga, caption pilihan, label sumber, dan metadata varian).
+  (produk, harga, caption pilihan, thumbnail kecil, dan metadata varian);
+- membuka **riwayat proyek**, memuatnya kembali ke Studio, atau menghapusnya;
+- mengunduh seluruh data akun sebagai JSON (Brand Kit, proyek, jadwal);
+- menghapus semua data cloud (akun tetap) atau menghapus akun permanen
+  melalui konfirmasi ganda dan RPC `delete_own_account`.
 
 Batas yang disengaja: kunci API AI (BYOK) **tidak pernah** disinkronkan ke
 database — ia tetap hanya di `localStorage` perangkat. Berkas foto/poster
@@ -267,8 +279,27 @@ Rencana lengkap v3.0 tersedia di [`V3.md`](V3.md), mencakup:
 4. Fase D — Otomatisasi poster dan WebLLM.
 5. Fase E — QA, keamanan, dokumentasi, dan rilis v3.0.
 
+Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
+[`TROUBLESHOOTING.md`](TROUBLESHOOTING.md), dan
+[`AUDIT-FASE-E.md`](AUDIT-FASE-E.md) (hasil audit serta checklist QA Fase E).
+
 ## Riwayat versi
 
+- **Fase E (belum dirilis) — pengelolaan data akun (F-05):** halaman Akun kini
+  punya riwayat proyek dengan thumbnail, tombol **Muat ke Studio** dan hapus per
+  proyek, ekspor seluruh data akun sebagai JSON, hapus semua data cloud, serta
+  hapus akun permanen (konfirmasi ganda, RPC `delete_own_account`). Proyek baru
+  menyimpan Brand Kit, rasio, CTA/kontak, ID jadwal, dan thumbnail kecil.
+  Perbaikan Fase E lain: label aksesibilitas canvas/pratinjau prompt, klaim akun
+  cloud yang jujur, dan penanganan gagal ekspor canvas. Perbaikan provider
+  gambar: respons `artifacts[].base64` (NVIDIA NIM) kini dikenali, Imagen
+  memakai rasio 3:4/9:16 (bukan 4:5 yang tidak didukung), dan daftar model
+  Gemini pada pemeriksaan kesiapan memakai `pageSize=1000`. Kunci/token juga
+  dibersihkan dari awalan `Bearer `, tanda kutip, spasi, dan karakter
+  zero-width sebelum dipakai, dengan petunjuk tambahan pada field Hugging Face.
+  Pesan model gated kini menyertakan tautan model dan status auto/manual.
+  Probe Hugging Face tidak lagi menolak akun yang sudah disetujui lisensi model
+  gated; inference mini menjadi bukti aksesnya.
 - **v2.22 — Hugging Face: error dibedakan + probe berizin + saran fallback:**
   pesan error Hugging Face kini membedakan token tidak valid/kedaluwarsa,
   model gated, dan token tanpa izin inference. Periksa Kesiapan Image untuk
