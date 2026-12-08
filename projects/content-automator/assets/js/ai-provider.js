@@ -7,8 +7,9 @@
   // benar pun gagal dengan pesan "jaringan/CORS": Cloudflare Workers AI
   // (api.cloudflare.com) dan NVIDIA NIM (integrate/ai.api.nvidia.com).
   // URL proxy diisi dari halaman AI Image (kolom "URL Proxy") dan tersimpan di
-  // localStorage per browser. Konstanta ini hanya cadangan untuk semua pengguna
-  // sekaligus; kosong = panggil provider langsung (tetap diblokir browser).
+  // localStorage per browser. Konstanta ini titik default saat deploy (pemilik
+  // situs boleh menanam satu Worker bersama); kosong = panggil provider langsung,
+  // dan isian pengguna selalu menang atas nilai ini.
   const IMAGE_PROXY_BASE = "";
   const IMAGE_PROXY_PROVIDER_IDS = ["cloudflare", "nvidia"];
 
@@ -734,7 +735,7 @@
   }
 
   // config/settings di sini membawa imageProxyBase hasil normalizeSettings (isian
-  // halaman AI Image); konstanta di atas dipakai bila isian itu kosong.
+  // halaman AI Image); IMAGE_PROXY_BASE hanya dipakai bila isian itu kosong.
   function imageProxyBase(config) {
     const fromSettings = config && typeof config === "object" ? config.imageProxyBase : "";
     return normalizeBaseUrl(fromSettings || IMAGE_PROXY_BASE);

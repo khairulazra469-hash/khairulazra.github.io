@@ -963,7 +963,9 @@
 
   // --- Proxy CORS: diagnosa & bantuan deploy ------------------------------
   const WORKER_SOURCE_URL = "../../proxy/ai-image-proxy/src/index.js";
-  const WORKER_DEFAULT_ORIGINS_LINE = "const DEFAULT_ALLOWED_ORIGINS = [];";
+  // Dicocokkan sebagai pola, bukan baris persis, agar tombol tetap bekerja bila
+  // deklarasi di src/index.js diformat ulang (spasi, baris baru, atau isi array).
+  const WORKER_ORIGINS_PATTERN = /const DEFAULT_ALLOWED_ORIGINS = \[[^\]]*\];/;
 
   function barisDiagnosa(daftar, label, status, detail) {
     if (!daftar) return;
@@ -1072,14 +1074,13 @@
       const res = await fetch(WORKER_SOURCE_URL, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       let kode = await res.text();
-      if (!kode.includes(WORKER_DEFAULT_ORIGINS_LINE)) {
+      if (!WORKER_ORIGINS_PATTERN.test(kode)) {
         throw new Error("Kode Worker tidak dikenali, salin manual dari folder proxy/ai-image-proxy");
       }
       const origin = location.origin.replace(/\/+$/, "");
-      kode = kode.replace(
-        WORKER_DEFAULT_ORIGINS_LINE,
-        `const DEFAULT_ALLOWED_ORIGINS = [${JSON.stringify(origin)}];`
-      );
+      const barisOrigin = `const DEFAULT_ALLOWED_ORIGINS = [${JSON.stringify(origin)}];`;
+      // Pengganti berupa fungsi agar karakter khusus (mis. $) tidak ditafsirkan.
+      kode = kode.replace(WORKER_ORIGINS_PATTERN, () => barisOrigin);
       let tersalin = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
@@ -1118,8 +1119,8 @@
   };
 
   // --- Konfirmasi biaya & penghitung permintaan gambar -------------------
+  // Penghitung hanya untuk kesadaran pemakaian per hari, bukan pembatas.
   const IMAGE_USAGE_KEY = "ca_ai_image_usage_v1";
-  const BATAS_LUNAK_GAMBAR = 20;
 
   function tanggalPemakaianGambar() {
     const d = new Date();
@@ -1127,17 +1128,17 @@
   }
 
   function bacaPemakaianGambar() {
+    const hari = tanggalPemakaianGambar();
     let data = null;
     try {
       data = JSON.parse(localStorage.getItem(IMAGE_USAGE_KEY) || "null");
-    } catch (_) {
-      data = null;
-    }
-    const konfirmasi = !data || data.konfirmasi !== false;
-    if (!data || data.tanggal !== tanggalPemakaianGambar()) {
-      return { tanggal: tanggalPemakaianGambar(), jumlah: 0, konfirmasi };
-    }
-    return { tanggal: data.tanggal, jumlah: Number(data.jumlah) || 0, konfirmasi };
+    } catch (_) {}
+    const tersimpan = data && typeof data === "object" ? data : {};
+    return {
+      tanggal: hari,
+      jumlah: tersimpan.tanggal === hari ? Number(tersimpan.jumlah) || 0 : 0,
+      konfirmasi: tersimpan.konfirmasi !== false
+    };
   }
 
   function tulisPemakaianGambar(data) {
@@ -1153,9 +1154,10 @@
     const data = bacaPemakaianGambar();
     if (centang) centang.checked = data.konfirmasi;
     if (!catatan) return;
-    catatan.textContent = data.jumlah
-      ? `${data.jumlah} permintaan gambar AI hari ini (${data.tanggal}). Batas lunak ${BATAS_LUNAK_GAMBAR}/hari, hanya peringatan dan tidak memblokir.`
-      : "Belum ada permintaan gambar AI hari ini. Setiap generate mengirim satu permintaan berbayar ke provider Anda.";
+    const awal = data.jumlah
+      ? `${data.jumlah} permintaan gambar AI hari ini.`
+      : "Belum ada permintaan gambar AI hari ini.";
+    catatan.textContent = `${awal} Setiap generate mengirim satu permintaan berbayar ke provider Anda.`;
   }
 
   window.ubahKonfirmasiBiayaGambar = function (aktif) {
@@ -1164,20 +1166,16 @@
     tulisPemakaianGambar(data);
   };
 
-  // Dipanggil tepat sebelum panggilan gambar: menanyakan biaya (bila belum
-  // dimatikan pengguna) dan mencatat permintaan yang benar-benar dikirim.
+  // Satu-satunya pintu sebelum panggilan gambar: menanyakan biaya (bila belum
+  // dimatikan pengguna) lalu mencatat percobaan yang lolos konfirmasi.
   function konfirmasiBiayaGambar(providerLabel) {
     const data = bacaPemakaianGambar();
-    if (data.konfirmasi) {
-      const peringatan =
-        data.jumlah >= BATAS_LUNAK_GAMBAR
-          ? `\n\nPerhatian: sudah ${data.jumlah} permintaan hari ini (batas lunak ${BATAS_LUNAK_GAMBAR}).`
-          : "";
-      const lanjut = window.confirm(
-        `Generate gambar mengirim 1 permintaan ke ${providerLabel} memakai API key Anda sendiri, dan bisa mengurangi kuota berbayar.${peringatan}\n\nLanjutkan?`
+    const lanjut =
+      !data.konfirmasi ||
+      window.confirm(
+        `Generate gambar mengirim 1 permintaan ke ${providerLabel} memakai API key Anda sendiri, dan bisa mengurangi kuota berbayar.\n\nLanjutkan?`
       );
-      if (!lanjut) return false;
-    }
+    if (!lanjut) return false;
     data.jumlah += 1;
     tulisPemakaianGambar(data);
     return true;
