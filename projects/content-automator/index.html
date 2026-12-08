@@ -525,6 +525,11 @@
                 <option value="nvidia">NVIDIA NIM</option>
               </select>
             </div>
+            <div class="form-group" id="imageProxyFieldWrap" style="display:none">
+              <label for="inpImageProxyBase">URL Proxy CORS (Cloudflare Worker)</label>
+              <input type="url" id="inpImageProxyBase" autocomplete="off" placeholder="https://ca-ai-image-proxy.namaanda.workers.dev" />
+              <p class="ai-note">Cloudflare Workers AI dan NVIDIA NIM menolak CORS dari browser. Isi URL Worker dari folder <code>proxy/ai-image-proxy</code>; kosongkan bila belum di-deploy.</p>
+            </div>
             <p class="ai-note" id="imageInheritNote">Mode “Ikuti provider teks”: pakai kredensial provider teks aktif — pilih model gambarnya di bawah ini. Pilih provider gambar lain bila teks dan gambar ingin memakai layanan berbeda.</p>
 
             <div id="inheritGeminiImageFields" style="display:none">

@@ -3,6 +3,15 @@
   const STORAGE_KEY = cfg.STORAGE_AI_SETTINGS_KEY || "ca_ai_settings_v1";
   const DEFAULT_GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
 
+  // Dua provider gambar menolak preflight CORS dari browser, sehingga token yang
+  // benar pun gagal dengan pesan "jaringan/CORS": Cloudflare Workers AI
+  // (api.cloudflare.com) dan NVIDIA NIM (integrate/ai.api.nvidia.com).
+  // URL proxy diisi dari halaman AI Image (kolom "URL Proxy") dan tersimpan di
+  // localStorage per browser. Konstanta ini hanya cadangan untuk semua pengguna
+  // sekaligus; kosong = panggil provider langsung (tetap diblokir browser).
+  const IMAGE_PROXY_BASE = "";
+  const IMAGE_PROXY_PROVIDER_IDS = ["cloudflare", "nvidia"];
+
   const OPENAI_PRESETS = {
     custom: { id: "custom", label: "OpenAI-compatible (custom)", baseUrl: "" },
     groq: { id: "groq", label: "Groq", baseUrl: "https://api.groq.com/openai/v1" },
@@ -220,6 +229,7 @@
       posterMode: "visual",
       imageProviderId: "inherit",
       allowImageGeneration: false,
+      imageProxyBase: "",
       providers: {
         gemini: {
           label: "Gemini",
@@ -325,6 +335,7 @@
       posterMode: fields.posterMode,
       imageProviderId: IMAGE_PROVIDER_IDS.includes(src.imageProviderId) ? src.imageProviderId : "inherit",
       allowImageGeneration: mode === "text-image" || mode === "full" ? src.allowImageGeneration !== false : fields.allowImageGeneration,
+      imageProxyBase: normalizeBaseUrl(src.imageProxyBase || ""),
       providers: {
         gemini: normalizeProvider("gemini", providersIn.gemini || defaults.providers.gemini),
         openai: normalizeProvider("openai", providersIn.openai || defaults.providers.openai)
@@ -423,6 +434,7 @@
         apiKey: p.apiKey || p.apiToken || "",
         apiToken: p.apiToken || p.apiKey || "",
         imageModel: p.imageModel || "",
+        imageProxyBase: normalized.imageProxyBase,
         hasApiKey: !!(p.apiKey || p.apiToken),
         hasImageModel: !!p.imageModel
       });
@@ -705,11 +717,35 @@
       if (hfErr) return hfErr;
     }
     const detail = sanitizeProviderMessage(providerMessage, config);
+    // Gemini membalas 400 INVALID_ARGUMENT ("API key not valid. Please pass a
+    // valid API key.") untuk kunci yang salah/kedaluwarsa, bukan 401. Tanpa
+    // pemetaan ini kunci tidak valid tampil seolah kegagalan sistem (HTTP 400).
+    if (status === 400 && /api[\s_-]?key/i.test(String(providerMessage || ""))) {
+      return aiError(
+        `Kunci API ${config.label} tidak valid atau sudah kedaluwarsa. Periksa kunci di pengaturan ${config.label}, pastikan tersalin utuh, lalu simpan ulang. ${detail}`.trim(),
+        "AI_AUTH"
+      );
+    }
     if (status === 401 || status === 403) return aiError(`API key ditolak atau tidak memiliki izin. Periksa kunci/model pada ${config.label}. ${detail}`.trim(), "AI_AUTH");
     if (status === 404) return aiError(`Model/endpoint tidak ditemukan pada ${config.label}. Periksa nama model dan base URL. ${detail}`.trim(), "AI_NOT_FOUND");
     if (status === 429) return aiError(`Kuota atau rate limit ${config.label} habis untuk saat ini. Sistem memakai cadangan lokal. ${detail}`.trim(), "AI_QUOTA");
     if (status >= 500) return aiError(`Layanan ${config.label} sedang bermasalah. Sistem memakai cadangan lokal. ${detail}`.trim(), "AI_PROVIDER_5XX");
     return aiError(`Panggilan ${config.label} gagal${status ? ` (HTTP ${status})` : ""}. ${detail}`.trim(), "AI_HTTP");
+  }
+
+  // config/settings di sini membawa imageProxyBase hasil normalizeSettings (isian
+  // halaman AI Image); konstanta di atas dipakai bila isian itu kosong.
+  function imageProxyBase(config) {
+    const fromSettings = config && typeof config === "object" ? config.imageProxyBase : "";
+    return normalizeBaseUrl(fromSettings || IMAGE_PROXY_BASE);
+  }
+
+  function usesImageProxy(config) {
+    return !!config && IMAGE_PROXY_PROVIDER_IDS.indexOf(config.id) >= 0 && !!imageProxyBase(config);
+  }
+
+  function proxied(config, path) {
+    return `${imageProxyBase(config)}${path}`;
   }
 
   async function fetchJson(url, options, config, timeoutMs) {
@@ -888,8 +924,9 @@
 
     if (c.id === "cloudflare") {
       if (!safeString(c.accountId || "", 120)) throw aiError("Cloudflare Account ID belum diisi.", "AI_NO_ACCOUNT");
+      const cfProbePath = `/accounts/${encodeURIComponent(c.accountId)}/ai/models/search?per_page=1000`;
       const json = await fetchJson(
-        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(c.accountId)}/ai/models/search?per_page=1000`,
+        usesImageProxy(c) ? proxied(c, `/cf${cfProbePath}`) : `https://api.cloudflare.com/client/v4${cfProbePath}`,
         { method: "GET", headers: { Authorization: `Bearer ${c.apiToken || c.apiKey}` } },
         c,
         20000
@@ -959,7 +996,7 @@
 
     if (c.id === "nvidia") {
       const json = await fetchJson(
-        "https://integrate.api.nvidia.com/v1/models",
+        usesImageProxy(c) ? proxied(c, "/nvidia/models") : "https://integrate.api.nvidia.com/v1/models",
         { method: "GET", headers: { Authorization: `Bearer ${c.apiKey}` } },
         c,
         20000
@@ -1286,7 +1323,8 @@
     if (!safeString(config.accountId || "", 120) || !config.apiToken || !config.imageModel) {
       throw aiError("Konfigurasi Cloudflare Workers AI belum lengkap (Account ID, token, dan model). Sistem memakai poster lokal.", "AI_IMAGE_NOT_READY");
     }
-    const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(config.accountId)}/ai/run/${encodePathSegments(config.imageModel)}`;
+    const cfRunPath = `/accounts/${encodeURIComponent(config.accountId)}/ai/run/${encodePathSegments(config.imageModel)}`;
+    const url = usesImageProxy(config) ? proxied(config, `/cf${cfRunPath}`) : `https://api.cloudflare.com/client/v4${cfRunPath}`;
     return fetchBinaryImage(
       url,
       {
@@ -1328,7 +1366,9 @@
       throw aiError("Konfigurasi NVIDIA NIM belum lengkap (API key dan model). Sistem memakai poster lokal.", "AI_IMAGE_NOT_READY");
     }
     return fetchBinaryImage(
-      `https://ai.api.nvidia.com/v1/genai/${encodePathSegments(config.imageModel)}`,
+      usesImageProxy(config)
+        ? proxied(config, `/nvidia/genai/${encodePathSegments(config.imageModel)}`)
+        : `https://ai.api.nvidia.com/v1/genai/${encodePathSegments(config.imageModel)}`,
       {
         method: "POST",
         headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json", Accept: "image/png, application/json" },

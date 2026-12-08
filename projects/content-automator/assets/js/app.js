@@ -305,6 +305,9 @@
     });
     const note = document.getElementById("imageInheritNote");
     if (note) note.style.display = imageOn && selected === "inherit" ? "" : "none";
+    // URL proxy hanya relevan untuk dua provider yang diblokir CORS.
+    const proxyWrap = document.getElementById("imageProxyFieldWrap");
+    if (proxyWrap) proxyWrap.style.display = imageOn && (selected === "cloudflare" || selected === "nvidia") ? "" : "none";
   }
 
   const MODE_HINTS = {
@@ -408,6 +411,7 @@
     return JSON.stringify({
       i: normalized.imageProviderId,
       al: normalized.allowImageGeneration,
+      px: normalized.imageProxyBase || "",
       geminiImageModel: (p.gemini || {}).imageModel || "",
       openaiImageModel: (p.openai || {}).imageModel || "",
       ip: normalized.imageProviders || {}
@@ -490,6 +494,7 @@
     const saved = JSON.parse(JSON.stringify(aiSettings || window.ContentAIProvider.loadSettings()));
     saved.imageProviderId = draft.imageProviderId;
     saved.allowImageGeneration = draft.allowImageGeneration;
+    saved.imageProxyBase = draft.imageProxyBase;
     saved.imageProviders = JSON.parse(JSON.stringify(draft.imageProviders || {}));
     saved.providers = saved.providers || {};
     saved.providers.gemini = Object.assign({}, saved.providers.gemini || {}, {
@@ -728,6 +733,7 @@
     aturDropdownModel("openai", "text", openai.textModel || "");
     aturDropdownModel("openai", "image", openai.imageModel || "");
     setelNilaiInput("aiImageProviderSelect", aiSettings.imageProviderId || "inherit");
+    setelNilaiInput("inpImageProxyBase", aiSettings.imageProxyBase || "");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     if (allowEl) allowEl.checked = !!aiSettings.allowImageGeneration;
     const ip = aiSettings.imageProviders || {};
@@ -771,6 +777,7 @@
     next.activeProviderId = nilaiInput("aiProviderSelect") === "openai" ? "openai" : "gemini";
     const imageProviderValue = nilaiInput("aiImageProviderSelect");
     next.imageProviderId = ["inherit", "gemini", "openai", "cloudflare", "huggingface", "nvidia"].includes(imageProviderValue) ? imageProviderValue : "inherit";
+    next.imageProxyBase = nilaiInput("inpImageProxyBase");
     const allowEl = document.getElementById("inpAllowImageGeneration");
     next.allowImageGeneration =
       mode === "text-image" || mode === "full" ? !!(allowEl && allowEl.checked) : fields.allowImageGeneration;
