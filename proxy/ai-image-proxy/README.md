@@ -1,5 +1,10 @@
 # ca-ai-image-proxy
 
+> **Catatan (AI sistem):** Content Automator kini memanggil provider gambar lewat
+> Edge Function Supabase `ai-proxy` di `projects/content-automator/supabase/functions/`.
+> Worker ini tetap tersedia sebagai alat mandiri/opsional (misalnya untuk proyek lain
+> atau eksperimen BYOK) dan tidak lagi dipakai halaman Content Automator.
+
 Cloudflare Worker perantara (proxy) untuk **dua** provider gambar di Content Automator yang
 terbukti diblokir CORS oleh browser:
 
