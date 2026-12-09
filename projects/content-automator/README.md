@@ -276,15 +276,20 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Perbaikan gambar Cloudflare (belum dirilis):** request gambar Cloudflare
+  Workers AI tidak lagi selalu mengirim `width`/`height`. Model seperti
+  FLUX menolak properti itu (HTTP 400 “Additional or unevaluated properties
+  '/width','/height' not allowed”), jadi `ai-proxy` kini mengulang percobaan
+  hanya dengan `prompt` bila schema menolak ukuran; ukuran keluaran mengikuti
+  default model dan tetap di-crop-cover engine poster lokal.
 - **Perbaikan pesan error ai-proxy (belum dirilis):** kegagalan menghubungi
   Edge Function `ai-proxy` tidak lagi dilaporkan sebagai masalah internet
   pengguna. Pesan baru menjelaskan penyebab umum yang sebenarnya (fungsi
   belum di-deploy, `verify_jwt` aktif sehingga preflight CORS ditolak, atau
   origin belum diizinkan), mencatat detail teknis ke console, membedakan
-  timeout, dan memberi pesan khusus untuk HTTP 404/401/403. Diverifikasi:
-  endpoint `functions/v1/ai-proxy` pada proyek ini saat ini mengembalikan
-  404 `Requested function was not found` — fungsi perlu di-deploy dengan
-  `supabase functions deploy ai-proxy --no-verify-jwt`.
+  timeout, dan memberi pesan khusus untuk HTTP 404/401/403. Fungsi `ai-proxy`
+  kini sudah ter-deploy ke proyek ini (probe tanpa token valid membalas 401
+  dari handler dan preflight CORS 204).
 - **AI sistem (belum dirilis):** AI Text/Image kini dilayani Edge Function
   `ai-proxy` dengan kunci provider pemilik di server. User wajib masuk dan
   berada di allowlist `app_access`; provider dipilih dengan tombol **Gunakan**

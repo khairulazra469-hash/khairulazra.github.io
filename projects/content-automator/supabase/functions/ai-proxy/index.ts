@@ -354,14 +354,28 @@ async function callCloudflareImage(
   model: string,
   prompt: string
 ): Promise<string> {
-  const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeModelPath(model)}`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, width: 1024, height: 1280 })
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeModelPath(model)}`;
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  const post = (body: Record<string, unknown>) =>
+    fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+
+  // Tidak semua model Workers AI menerima width/height (mis. FLUX menolaknya
+  // dengan HTTP 400 "Additional or unevaluated properties '/width','/height'
+  // not allowed"). Coba dengan ukuran dulu; bila schema menolak properti
+  // itu, ulangi hanya dengan prompt — ukuran keluaran mengikuti default
+  // model dan engine poster lokal tetap melakukan crop-cover.
+  let res = await post({ prompt, width: 1024, height: 1280 });
+  if (!res.ok && res.status === 400) {
+    const text = await res.text().catch(() => "");
+    const rejectsDimensions = /width|height/i.test(text) && /additional|unevaluated|not allowed|unknown|invalid/i.test(text);
+    if (rejectsDimensions) {
+      res = await post({ prompt });
+    } else {
+      // Ada respons error yang tidak terkait ukuran: bangun Response tiruan
+      // dari teks yang sudah dibaca agar pesan errornya tetap diteruskan.
+      res = new Response(text, { status: res.status, headers: res.headers });
     }
-  );
+  }
   return await readImageResponse(res, "Cloudflare", token);
 }
 
