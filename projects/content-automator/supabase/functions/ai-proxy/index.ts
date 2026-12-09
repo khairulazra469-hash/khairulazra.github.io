@@ -184,9 +184,20 @@ async function readImageResponse(res: Response, label: string, secret: string): 
     } catch (_) {
       // teks mentah sudah cukup
     }
+    const detail = sanitize(typeof msg === "string" ? msg : JSON.stringify(msg), secret);
+    if (res.status === 410) {
+      // Model/endpoint provider sudah dipensiunkan (mis. FLUX.1-schnell pada
+      // hf-inference). Ini bukan error token atau jaringan.
+      throw new HttpError(
+        502,
+        `${label} gagal (HTTP 410): model ini sudah dipensiunkan dan tidak lagi didukung ${label}. ` +
+          `Ganti model pada katalog ai_providers atau nonaktifkan provider ini, lalu pakai provider gambar lain. ` +
+          `Detail provider: ${detail}`
+      );
+    }
     throw new HttpError(
       res.status === 429 ? 429 : 502,
-      `${label} gagal (HTTP ${res.status}): ${sanitize(typeof msg === "string" ? msg : JSON.stringify(msg), secret)}`
+      `${label} gagal (HTTP ${res.status}): ${detail}`
     );
   }
   if (contentType.includes("application/json") || contentType.includes("text/")) {
@@ -425,9 +436,26 @@ async function probeProvider(
       return `Token Hugging Face akun ${whoData?.name || "?"} valid, tetapi model ${provider.model} tidak ditemukan.`;
     }
     const repoData = await repo.json().catch(() => null);
-    return `Token Hugging Face akun ${whoData?.name || "?"} valid dan model ${provider.model} ditemukan${
-      repoData?.gated ? ` (gated: ${repoData.gated})` : ""
-    }.`;
+    if (repoData?.gated) {
+      throw new HttpError(
+        502,
+        `Token Hugging Face akun ${whoData?.name || "?"} valid, tetapi model ${provider.model} bersifat gated (${repoData.gated}). ` +
+          `Setujui syarat modelnya di halaman Hugging Face, atau pilih provider gambar lain.`
+      );
+    }
+    // Bukti endpoint inference benar-benar hidup: satu inference mini.
+    // Keberadaan repo saja tidak cukup — model yang dipensiunkan provider
+    // (mis. FLUX.1-schnell di hf-inference, HTTP 410) tetap ada reponya.
+    const mini = await fetch(`${(adapter.baseUrl || "").replace(/\/+$/, "")}/${encodeModelPath(provider.model)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "image/png" },
+      body: JSON.stringify({
+        inputs: "a plain solid blue square",
+        parameters: { width: 256, height: 256, num_inference_steps: 1 }
+      })
+    });
+    await readImageResponse(mini, "Hugging Face", key);
+    return `Token Hugging Face akun ${whoData?.name || "?"} valid dan inference mini berhasil (${provider.model}).`;
   }
 
   if (adapter.engine === "cf-image") {

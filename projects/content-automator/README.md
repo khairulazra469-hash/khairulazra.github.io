@@ -276,6 +276,15 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Hugging Face FLUX dinonaktifkan (belum dirilis):** Hugging Face
+  mempensiunkan `black-forest-labs/FLUX.1-schnell` dari provider
+  `hf-inference` (HTTP 410 “deprecated”), sehingga baris katalog `hf-flux`
+  kini `enabled=false` bawaan. Pesan error HTTP 410 dari provider gambar
+  diterjemahkan menjadi penjelasan dalam Bahasa Indonesia, dan probe
+  Hugging Face kini membuktikan endpoint dengan satu inference mini —
+  bukan hanya keberadaan repo — agar provider yang dipensiunkan tidak lagi
+  dilaporkan “valid”. Migrasi ke Inference Providers dapat dipertimbangkan
+  terpisah bila kredit/biaya Inference Providers diterima.
 - **Perbaikan gambar Cloudflare (belum dirilis):** request gambar Cloudflare
   Workers AI tidak lagi selalu mengirim `width`/`height`. Model seperti
   FLUX menolak properti itu (HTTP 400 “Additional or unevaluated properties

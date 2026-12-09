@@ -69,8 +69,8 @@ values
    'Respons cepat. Memakai GROQ_API_KEY.'),
   ('gemini-image', 'image', 'Gemini Image', 'gemini-3.5-flash-image', true, 10,
    'Model gambar Gemini/Imagen. Memakai GEMINI_API_KEY.'),
-  ('hf-flux', 'image', 'Hugging Face FLUX', 'black-forest-labs/FLUX.1-schnell', true, 20,
-   'Memakai HF_TOKEN dengan izin Inference Providers.'),
+  ('hf-flux', 'image', 'Hugging Face FLUX', 'black-forest-labs/FLUX.1-schnell', false, 20,
+   'Dipensiunkan Hugging Face dari hf-inference (HTTP 410 deprecated). Nonaktif bawaan; aktifkan hanya setelah adapter dimigrasi ke Inference Providers.'),
   ('cf-flux', 'image', 'Cloudflare FLUX', '@cf/black-forest-labs/flux-1-schnell', true, 30,
    'Memakai CLOUDFLARE_ACCOUNT_ID dan CLOUDFLARE_AI_TOKEN.')
 on conflict (id) do update
