@@ -145,10 +145,12 @@
         throw makeError("Sesi akun kedaluwarsa. Silakan masuk lagi.");
       }
       if (resp.status === 404 && (/PGRST205/.test(String(msg)) || /Could not find the table/i.test(String(msg)))) {
-        throw makeError("Tabel database Content Automator belum dibuat di proyek Supabase ini. Jalankan supabase/schema.sql di SQL Editor proyeknya terlebih dahulu.");
+        if (typeof console !== "undefined" && console.error) console.error("[ContentAutomator] Tabel database belum tersedia:", msg);
+        throw makeError("Database akun belum siap di server. Coba lagi nanti; data Anda tetap tersimpan lokal di perangkat ini.");
       }
       if (resp.status === 404 && (/PGRST202/.test(String(msg)) || /Could not find the function/i.test(String(msg)))) {
-        throw makeError("Fungsi hapus akun belum tersedia di database. Jalankan supabase/schema.sql versi terbaru di SQL Editor, atau hubungi pemilik untuk menghapus akun Anda.");
+        if (typeof console !== "undefined" && console.error) console.error("[ContentAutomator] Fungsi database belum tersedia:", msg);
+        throw makeError("Menu hapus akun belum tersedia. Hubungi pemilik situs untuk menghapus akun Anda.");
       }
       throw makeError(msg ? "Server akun menolak permintaan: " + String(msg).slice(0, 160) : "Server akun mengembalikan kesalahan " + resp.status + ".");
     }
@@ -174,7 +176,7 @@
 
   function requireReady() {
     if (!isConfigured()) {
-      throw makeError("Akun cloud belum dikonfigurasi pemilik situs (SUPABASE_URL / anon key masih kosong). Data Anda tetap tersimpan lokal di perangkat ini.");
+      throw makeError("Akun cloud belum dikonfigurasi pemilik situs. Data Anda tetap tersimpan lokal di perangkat ini.");
     }
     if (!isSignedIn()) {
       throw makeError("Masuk dulu untuk memakai penyimpanan akun. Tanpa masuk, semua fitur tetap berjalan dengan data lokal.");
@@ -419,10 +421,9 @@
         );
       }
       throw makeError(
-        "Fungsi AI (" + fn + ") tidak terjangkau dari browser. Ini biasanya bukan masalah internet: " +
-          "penyebab umum adalah fungsi ai-proxy belum di-deploy, di-deploy dengan verify_jwt sehingga " +
-          "preflight CORS ditolak, atau origin situs belum diizinkan. Periksa Edge Functions di Supabase " +
-          "(deploy dengan --no-verify-jwt) dan tab Network > ai-proxy." +
+        "Layanan AI di server situs tidak terjangkau dari browser. Penyebab umumnya ada di sisi server " +
+          "(layanan AI belum aktif atau pengaturannya menolak browser), bukan koneksi internet Anda. " +
+          "Pemilik situs dapat memeriksanya di dashboard Supabase; detail teknis ada di console browser (Network > " + fn + ")." +
           (detail ? " Detail: " + detail : "")
       );
     }
@@ -437,16 +438,16 @@
       let msg = (data && (data.error || data.message)) || "";
       if (!msg && resp.status === 404) {
         msg =
-          "Fungsi AI (" + fn + ") belum ditemukan di proyek Supabase ini (HTTP 404). " +
-          "Deploy fungsi ai-proxy dengan --no-verify-jwt, lalu coba lagi.";
+          "Fungsi AI (" + fn + ") belum ditemukan di server situs (HTTP 404). " +
+          "Pemilik situs perlu mengaktifkannya di dashboard Supabase, lalu coba lagi.";
       } else if (!msg && (resp.status === 401 || resp.status === 403)) {
         msg =
           "Sesi atau izin akun ditolak fungsi AI (HTTP " + resp.status + "). " +
-          "Masuk ulang dan pastikan email akun terdaftar di tabel app_access.";
+          "Masuk ulang dan pastikan akun Anda termasuk daftar yang diizinkan memakai AI sistem.";
       } else if (!msg) {
         msg = "Layanan AI mengembalikan kesalahan " + resp.status + ".";
       } else if (resp.status === 404) {
-        msg += " Fungsi AI belum ditemukan di proyek ini (HTTP 404) — deploy ai-proxy dengan --no-verify-jwt.";
+        msg += " Fungsi AI belum ditemukan di server situs (HTTP 404) — pemilik situs perlu mengaktifkannya di dashboard Supabase.";
       }
       throw makeError(String(msg).slice(0, 420));
     }
@@ -465,7 +466,7 @@
     const statusEl = el("akunStatusText");
     if (statusEl) {
       statusEl.textContent = !conf
-        ? "Akun cloud belum dikonfigurasi pemilik situs. Semua data trial tetap tersimpan lokal di perangkat ini; fitur akun akan aktif setelah SUPABASE_URL dan anon key diisi di config.js."
+        ? "Akun cloud belum dikonfigurasi pemilik situs. Semua data tetap tersimpan lokal di perangkat ini; fitur akun akan aktif setelah pemilik menyelesaikannya."
         : usr
           ? "Masuk sebagai " + (usr.email || usr.id) + ". Brand Kit, jadwal, dan proyek hasil generate dapat disimpan ke akun ini. AI sistem memakai kunci provider milik pemilik di server dan hanya untuk akun yang diizinkan."
           : "Belum masuk. Login bersifat opsional untuk menyimpan data dan wajib untuk AI Text/Image sistem. Mode DEMO dan WebLLM tetap berjalan tanpa akun.";

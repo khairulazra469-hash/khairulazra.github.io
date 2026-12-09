@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Content Automator (Trial Publik v2.22): ujicoba publik untuk poster lokal, WebLLM, dan AI sistem untuk akun terdaftar, caption, design brief, serta kalender konten di browser."
+    content="Content Automator: buat poster media sosial, caption, dan jadwal konten langsung dari browser — dengan template lokal, AI lokal WebLLM, atau AI sistem untuk akun terdaftar."
   />
   <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <title>Automated Social Media &amp; Campaign Generator | Khairul Azra</title>
@@ -76,9 +76,8 @@
       <a class="btn-mini sidebar-akun-link" href="#akun">Kelola akun &rarr;</a>
       <p class="side-nav-label">Mode aktif</p>
       <p class="sidebar-mode" id="sidebarModeStatus" aria-live="polite">Mode aktif: DEMO</p>
-      <p class="sidebar-mode-note">Mode diganti dari halaman Mode. Kredensial disimpan lewat tombol Simpan AI Text / AI Image.</p>
+      <p class="sidebar-mode-note">Atur mode dan provider AI dari halaman Mode.</p>
       <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode penggunaan di halaman Mode" aria-label="Atur mode di halaman Mode">&#9889; Atur Mode &rarr;</a>
-      <span class="version-pill" id="versionPill">Trial Publik v2.22</span>
       <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.22" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
       <p class="sidebar-foot-note">Login wajib untuk AI sistem; DEMO &amp; WebLLM tetap tanpa login.</p>
     </div>
@@ -92,7 +91,6 @@
       <span class="subtitle" id="pageSubtitle">Brief, poster, dan caption dalam satu layar</span>
     </div>
     <div class="header-actions">
-      <span class="version-pill topbar-version">Trial Publik v2.22</span>
       <button type="button" class="btn-config theme-toggle" id="themeToggle" onclick="gantiTema()" title="Ganti tema terang/gelap" aria-label="Ganti tema terang/gelap">&#9788;</button>
     </div>
   </header>
@@ -115,9 +113,8 @@
       <div class="status-pills" aria-label="Status fitur roadmap">
         <span class="status-pill is-active" id="pillDemo">DEMO • Aktif</span>
         <span class="status-pill" id="pillAiByok">AI Sistem • Tersedia</span>
-        <span class="status-pill" id="pillAkun">Akun Cloud • Fase C</span>
-        <span class="status-pill" id="pillWebllm">WebLLM • Fase D</span>
-        <a class="status-pill status-link" href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0 →</a>
+        <span class="status-pill" id="pillAkun">Akun Cloud</span>
+        <span class="status-pill" id="pillWebllm">WebLLM</span>
       </div>
     </div>
 
@@ -458,8 +455,8 @@
           </section>
 
           <p class="ai-note">
-            Kunci API provider dikelola pemilik di server (Supabase Edge Function Secrets). Kunci tidak pernah
-            dikirim ke browser, tidak disimpan di database, dan tidak bisa diunduh pengguna.
+            Kunci API provider hanya tersimpan di server pemilik. Kunci tidak pernah
+            dikirim ke browser, tidak disimpan di akun Anda, dan tidak bisa diunduh.
           </p>
           <p class="ai-status" id="aiKeyStatus" aria-live="polite">AI sistem hanya untuk akun yang masuk.</p>
           <details class="prompt-preview">
@@ -551,7 +548,7 @@
               <button type="button" class="btn-mini btn-reset" id="btnKeluarAkun" onclick="keluarAkun()" style="display:none">Keluar</button>
             </div>
           </form>
-          <p class="ai-note">Hanya akun yang sudah ada di database yang dapat masuk — pendaftaran pengguna baru dinonaktifkan di halaman ini dan akun hanya dibuat pemilik melalui Supabase Auth. AI sistem juga memerlukan email akun di tabel <code>app_access</code>. Sesi masuk tersimpan di perangkat ini; jangan masuk di perangkat publik dan klik Keluar bila selesai.</p>
+          <p class="ai-note">Akun hanya dibuat oleh pemilik situs, jadi pendaftaran baru tidak tersedia di halaman ini. AI sistem hanya tersedia untuk akun yang sudah masuk dan diizinkan pemilik. Sesi masuk tersimpan di perangkat ini; jangan masuk di perangkat publik dan klik Keluar bila selesai.</p>
         </section>
 
         <section class="panel akun-panel">
@@ -602,23 +599,23 @@
 <section class="panel info-panel" id="tentangTrial">
       <div class="panel-head">
         <span class="step-badge" aria-hidden="true">i</span>
-        <h2>Tentang Trial Ini</h2>
+        <h2>Tentang Content Automator</h2>
       </div>
       <div class="info-grid">
         <article class="info-card">
           <h3>Apa yang sedang Anda coba?</h3>
-          <p>Halaman ini adalah ruang ujicoba publik. Tanpa akun, poster dan caption dibuat engine lokal. Dengan AI sistem aktif (setelah masuk dan memilih provider), caption dan design brief dibuat provider AI, lalu teks produk/harga/CTA tetap ditimpakan secara akurat.</p>
+          <p>Content Automator berjalan langsung di browser Anda. Tanpa akun, poster dan caption dibuat engine lokal. Dengan AI sistem aktif (setelah masuk dan memilih provider), caption dan design brief dibuat provider AI, lalu teks produk/harga/CTA tetap ditimpakan secara akurat.</p>
           <p>Belum ada auto-posting ke Instagram, Facebook, atau TikTok pada versi ini.</p>
+          <p><span class="version-pill" id="versionPill">Trial Publik v2.22</span></p>
         </article>
         <article class="info-card">
           <h3>Privasi &amp; data</h3>
-          <p>Akun cloud bersifat opsional untuk data, tetapi wajib untuk AI Text/Image sistem. Tanpa akun, jadwal demo, tema, riwayat layout, dan pilihan mode AI disimpan di <code>localStorage</code> browser perangkat ini. Bila Anda masuk ke akun Supabase, Brand Kit, jadwal, dan metadata proyek dapat disimpan ke akun Anda; kunci provider AI tidak pernah tersimpan di database akun.</p>
-          <p>Kunci provider AI hanya ada di server (Supabase Edge Function Secrets) dan tidak pernah dikirim ke browser. Pada mode demo foto tidak diunggah; bila AI bergambar Gemini dipakai, prompt dan foto referensi dikirim lewat Edge Function ke provider AI.</p>
+          <p>Akun cloud bersifat opsional untuk menyimpan data, tetapi wajib untuk memakai AI Text/Image sistem. Tanpa akun, jadwal, tema, riwayat layout, dan pilihan mode AI disimpan di penyimpanan browser perangkat ini. Bila Anda masuk, Brand Kit, jadwal, dan riwayat proyek dapat disimpan ke akun Anda; kunci provider AI tidak pernah tersimpan di akun Anda.</p>
+          <p>Kunci provider AI hanya ada di server pemilik dan tidak pernah dikirim ke browser. Pada mode demo foto tidak diunggah; bila mode AI bergambar dipakai, prompt dan foto referensi diteruskan melalui server situs ke provider AI.</p>
         </article>
         <article class="info-card">
-          <h3>Roadmap pengembangan</h3>
-          <p>Fase A v3.0 membersihkan permukaan publik dari fitur setengah jadi, Fase B menambahkan AI caption/poster (kini AI sistem lewat Edge Function), Fase C menghubungkan akun database Supabase, dan Fase D menghadirkan menu Mode (DEMO, WebLLM, AI Text, AI Text + Image, FULL AI), rasio Story/Reels, warna otomatis, layout otomatis, dan ekspor paket. Tahap terakhir adalah QA dan rilis v3.0 (Fase E).</p>
-          <p><a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Baca roadmap v3.0 →</a></p>
+          <h3>Yang sudah bisa Anda lakukan</h3>
+          <p>Buat poster dalam rasio feed atau Story/Reels dengan memilih dari enam varian desain, samakan warna dengan Brand Kit Anda, buat caption dalam tiga gaya bahasa, lalu unduh posternya — atau unduh sekaligus paket berisi PNG, caption, dan metadata proyek. Semua itu bisa dicoba tanpa login dalam mode DEMO atau WebLLM.</p>
         </article>
       </div>
     </section>
@@ -630,7 +627,6 @@
       <span>Sudah mencoba? Masukan Anda membantu mengembangkan sistem ini untuk pengguna berikutnya.</span>
       <nav class="footer-links" aria-label="Informasi sistem">
         <a href="#tentang">Tentang &amp; Privasi</a>
-        <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/V3.md" target="_blank" rel="noopener noreferrer">Roadmap v3.0</a>
         <a href="https://github.com/khairulazra469-hash/khairulazra.github.io/blob/main/projects/content-automator/README.md" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
       </nav>
     </div>

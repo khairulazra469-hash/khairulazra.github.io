@@ -151,7 +151,7 @@
     const pillWebllmTop = document.getElementById("pillWebllm");
     if (pillWebllmTop) {
       pillWebllmTop.classList.remove("is-active");
-      pillWebllmTop.textContent = "WebLLM • Fase D";
+      pillWebllmTop.textContent = "WebLLM";
     }
     if (pillDemoTop) {
       pillDemoTop.classList.toggle("is-active", modeNow === "demo");
@@ -247,8 +247,8 @@
         pillAi.classList.remove("is-active");
       }
     } else {
-      if (judul) judul.textContent = "Mode aktif: Demo Lokal";
-      if (deskripsi) deskripsi.textContent = "Poster dan caption dibuat di browser ini. AI teks dan AI gambar dapat diaktifkan terpisah bila Anda mau.";
+      if (judul) judul.textContent = "Mode aktif: DEMO";
+      if (deskripsi) deskripsi.textContent = "Poster dan caption dibuat langsung di browser ini, tanpa login dan tanpa kunci API.";
       if (pillAi) {
         pillAi.textContent = "AI Sistem • Tersedia";
         pillAi.classList.add("is-active");
@@ -444,7 +444,7 @@
       if (!list.length) {
         const empty = document.createElement("p");
         empty.className = "ai-note";
-        empty.textContent = "Belum ada provider aktif di katalog. Pemilik perlu mengisi tabel ai_providers.";
+        empty.textContent = "Belum ada provider AI yang tersedia saat ini. Silakan gunakan mode DEMO atau WebLLM, atau kembali lagi nanti.";
         wrap.appendChild(empty);
         return;
       }
@@ -491,7 +491,7 @@
       status.classList.add("is-locked");
       status.textContent =
         aiAccess.reason === "not-listed"
-          ? "Akun ini belum diizinkan memakai AI. Hubungi pemilik untuk menambahkannya ke tabel app_access."
+          ? "Akun ini belum termasuk daftar yang diizinkan memakai AI sistem. Hubungi pemilik situs bila Anda merasa akun ini seharusnya diizinkan."
           : aiAccess.message || "Tidak dapat memeriksa izin akun. Coba lagi nanti.";
     } else {
       status.classList.add("is-ready");
@@ -1085,7 +1085,7 @@
       } else {
         captionsResult = fallbackCaptions(formData);
         if (aiSourceIsProvider() && !aiTextReady()) {
-          setPosterStatus("AI sistem belum siap (masuk dan pilih provider di halaman Mode) — memakai Demo Lokal. Jadwal tersimpan di kalender browser.");
+          setPosterStatus("AI sistem belum siap (masuk dan pilih provider di halaman Mode) — memakai DEMO. Jadwal tersimpan di kalender browser.");
         }
       }
 
@@ -1673,7 +1673,7 @@
   const JUDUL_HALAMAN = {
     studio: "Studio",
     brand: "Brand Kit",
-    ai: "AI Provider",
+    ai: "Mode",
     jadwal: "Jadwal",
     akun: "Akun",
     tentang: "Tentang & Privasi"

@@ -276,6 +276,13 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Bahasa pengguna & konsistensi nama (belum dirilis):** satu nama “Mode”
+  dipakai di semua tempat (judul halaman, sidebar, panel). Label fase,
+  tautan roadmap, dan pill versi Trial Publik dibersihkan dari permukaan
+  utama; versi kini hanya tampil di halaman Tentang. Istilah internal
+  (nama tabel database, Edge Function, konfigurasi teknis) diganti bahasa
+  pengguna pada teks antarmuka dan pesan error, dengan detail teknis tetap
+  dicatat ke console untuk diagnosis pemilik.
 - **Hugging Face FLUX dinonaktifkan (belum dirilis):** Hugging Face
   mempensiunkan `black-forest-labs/FLUX.1-schnell` dari provider
   `hf-inference` (HTTP 410 “deprecated”), sehingga baris katalog `hf-flux`

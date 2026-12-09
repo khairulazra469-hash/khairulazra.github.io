@@ -191,7 +191,7 @@ async function readImageResponse(res: Response, label: string, secret: string): 
       throw new HttpError(
         502,
         `${label} gagal (HTTP 410): model ini sudah dipensiunkan dan tidak lagi didukung ${label}. ` +
-          `Ganti model pada katalog ai_providers atau nonaktifkan provider ini, lalu pakai provider gambar lain. ` +
+          `Ganti modelnya melalui pemilik situs atau nonaktifkan provider ini, lalu pakai provider gambar lain. ` +
           `Detail provider: ${detail}`
       );
     }
@@ -408,7 +408,7 @@ async function probeProvider(
       ? `${provider.label} terverifikasi: kunci server diterima dan model ${provider.model} tersedia.`
       : `Kunci Gemini diterima, tetapi model ${provider.model} tidak ada dalam daftar model. Contoh yang tersedia: ${
           contoh.join(", ") || "(tidak ada)"
-        }. Perbarui baris ai_providers.`;
+        }. Perbarui modelnya melalui pemilik situs.`;
   }
 
   if (adapter.engine === "openai") {
@@ -421,7 +421,7 @@ async function probeProvider(
       ? `${provider.label} terverifikasi: kunci server diterima dan model ${provider.model} tersedia.`
       : `Kunci diterima, tetapi model ${provider.model} tidak ada dalam daftar model provider. Contoh yang tersedia: ${
           ids.slice(0, 8).join(", ") || "(tidak ada)"
-        }. Perbarui baris ai_providers.`;
+        }. Perbarui modelnya melalui pemilik situs.`;
   }
 
   if (adapter.engine === "hf-image") {
@@ -460,7 +460,7 @@ async function probeProvider(
 
   if (adapter.engine === "cf-image") {
     const accountId = Deno.env.get(adapter.accountSecret || "") || "";
-    if (!accountId) throw new HttpError(503, "CLOUDFLARE_ACCOUNT_ID belum dipasang di secret server.");
+    if (!accountId) throw new HttpError(503, "Kredensial Cloudflare belum dikonfigurasi di server. Hubungi pemilik situs.");
     const res = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/models/search?per_page=1000`,
       { headers: { Authorization: `Bearer ${key}` } }
@@ -472,7 +472,7 @@ async function probeProvider(
       ? `Cloudflare terverifikasi: token dan Account ID diterima, model ${provider.model} tersedia.`
       : `Token Cloudflare diterima, tetapi model ${provider.model} tidak ada dalam daftar model akun. Contoh yang tersedia: ${
           contoh.join(", ") || "(tidak ada)"
-        }. Perbarui baris ai_providers.`;
+        }. Perbarui modelnya melalui pemilik situs.`;
   }
 
   return "Provider belum mendukung pemeriksaan.";
@@ -511,7 +511,7 @@ Deno.serve(async (req: Request) => {
       .ilike("email", email)
       .maybeSingle();
     if (accessError) {
-      return respond(cors, { error: "Tabel app_access belum siap. Jalankan supabase/managed-ai.sql." }, 500);
+      return respond(cors, { error: "Database akun belum siap. Coba lagi nanti." }, 500);
     }
     if (!access) {
       return respond(cors, { error: "Akun ini belum diizinkan memakai AI. Hubungi pemilik." }, 403);
@@ -530,7 +530,7 @@ Deno.serve(async (req: Request) => {
       .eq("id", providerId)
       .maybeSingle();
     if (providerError) {
-      return respond(cors, { error: "Tabel ai_providers belum siap. Jalankan supabase/managed-ai.sql." }, 500);
+      return respond(cors, { error: "Katalog provider AI belum siap. Coba lagi nanti." }, 500);
     }
     if (!provider || !provider.enabled) {
       return respond(cors, { error: "Provider AI tidak tersedia atau sedang dinonaktifkan." }, 404);
