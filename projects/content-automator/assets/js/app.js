@@ -30,6 +30,12 @@
   let aiCaptionMeta = { label: "Engine lokal", providerLabel: "", textModel: "" };
   let aiPosterMeta = null;
   let aiBusy = false;
+  // Identitas baris proyek cloud terakhir yang tersimpan/dimuat, agar
+  // perubahan setelah Generate (regenerate, ganti varian/caption) ikut
+  // menyinkronkan baris yang sama, bukan membuat salinan baru.
+  let cloudProjectId = null;
+  let cloudProjectData = null;
+  let cloudSavePromise = null;
 
   function showToast(msg) {
     const container = document.getElementById("toastContainer");
@@ -682,6 +688,9 @@
     }
     refreshManagedAiUi();
     refreshModeStatus();
+    if (window.ContentAccount && window.ContentAccount.isSignedIn() && window.muatRiwayatProyekCloud) {
+      window.muatRiwayatProyekCloud({ silent: true });
+    }
   }
   window.muatKatalogAi = muatKatalogAi;
 
@@ -982,6 +991,11 @@
     const data = bacaInputForm();
     renderMainPoster(data, variant.spec);
     perbaruiGaleriSelection();
+    syncProyekCloud({
+      varianLayout: variant.layoutName,
+      varianPalet: variant.paletteName,
+      thumbnail: buatThumbnailPoster(240)
+    });
     showToast(`Varian "${variant.layoutName}" dipilih.`);
   };
 
@@ -1002,6 +1016,32 @@
     const idx = text.lastIndexOf("\n\n#");
     if (idx >= 0) return { teks: text.slice(0, idx).trim(), hashtags: text.slice(idx + 2).trim() };
     return { teks: text, hashtags: "" };
+  }
+
+  // Sinkronkan perubahan pasca-Generate ke baris proyek cloud yang sama.
+  // Kegagalan dilaporkan sekali secara jujur; data lokal tetap yang terbaru.
+  async function syncProyekCloud(patch) {
+    if (!window.ContentAccount || !window.ContentAccount.isSignedIn() || !cloudProjectData) return;
+    if (cloudSavePromise) {
+      try {
+        await cloudSavePromise;
+      } catch (_) {}
+    }
+    if (!cloudProjectId) return;
+    const merged = Object.assign({}, cloudProjectData, patch || {});
+    try {
+      await window.ContentAccount.updateProject(cloudProjectId, merged);
+      cloudProjectData = merged;
+    } catch (err) {
+      if (typeof console !== "undefined" && console.error) {
+        console.error("[ContentAutomator] Gagal menyinkronkan proyek ke akun:", (err && (err.userMessage || err.message)) || err);
+      }
+      showToastDenganAksi(
+        "Perubahan belum tersinkron ke akun. Data di perangkat ini tetap yang terbaru.",
+        "Ke halaman Akun",
+        "akun"
+      );
+    }
   }
 
   window.muatProyekKeStudio = function (project) {
@@ -1063,6 +1103,10 @@
     selectedCaptionIndex = 0;
     renderKartuCaption(currentCaptions);
 
+    cloudProjectId = project && project.id ? project.id : null;
+    cloudProjectData = JSON.parse(JSON.stringify(data));
+    cloudSavePromise = null;
+
     activeScheduleId =
       data.scheduleId && window.ContentScheduler.getSchedules().some((s) => s.id === data.scheduleId)
         ? data.scheduleId
@@ -1107,6 +1151,7 @@
         if (activeScheduleId) {
           const fullText = `${item.teks}\n\n${item.hashtags}`;
           window.ContentScheduler.updateCaptionForSchedule(activeScheduleId, fullText);
+          syncProyekCloud({ caption: fullText });
           showToast(`${item.opsi} diterapkan ke jadwal kalender.`);
         }
       };
@@ -1313,7 +1358,9 @@
       // Payload dibuat eksplisit dari field aman — tidak pernah berisi
       // kredensial provider atau bahan mentah selain caption/metadata.
       if (window.ContentAccount && window.ContentAccount.isSignedIn()) {
-        window.ContentAccount.saveProject({
+        cloudProjectId = null;
+        cloudProjectData = null;
+        const projectPayload = {
           produk: formData.produk,
           harga: formData.harga,
           periode: formData.periode || "",
@@ -1343,9 +1390,23 @@
           modelGambar: aiPosterMeta ? aiPosterMeta.imageModel : "",
           aiMood: aiBrief ? aiBrief.mood || "" : "",
           aiRationale: aiBrief ? aiBrief.rationale || "" : ""
-        })
-          .then(() => showToast("Proyek ini juga tersimpan ke akun Anda."))
-          .catch(() => {});
+        };
+        cloudProjectData = projectPayload;
+        cloudSavePromise = window.ContentAccount.saveProject(projectPayload)
+          .then((row) => {
+            cloudProjectId = row && row.id ? row.id : cloudProjectId;
+            showToast("Proyek ini juga tersimpan ke akun Anda.");
+          })
+          .catch((err) => {
+            if (typeof console !== "undefined" && console.error) {
+              console.error("[ContentAutomator] Gagal menyimpan proyek ke akun:", (err && (err.userMessage || err.message)) || err);
+            }
+            showToastDenganAksi(
+              "Gagal menyimpan proyek ke akun. Data lokal tetap ada di browser ini.",
+              "Ke halaman Akun",
+              "akun"
+            );
+          });
       }
 
       if (aiVisual.mode === "full") {
@@ -1394,6 +1455,12 @@
           providerAi: aiCaptionMeta.providerLabel || "",
           modelTeks: aiCaptionMeta.textModel || ""
         });
+        syncProyekCloud({
+          caption: `${captions[0].teks}\n\n${captions[0].hashtags}`,
+          sumberCaption: aiCaptionMeta.label || "Engine lokal",
+          providerAi: aiCaptionMeta.providerLabel || "",
+          modelTeks: aiCaptionMeta.textModel || ""
+        });
       }
       showToast(aiCaptionMeta.providerLabel ? "Caption AI baru dibuat." : "Caption lokal baru dibuat.");
     } finally {
@@ -1429,6 +1496,16 @@
             modelGambar: aiPosterMeta ? aiPosterMeta.imageModel : "",
             aiMood: aiBrief ? aiBrief.mood || "" : "",
             aiRationale: aiBrief ? aiBrief.rationale || "" : ""
+          });
+          syncProyekCloud({
+            varianLayout: variant.layoutName,
+            varianPalet: variant.paletteName,
+            sumberPoster: visual.mode === "full" ? "AI Penuh (eksperimental)" : "AI Visual + Teks Akurat",
+            providerGambar: aiPosterMeta ? aiPosterMeta.imageProviderLabel || aiPosterMeta.providerLabel : "",
+            modelGambar: aiPosterMeta ? aiPosterMeta.imageModel : "",
+            aiMood: aiBrief ? aiBrief.mood || "" : "",
+            aiRationale: aiBrief ? aiBrief.rationale || "" : "",
+            thumbnail: buatThumbnailPoster(240)
           });
         }
         showToast(visual.mode === "full" ? "AI Penuh baru dibuat. Periksa teks gambar." : "Visual AI baru dibuat dengan teks akurat.");
@@ -1905,6 +1982,9 @@
       }
     }
     window.tutupSidebarMobile();
+    if (aktif === "akun" && window.ContentAccount && window.ContentAccount.isSignedIn() && window.muatRiwayatProyekCloud) {
+      window.muatRiwayatProyekCloud({ silent: true });
+    }
     if (fokus) {
       const sectionAktif = document.querySelector('[data-page-section="' + aktif + '"]');
       const fokusEl = (sectionAktif && sectionAktif.querySelector(".page-title")) || judulTop;

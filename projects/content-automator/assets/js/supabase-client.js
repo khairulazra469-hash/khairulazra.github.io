@@ -290,11 +290,40 @@
 
   async function saveProject(project) {
     requireReady();
-    const rows = await db("projects", "POST", {
+    const scheduleId = project && project.scheduleId ? String(project.scheduleId) : "";
+    const payload = {
       user_id: getUser().id,
       title: project.produk || "Proyek tanpa judul",
       data: project
-    });
+    };
+    if (scheduleId) {
+      // Anti-duplikat: satu baris proyek per jadwal. Generate ulang atas
+      // jadwal yang sama memperbarui barisnya (kolom schedule_id + unique
+      // (user_id, schedule_id) di schema.sql).
+      payload.schedule_id = scheduleId;
+      const rows = await db(
+        "projects?on_conflict=user_id,schedule_id",
+        "POST",
+        payload,
+        "resolution=merge-duplicates,return=representation"
+      );
+      return rows && rows[0] ? rows[0] : null;
+    }
+    const rows = await db("projects", "POST", payload);
+    return rows && rows[0] ? rows[0] : null;
+  }
+
+  // Perbarui data satu proyek milik pemanggil (setelah regenerate/ganti
+  // varian/caption). RLS + filter user_id menjaga kepemilikan baris.
+  async function updateProject(id, data) {
+    requireReady();
+    if (!id) throw makeError("ID proyek kosong.");
+    const rows = await db(
+      "projects?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(getUser().id),
+      "PATCH",
+      { data: data || {} },
+      "return=representation"
+    );
     return rows && rows[0] ? rows[0] : null;
   }
 
@@ -727,11 +756,12 @@
     });
   }
 
-  window.muatRiwayatProyekCloud = async function () {
+  window.muatRiwayatProyekCloud = async function (opts) {
+    const silent = !!(opts && opts.silent);
     try {
       const rows = await withBusy("btnMuatProyekCloud", "Memuat…", () => loadProjects());
       renderProjectList(rows);
-      toast(rows.length ? rows.length + " proyek dimuat dari akun." : "Belum ada proyek tersimpan di akun ini.");
+      if (!silent) toast(rows.length ? rows.length + " proyek dimuat dari akun." : "Belum ada proyek tersimpan di akun ini.");
     } catch (err) {
       toast(friendlyMessage(err, "Gagal memuat riwayat proyek."));
     }
@@ -809,6 +839,7 @@
     syncSchedules,
     loadSchedulesCloud,
     saveProject,
+    updateProject,
     loadProjects,
     deleteProject,
     fetchAllAccountData,

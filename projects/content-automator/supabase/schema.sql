@@ -30,9 +30,12 @@ create table if not exists public.brand_kits (
 );
 
 -- Proyek hasil generate (metadata + caption pilihan; tanpa kunci AI).
+-- schedule_id menyalin data->>'scheduleId' agar satu jadwal hanya punya
+-- satu baris proyek (upsert anti-duplikat); lihat migrasi di bawah.
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
+  schedule_id text,
   title text not null default 'Proyek tanpa judul',
   data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
@@ -64,6 +67,18 @@ create index if not exists projects_user_created_idx
   on public.projects (user_id, created_at desc);
 create index if not exists schedules_user_tanggal_idx
   on public.schedules (user_id, tanggal);
+
+-- Migrasi anti-duplikat riwayat proyek (idempoten; jalankan bila proyek
+-- sudah terlanjur dibuat dari schema lama). Index unik biasa (bukan
+-- partial) dipakai PostgREST sebagai arbiter on_conflict; baris lama
+-- tanpa schedule_id diperbolehkan lebih dari satu (NULL selalu berbeda).
+alter table public.projects add column if not exists schedule_id text;
+update public.projects
+   set schedule_id = data->>'scheduleId'
+ where schedule_id is null
+   and data ? 'scheduleId';
+create unique index if not exists projects_user_schedule_idx
+  on public.projects (user_id, schedule_id);
 
 -- updated_at mengikuti perubahan baris jadwal.
 create or replace function public.touch_schedules_updated_at()

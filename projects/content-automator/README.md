@@ -276,6 +276,16 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Sinkronisasi riwayat proyek (belum dirilis):** satu jadwal hanya punya
+  satu baris proyek cloud — `projects.schedule_id` dengan index unik
+  `(user_id, schedule_id)` dan `saveProject` sebagai upsert, sehingga
+  Generate ulang tidak menggandakan riwayat. Perubahan pasca-Generate
+  (regenerate caption/visual, ganti varian, ganti caption terpilih) kini
+  menyinkronkan baris proyek yang sama lewat `updateProject` (caption,
+  varian, dan thumbnail terbaru), kegagalan simpan/sinkron dilaporkan dengan
+  toast beraksi alih-alih senyap, dan riwayat proyek termuat otomatis saat
+  halaman Akun dibuka / setelah login. Penyebaran membutuhkan blok migrasi
+  `schedule_id` di `supabase/schema.sql` dijalankan sekali di SQL Editor.
 - **Sidebar: Akun di atas, Ciutkan di bawah (belum dirilis):** item Akun
   dipindah ke puncak navigasi sebagai kelompok terpisah di atas label
   “Menu aplikasi”, dengan status login (email/belum masuk) tampil sebagai
