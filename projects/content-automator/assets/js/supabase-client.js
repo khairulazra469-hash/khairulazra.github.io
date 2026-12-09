@@ -403,8 +403,28 @@
         },
         body: JSON.stringify(payload || {})
       });
-    } catch (_) {
-      throw makeError("Tidak dapat menghubungi layanan AI. Periksa koneksi internet Anda lalu coba lagi.");
+    } catch (err) {
+      // fetch hanya throw bila browser tidak mendapat respons HTTP yang bisa
+      // dibaca sama sekali. Penyebab tersering BUKAN internet pengguna:
+      // Edge Function belum di-deploy, di-deploy dengan verify_jwt sehingga
+      // preflight CORS (OPTIONS) ditolak, atau origin belum diizinkan.
+      const detail = [err && err.name, err && err.message].filter(Boolean).join(": ");
+      if (typeof console !== "undefined" && console.error) {
+        console.error("[ContentAutomator] Gagal menghubungi Edge Function " + fn, detail || err);
+      }
+      if (err && err.name === "AbortError") {
+        throw makeError(
+          "Layanan AI terlalu lama merespons dan dibatalkan. Coba lagi sebentar lagi." +
+            (detail ? " (" + detail + ")" : "")
+        );
+      }
+      throw makeError(
+        "Fungsi AI (" + fn + ") tidak terjangkau dari browser. Ini biasanya bukan masalah internet: " +
+          "penyebab umum adalah fungsi ai-proxy belum di-deploy, di-deploy dengan verify_jwt sehingga " +
+          "preflight CORS ditolak, atau origin situs belum diizinkan. Periksa Edge Functions di Supabase " +
+          "(deploy dengan --no-verify-jwt) dan tab Network > ai-proxy." +
+          (detail ? " Detail: " + detail : "")
+      );
     }
     let data = null;
     try {
@@ -414,10 +434,21 @@
       data = null;
     }
     if (!resp.ok) {
-      const msg =
-        (data && (data.error || data.message)) ||
-        "Layanan AI mengembalikan kesalahan " + resp.status + ".";
-      throw makeError(String(msg).slice(0, 320));
+      let msg = (data && (data.error || data.message)) || "";
+      if (!msg && resp.status === 404) {
+        msg =
+          "Fungsi AI (" + fn + ") belum ditemukan di proyek Supabase ini (HTTP 404). " +
+          "Deploy fungsi ai-proxy dengan --no-verify-jwt, lalu coba lagi.";
+      } else if (!msg && (resp.status === 401 || resp.status === 403)) {
+        msg =
+          "Sesi atau izin akun ditolak fungsi AI (HTTP " + resp.status + "). " +
+          "Masuk ulang dan pastikan email akun terdaftar di tabel app_access.";
+      } else if (!msg) {
+        msg = "Layanan AI mengembalikan kesalahan " + resp.status + ".";
+      } else if (resp.status === 404) {
+        msg += " Fungsi AI belum ditemukan di proyek ini (HTTP 404) — deploy ai-proxy dengan --no-verify-jwt.";
+      }
+      throw makeError(String(msg).slice(0, 420));
     }
     return data;
   }
