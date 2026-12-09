@@ -1430,6 +1430,9 @@ button:disabled {
 
 .sidebar-back {
   align-self: flex-start;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 .side-nav {
@@ -1449,6 +1452,7 @@ button:disabled {
 .side-nav-link {
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.7rem;
   padding: 0.62rem 0.7rem;
   border: 1px solid transparent;
@@ -1535,6 +1539,9 @@ button:disabled {
 
 .sidebar-feedback {
   text-decoration: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 .sidebar-foot-note {
@@ -1767,6 +1774,7 @@ button:disabled {
 
 .sidebar-toggle-btn {
   width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -2023,7 +2031,7 @@ button:disabled {
     padding-left: 0.45rem;
     padding-right: 0.45rem;
   }
-  /* Tombol ciut selalu di bawah baris logo — sama posisinya seperti saat terbuka. */
+  /* Tombol ciut kini di kaki sidebar (di atas Beri Masukan) — posisinya tetap sama saat terbuka maupun terciut. */
   :root[data-sidebar="collapsed"] .sidebar-brand {
     justify-content: center;
     padding-left: 0;
@@ -2079,6 +2087,13 @@ button:disabled {
   :root[data-sidebar="collapsed"] .sidebar-feedback {
     font-size: 0;
     text-align: center;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    justify-content: center;
+    padding: 0;
+    margin: 0 auto;
   }
   :root[data-sidebar="collapsed"] .sidebar-feedback::after {
     content: "\270E";

@@ -276,6 +276,14 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Sidebar: Akun di atas, Ciutkan di bawah (belum dirilis):** item Akun
+  dipindah ke puncak navigasi sebagai kelompok terpisah di atas label
+  “Menu aplikasi”, dengan status login (email/belum masuk) tampil sebagai
+  sublabelnya; blok Akun duplikat di footer dihapus. Tombol Ciutkan Menu
+  dipindah ke kaki sidebar tepat di atas Beri Masukan, diganti namanya
+  menjadi pasangan profesional *Ciutkan navigasi* / *Luaskan navigasi*, dan
+  tinggi semua kontrol sidebar (Portofolio, Ciutkan, Beri Masukan, item
+  nav) dikunci 44px agar tidak berubah ukuran saat sidebar diciutkan.
 - **Poles visual (belum dirilis):** label form, kicker halaman, label
   sidebar, dan catatan bantuan dinaikkan ukurannya (dari ±11px kapital
   monospace menjadi ±13px sentence-case dengan kontras teks utama untuk

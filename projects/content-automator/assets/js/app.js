@@ -1929,11 +1929,11 @@
     const icon = document.getElementById("sidebarToggleIcon");
     if (icon) icon.textContent = ciut ? "›" : "‹";
     const lblToggle = document.querySelector(".sidebar-toggle-label");
-    if (lblToggle) lblToggle.textContent = ciut ? "Tampilkan label" : "Ciutkan menu";
+    if (lblToggle) lblToggle.textContent = ciut ? "Luaskan navigasi" : "Ciutkan navigasi";
     if (btn) {
       btn.setAttribute("aria-expanded", String(!ciut));
-      btn.title = ciut ? "Tampilkan label navigasi" : "Ciutkan navigasi (ikon saja)";
-      btn.setAttribute("aria-label", ciut ? "Tampilkan label navigasi" : "Ciutkan navigasi (ikon saja)");
+      btn.title = ciut ? "Luaskan navigasi (tampilkan label)" : "Ciutkan navigasi (tampilan ikon saja)";
+      btn.setAttribute("aria-label", ciut ? "Luaskan navigasi (tampilkan label)" : "Ciutkan navigasi (tampilan ikon saja)");
     }
     document.querySelectorAll("[data-nav]").forEach((link) => {
       const label = JUDUL_HALAMAN[link.getAttribute("data-nav")];
