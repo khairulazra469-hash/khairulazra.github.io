@@ -74,10 +74,6 @@
       <p class="side-nav-label">Akun</p>
       <p class="sidebar-mode" id="sidebarAkunStatus">Akun cloud belum aktif</p>
       <a class="btn-mini sidebar-akun-link" href="#akun">Kelola akun &rarr;</a>
-      <p class="side-nav-label">Mode aktif</p>
-      <p class="sidebar-mode" id="sidebarModeStatus" aria-live="polite">Mode aktif: DEMO</p>
-      <p class="sidebar-mode-note">Atur mode dan provider AI dari halaman Mode.</p>
-      <a class="btn-mini btn-accent sidebar-mode-link" href="#ai" title="Atur mode penggunaan di halaman Mode" aria-label="Atur mode di halaman Mode">&#9889; Atur Mode &rarr;</a>
       <a class="btn-mini btn-accent sidebar-feedback" id="feedbackBtn" href="mailto:khairulazra469@gmail.com?subject=Masukan%20Content%20Automator%20v2.22" target="_blank" rel="noopener noreferrer">&#9998; Beri Masukan</a>
       <p class="sidebar-foot-note">Login wajib untuk AI sistem; DEMO &amp; WebLLM tetap tanpa login.</p>
     </div>
@@ -105,16 +101,11 @@
     </div>
 
     
-<div class="trial-status" aria-label="Status pengembangan">
+<div class="trial-status" aria-label="Mode yang sedang aktif">
       <div class="trial-status-text">
         <strong id="modeAktifJudul">Mode aktif: DEMO</strong>
         <span id="modeAktifDeskripsi">Poster dan caption dibuat engine lokal di browser ini. Tanpa kunci dan tanpa unduhan model.</span>
-      </div>
-      <div class="status-pills" aria-label="Status fitur roadmap">
-        <span class="status-pill is-active" id="pillDemo">DEMO • Aktif</span>
-        <span class="status-pill" id="pillAiByok">AI Sistem • Tersedia</span>
-        <span class="status-pill" id="pillAkun">Akun Cloud</span>
-        <span class="status-pill" id="pillWebllm">WebLLM</span>
+        <a class="mode-status-link" href="#ai">Ganti mode di halaman Mode &rarr;</a>
       </div>
     </div>
 
@@ -401,6 +392,7 @@
           <option value="full">FULL AI — teks dan gambar dari AI (eksperimental)</option>
         </select>
         <p class="ai-note" id="aiModeHint">DEMO aktif: poster dan caption dibuat engine lokal di browser ini.</p>
+        <div class="mode-consequence is-info" id="aiModeConsequence" role="status" aria-live="polite">Tanpa login — semua dibuat di perangkat ini.</div>
       </div>
 
       <div class="webllm-card" id="webllmCard" hidden>

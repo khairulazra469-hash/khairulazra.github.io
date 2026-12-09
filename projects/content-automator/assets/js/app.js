@@ -271,6 +271,45 @@
     full: "FULL AI (eksperimental): model gambar ikut membuat teks di dalam gambar. Periksa nama, harga, dan CTA pada hasil."
   };
 
+  // Baris konsekuensi tepat di bawah dropdown Mode: pengguna langsung tahu
+  // apakah mode yang dipilih butuh login/izin, sebelum menekan Generate.
+  function updateModeConsequence() {
+    const el = document.getElementById("aiModeConsequence");
+    if (!el) return;
+    const mode = aiMode();
+    const needsAi = mode === "text" || mode === "text-image" || mode === "full";
+    const desc = describeAi();
+    el.classList.remove("is-locked", "is-ready", "is-info");
+    if (!needsAi) {
+      el.classList.add("is-info");
+      el.textContent =
+        mode === "webllm"
+          ? "Tanpa login — model AI berjalan lokal di browser ini."
+          : "Tanpa login — semua dibuat di perangkat ini.";
+      return;
+    }
+    if (!desc || !desc.signedIn) {
+      el.classList.add("is-locked");
+      el.innerHTML =
+        "<strong>Wajib masuk.</strong> AI sistem hanya untuk akun yang sudah masuk dan diizinkan pemilik. " +
+        '<a href="#akun">Masuk di halaman Akun</a>';
+      return;
+    }
+    if (!aiAccess.allowed) {
+      el.classList.add("is-locked");
+      el.textContent =
+        aiAccess.reason === "not-listed"
+          ? "Belum diizinkan — akun ini belum termasuk daftar yang boleh memakai AI sistem. Hubungi pemilik situs bila Anda merasa seharusnya diizinkan."
+          : aiAccess.message || "Izin akun belum dapat diperiksa. Coba lagi nanti.";
+      return;
+    }
+    el.classList.add("is-ready");
+    el.textContent =
+      mode === "text"
+        ? "Siap dipakai — pilih provider AI Text dengan tombol Gunakan di bawah."
+        : "Siap dipakai — pilih provider AI Text dan AI Image dengan tombol Gunakan di bawah.";
+  }
+
   function perbaruiModeCepatAI() {
     const mode = aiMode();
     const showText = mode === "text" || mode === "text-image" || mode === "full";
@@ -287,6 +326,7 @@
     if (allowRow) allowRow.style.display = showImage ? "" : "none";
     const hint = document.getElementById("aiModeHint");
     if (hint) hint.textContent = MODE_HINTS[mode] || MODE_HINTS.demo;
+    updateModeConsequence();
     const quickStatus = document.getElementById("aiQuickStatus");
     const keyStatus = document.getElementById("aiKeyStatus");
     if (quickStatus) quickStatus.textContent = keyStatus ? keyStatus.textContent : "";
@@ -324,12 +364,25 @@
     perbaruiPratinjauPrompt();
     if (mode === "webllm") refreshWebllmCard();
     if (aiSettings.posterMode === "local") renderVarianPoster(bacaInputForm());
+    const descNow = describeAi();
+    const aiNeedsLogin =
+      (mode === "text" || mode === "text-image" || mode === "full") && descNow && !descNow.signedIn;
     const labels = {
       demo: "Mode DEMO aktif. Poster dan caption memakai engine lokal.",
       webllm: "Mode WebLLM aktif. Caption dan direktur desain berjalan lokal di browser.",
-      text: aiTextReady() ? "Mode AI Text Generate aktif." : "Mode AI Text dipilih — pilih provider di halaman Mode agar siap.",
-      "text-image": aiImageReady() ? "Mode AI Text + Image aktif." : "Mode AI Text + Image dipilih — pilih provider teks dan gambar di halaman Mode.",
-      full: "Mode FULL AI aktif (eksperimental). Periksa teks gambar dengan teliti."
+      text: aiNeedsLogin
+        ? "Mode AI Text dipilih — wajib masuk dulu untuk memakainya. Mode DEMO tetap bisa dipakai."
+        : aiTextReady()
+          ? "Mode AI Text Generate aktif."
+          : "Mode AI Text dipilih — pilih provider di halaman Mode agar siap.",
+      "text-image": aiNeedsLogin
+        ? "Mode AI Text + Image dipilih — wajib masuk dulu untuk memakainya. Mode DEMO tetap bisa dipakai."
+        : aiImageReady()
+          ? "Mode AI Text + Image aktif."
+          : "Mode AI Text + Image dipilih — pilih provider teks dan gambar di halaman Mode.",
+      full: aiNeedsLogin
+        ? "Mode FULL AI dipilih (eksperimental) — wajib masuk dulu untuk memakainya."
+        : "Mode FULL AI aktif (eksperimental). Periksa teks gambar dengan teliti."
     };
     showToast(labels[mode] || "Mode berubah.");
   };
@@ -457,6 +510,12 @@
         model.className = "ai-provider-model";
         model.textContent = p.model;
         card.appendChild(title);
+        if (p.id === activeId) {
+          const badge = document.createElement("span");
+          badge.className = "ai-provider-active-badge";
+          badge.textContent = "AKTIF";
+          card.appendChild(badge);
+        }
         card.appendChild(model);
         if (p.notes) {
           const note = document.createElement("p");
@@ -477,6 +536,7 @@
   }
 
   function refreshManagedAiUi() {
+    updateModeConsequence();
     renderProviderCards();
     const status = document.getElementById("managedAiStatus");
     if (!status) return;

@@ -276,6 +276,12 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Kejelasan Mode (belum dirilis):** status mode kini bersumber dari satu
+  tempat — banner Studio (blok mode di kaki sidebar dan baris pill status
+  dihapus). Tepat di bawah dropdown Mode ada baris konsekuensi yang langsung
+  menyatakan apakah mode terpilih butuh login, belum diizinkan, atau siap
+  dipakai, lengkap dengan tautan Masuk bila perlu. Kartu provider aktif
+  mendapat lencana “AKTIF” yang tegas di samping gaya border aktifnya.
 - **Bahasa pengguna & konsistensi nama (belum dirilis):** satu nama “Mode”
   dipakai di semua tempat (judul halaman, sidebar, panel). Label fase,
   tautan roadmap, dan pill versi Trial Publik dibersihkan dari permukaan
