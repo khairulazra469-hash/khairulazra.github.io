@@ -42,6 +42,113 @@
   }
   window.showAppToast = showToast;
 
+  // Toast dengan satu tombol aksi (mis. "Pilih provider lain" ke halaman Mode)
+  // supaya pengguna tidak perlu menebak harus ke mana setelah error.
+  function showToastDenganAksi(pesan, labelAksi, halamanTujuan) {
+    const container = document.getElementById("toastContainer");
+    if (!container) return;
+    const el = document.createElement("div");
+    el.className = "toast";
+    const teks = document.createElement("span");
+    teks.className = "toast-message";
+    teks.textContent = pesan;
+    el.appendChild(teks);
+    const onSamePage = halamanTujuan && window.location && window.location.hash === "#" + halamanTujuan;
+    if (labelAksi && !onSamePage) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-mini btn-accent toast-action";
+      btn.textContent = labelAksi;
+      btn.onclick = () => {
+        el.remove();
+        if (halamanTujuan === "akun" || halamanTujuan === "ai") {
+          if (window.tampilkanHalamanAplikasi) window.tampilkanHalamanAplikasi(halamanTujuan, true, true);
+          else window.location.hash = halamanTujuan;
+        }
+      };
+      el.appendChild(btn);
+    }
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+  }
+
+  // Petakan error teknis provider menjadi kalimat pengguna yang singkat plus
+  // satu tindakan yang jelas. Teks teknis asli tetap masuk console.
+  function tampilkanErrorAI(err, konteks, awalan) {
+    const raw = String((err && (err.userMessage || err.message)) || "").trim();
+    if (typeof console !== "undefined" && console.error) {
+      console.error("[ContentAutomator] " + konteks + ":", raw || err);
+    }
+    const hay = raw.toLowerCase();
+    const fallback =
+      konteks === "tes-teks" || konteks === "tes-gambar" || konteks === "webllm-muat"
+        ? ""
+        : konteks === "gambar"
+        ? "Poster lokal tetap dibuat."
+        : konteks === "brief"
+          ? "Brief lokal tetap dipakai."
+          : konteks === "webllm"
+            ? "Caption lokal tetap dibuat."
+            : "Caption lokal tetap dibuat.";
+    let hasil = null;
+    if (/410|deprecated|dipensiunkan|tidak lagi didukung|no longer supported/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Model AI itu sudah tidak dipakai lagi oleh providernya. Pilih provider lain di halaman Mode. ${fallback}`,
+        aksi: konteks === "gambar" ? "Pilih provider lain" : "Buka Mode",
+        halaman: "ai"
+      };
+    } else if (/401|403|kunci ditolak|tidak valid|kedaluwarsa|belum diizinkan|belum termasuk daftar|sesi akun/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Akses AI untuk akun ini ditolak. Masuk ulang di halaman Akun atau pastikan akun Anda diizinkan memakai AI sistem. ${fallback}`,
+        aksi: "Ke halaman Akun",
+        halaman: "akun"
+      };
+    } else if (/404|belum ditemukan di server|not_found/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Layanan AI belum aktif di server situs. ${fallback}`,
+        aksi: "Buka Mode",
+        halaman: "ai"
+      };
+    } else if (/tidak terjangkau|failed to fetch|cors|preflight/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Layanan AI tidak terjangkau dari browser. ${fallback}`,
+        aksi: "Buka Mode",
+        halaman: "ai"
+      };
+    } else if (/429|kuota|rate limit/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Kuota layanan AI sedang habis. Coba lagi nanti atau pilih provider lain. ${fallback}`,
+        aksi: "Buka Mode",
+        halaman: "ai"
+      };
+    } else if (/width|height/.test(hay) && /additional|unevaluated|not allowed|invalid|tidak diizinkan/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Format permintaan gambar tidak cocok dengan provider itu. Pilih provider gambar lain di halaman Mode. ${fallback}`,
+        aksi: "Pilih provider lain",
+        halaman: "ai"
+      };
+    } else if (/belum dipasang|belum dikonfigurasi di server|kunci server/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Kunci provider belum dikonfigurasi pemilik di server. ${fallback}`
+      };
+    } else if (/timeout|terlalu lama/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} Layanan AI terlalu lama merespons. Coba lagi sebentar lagi. ${fallback}`
+      };
+    } else if (/webgpu|webllm tidak didukung/.test(hay)) {
+      hasil = {
+        pesan: `${awalan} WebLLM tidak didukung browser ini. ${fallback}`
+      };
+    }
+    if (!hasil) {
+      const bersih = raw.replace(/^[^:]{0,60}gagal \(HTTP \d+\):\s*/i, "").slice(0, 160);
+      hasil = { pesan: `${awalan} ${bersih ? bersih + " " : ""}${fallback}`.trim() };
+    }
+    if (hasil.aksi) showToastDenganAksi(hasil.pesan, hasil.aksi, hasil.halaman);
+    else showToast(hasil.pesan);
+    return hasil;
+  }
+
   function nilaiInput(id) {
     const el = document.getElementById(id);
     return el ? String(el.value || "").trim() : "";
@@ -460,7 +567,7 @@
       showToast("Model WebLLM berhasil dimuat. Mode WebLLM siap dipakai.");
     } catch (err) {
       if (text) text.textContent = "";
-      showToast(`Model WebLLM gagal dimuat — mode DEMO tetap berfungsi. ${err.userMessage || err.message || ""}`.trim());
+      tampilkanErrorAI(err, "webllm-muat", "Model WebLLM gagal dimuat — mode DEMO tetap berfungsi.");
     } finally {
       if (btn) btn.disabled = false;
       refreshWebllmCard();
@@ -566,7 +673,7 @@
       if (window.ContentAIProvider) window.ContentAIProvider.setProviderCatalog(aiCatalog);
     } catch (err) {
       aiCatalog = [];
-      showToast("Katalog AI belum dapat dimuat. " + (err.userMessage || err.message || ""));
+      tampilkanErrorAI(err, "tes-teks", "Katalog AI belum dapat dimuat —");
     }
     try {
       aiAccess = await window.ContentAccount.checkAiAccess();
@@ -665,7 +772,7 @@
       const result = await window.ContentAIProvider.testConnection();
       showToast(result.message);
     } catch (err) {
-      showToast(err.userMessage || err.message || "Tes provider teks gagal.");
+      tampilkanErrorAI(err, "tes-teks", "Tes provider teks gagal —");
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -685,7 +792,7 @@
       const result = await window.ContentAIProvider.probeImageConnection(aiSettings);
       showToast(result.message);
     } catch (err) {
-      showToast(err.userMessage || err.message || "Pemeriksaan provider gambar gagal.");
+      tampilkanErrorAI(err, "tes-gambar", "Pemeriksaan provider gambar gagal —");
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -713,7 +820,7 @@
         setCaptionSourceLabel(`WebLLM • ${result.textModel}`);
         return result.captions;
       } catch (err) {
-        showToast(`WebLLM gagal — memakai cadangan lokal. ${err.userMessage || err.message || ""}`.trim());
+        tampilkanErrorAI(err, "webllm", "WebLLM gagal — memakai cadangan lokal.");
         return fallbackCaptions(data);
       }
     }
@@ -730,7 +837,7 @@
       setCaptionSourceLabel(`AI Sistem • ${result.providerLabel} • ${result.textModel}`);
       return result.captions;
     } catch (err) {
-      showToast(`Caption AI gagal — memakai cadangan lokal. ${err.userMessage || err.message || ""}`.trim());
+      tampilkanErrorAI(err, "teks", "Caption AI gagal — memakai cadangan lokal.");
       return fallbackCaptions(data);
     }
   }
@@ -753,7 +860,7 @@
           const briefResult = await window.ContentAIProvider.generateDesignBrief(data, aiSettings);
           brief = briefResult.brief;
         } catch (briefErr) {
-          showToast(`Brief AI gagal — memakai brief lokal untuk gambar. ${briefErr.userMessage || briefErr.message || ""}`.trim());
+          tampilkanErrorAI(briefErr, "brief", "Brief AI gagal — memakai brief lokal untuk gambar.");
           brief = window.ContentAIProvider.buildLocalBrief(data);
         }
       }
@@ -778,7 +885,7 @@
       aiBackgroundSource = null;
       aiPosterMeta = null;
       setPosterSourceLabel("Poster lokal (fallback AI)");
-      showToast(`Visual AI gagal — memakai poster lokal. ${err.userMessage || err.message || ""}`.trim());
+      tampilkanErrorAI(err, "gambar", "Visual AI gagal — memakai poster lokal.");
       result.error = err;
       return result;
     }
@@ -1121,7 +1228,7 @@
           }
         } catch (err) {
           campaignFailed = true;
-          showToast(`WebLLM gagal — memakai cadangan lokal. ${err.userMessage || err.message || ""}`.trim());
+          tampilkanErrorAI(err, "webllm", "WebLLM gagal — memakai cadangan lokal.");
           captionsResult = fallbackCaptions(formData);
         }
       } else if (useAiText && window.ContentAIProvider) {
@@ -1139,7 +1246,7 @@
           if (btn) btn.textContent = "Menyiapkan visual poster...";
         } catch (err) {
           campaignFailed = true;
-          showToast(`AI gagal — memakai cadangan lokal. ${err.userMessage || err.message || ""}`.trim());
+          tampilkanErrorAI(err, "teks", "AI gagal — memakai cadangan lokal.");
           captionsResult = fallbackCaptions(formData);
         }
       } else {

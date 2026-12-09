@@ -276,6 +276,14 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Error yang bisa ditindaklanjuti (belum dirilis):** kegagalan AI saat
+  Generate kini diterjemahkan menjadi kalimat pengguna yang singkat oleh
+  pemeta error di aplikasi (`tampilkanErrorAI`) — model dipensiunkan (410),
+  akses/izin ditolak, kuota habis, format gambar tidak cocok, layanan tidak
+  terjangkau, timeout, WebGPU tidak didukung — dan disertai satu tombol aksi
+  langsung ke halaman yang relevan (*Pilih provider lain* / *Buka Mode* ke
+  halaman Mode, *Ke halaman Akun* untuk masalah sesi/izin). Teks teknis asli
+  tetap dicatat ke console browser untuk diagnosis.
 - **Kejelasan Mode (belum dirilis):** status mode kini bersumber dari satu
   tempat — banner Studio (blok mode di kaki sidebar dan baris pill status
   dihapus). Tepat di bawah dropdown Mode ada baris konsekuensi yang langsung

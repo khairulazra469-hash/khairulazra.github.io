@@ -1311,6 +1311,20 @@ button:disabled {
   padding: 0.55rem 0.9rem;
   border-radius: 8px;
   font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: min(560px, 92vw);
+  line-height: 1.5;
+}
+
+.toast-message {
+  flex: 1;
+}
+
+.toast-action {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (max-width: 1024px) {
@@ -1350,6 +1364,8 @@ button:disabled {
   }
   .toast {
     text-align: center;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 
