@@ -1369,7 +1369,7 @@
       aiBusy = false;
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "⚡ Generate Poster, Caption & Jadwalkan";
+        btn.textContent = "Generate Poster, Caption & Jadwalkan";
       }
     }
   };

@@ -276,6 +276,13 @@ Dokumen pendukung: [`PRIVACY.md`](PRIVACY.md),
 
 ## Riwayat versi
 
+- **Poles visual (belum dirilis):** label form, kicker halaman, label
+  sidebar, dan catatan bantuan dinaikkan ukurannya (dari ±11px kapital
+  monospace menjadi ±13px sentence-case dengan kontras teks utama untuk
+  label), judul panel dan subjudul diperbesar, dan emoji dekoratif pada
+  judul panel, onboarding, serta tombol Generate dihapus agar hierarki
+  terasa lebih tenang dan profesional. Glif fungsional (panah unduh/ulang,
+  ikon SVG navigasi, logo ⚡) dipertahankan.
 - **Error yang bisa ditindaklanjuti (belum dirilis):** kegagalan AI saat
   Generate kini diterjemahkan menjadi kalimat pengguna yang singkat oleh
   pemeta error di aplikasi (`tampilkanErrorAI`) — model dipensiunkan (410),
