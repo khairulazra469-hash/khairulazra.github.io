@@ -1,6 +1,6 @@
 import worker from "./src/index.js";
 
-const ALLOWED = "https://khairulazra469-hash.github.io";
+const ALLOWED = "https://zraa-skeleton.github.io";
 const ENV = { ALLOWED_ORIGINS: ALLOWED };
 const BASE = "https://ca-ai-image-proxy.test";
 

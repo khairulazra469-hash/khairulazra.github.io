@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 # Origin yang boleh memakai proxy ini. Tambahkan origin lain dengan pemisah koma
 # (mis. preview lokal atau domain kustom). localhost/127.0.0.1 selalu diizinkan.
 [vars]
-ALLOWED_ORIGINS = "https://khairulazra469-hash.github.io"
+ALLOWED_ORIGINS = "https://zraa-skeleton.github.io"

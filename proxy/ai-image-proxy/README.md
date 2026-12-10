@@ -97,18 +97,18 @@ Uji preflight dari origin situs:
 
 ```bash
 curl -i -X OPTIONS https://ca-ai-image-proxy.namaanda.workers.dev/nvidia/models \
-  -H "Origin: https://khairulazra469-hash.github.io" \
+  -H "Origin: https://zraa-skeleton.github.io" \
   -H "Access-Control-Request-Method: GET" \
   -H "Access-Control-Request-Headers: authorization"
 ```
 
-Harus `204` dengan `access-control-allow-origin: https://khairulazra469-hash.github.io`.
+Harus `204` dengan `access-control-allow-origin: https://zraa-skeleton.github.io`.
 
 Uji teruskan token (token palsu, harus dapat status dari provider, bukan CORS):
 
 ```bash
 curl -i https://ca-ai-image-proxy.namaanda.workers.dev/nvidia/models \
-  -H "Origin: https://khairulazra469-hash.github.io" \
+  -H "Origin: https://zraa-skeleton.github.io" \
   -H "Authorization: Bearer DUMMY"
 ```
 
@@ -116,7 +116,7 @@ Harus muncul status dari NVIDIA (401), **bukan** error CORS. Untuk Cloudflare:
 
 ```bash
 curl -i "https://ca-ai-image-proxy.namaanda.workers.dev/cf/accounts/DUMMY/ai/models/search?per_page=1" \
-  -H "Origin: https://khairulazra469-hash.github.io" \
+  -H "Origin: https://zraa-skeleton.github.io" \
   -H "Authorization: Bearer DUMMY"
 ```
 
@@ -139,7 +139,7 @@ Hasil uji 2026-12-08 (workerd 1.20261203.1):
 | Permintaan | Status | Bukti |
 | --- | --- | --- |
 | `GET /health` | 200 | JSON `ok: true` |
-| `OPTIONS /cf/...` | 204 | `access-control-allow-origin: https://khairulazra469-hash.github.io` |
+| `OPTIONS /cf/...` | 204 | `access-control-allow-origin: https://zraa-skeleton.github.io` |
 | `GET /cf/accounts/DUMMY/ai/models/search` | 404 | JSON Cloudflare `code 7003` (akun tidak ada) |
 | `GET /nvidia/models` | 200 | daftar model asli NVIDIA |
 | `POST /nvidia/genai/...` | 401 | `Invalid JWT serialization` dari NVIDIA |

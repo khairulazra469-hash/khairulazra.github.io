@@ -12,14 +12,14 @@
 //   supabase secrets set GEMINI_API_KEY=... GROQ_API_KEY=... HF_TOKEN=... \
 //     CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_AI_TOKEN=...
 // Opsional:
-//   ALLOWED_ORIGINS=https://khairulazra469-hash.github.io
+//   ALLOWED_ORIGINS=https://zraa-skeleton.github.io
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") || "https://khairulazra469-hash.github.io")
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") || "https://zraa-skeleton.github.io")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
